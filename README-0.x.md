@@ -1,11 +1,5 @@
 # stream-json
 
-[![Build status][travis-image]][travis-url]
-[![Dependencies][deps-image]][deps-url]
-[![devDependencies][dev-deps-image]][dev-deps-url]
-[![NPM version][npm-image]][npm-url]
-
-
 `stream-json` is a collection of node.js stream components for creating custom standard-compliant JSON processors, which requires a minimal memory footprint. It can parse JSON files far exceeding available memory. Even individual primitive data items (keys, strings, and numbers) can be streamed piece-wise. Streaming SAX-inspired event-based API is included as well.
 
 Available components:
@@ -733,12 +727,3 @@ Following tokens are produced (listed by `id`):
 - 0.0.3 *the technical release.*
 - 0.0.2 *bug fixes.*
 - 0.0.1 *the initial release.*
-
-[npm-image]:      https://img.shields.io/npm/v/stream-json.svg
-[npm-url]:        https://npmjs.org/package/stream-json
-[deps-image]:     https://img.shields.io/david/uhop/stream-json.svg
-[deps-url]:       https://david-dm.org/uhop/stream-json
-[dev-deps-image]: https://img.shields.io/david/dev/uhop/stream-json.svg
-[dev-deps-url]:   https://david-dm.org/uhop/stream-json?type=dev
-[travis-image]:   https://img.shields.io/travis/uhop/stream-json.svg
-[travis-url]:     https://travis-ci.org/uhop/stream-json
