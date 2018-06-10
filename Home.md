@@ -8,6 +8,6 @@
 
 # Documentation 0.x
 
-[README](.), which includes the documentation.
+[README](wiki/README-0.x), which includes the documentation.
 
 # Documentation 1.x
