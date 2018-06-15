@@ -2,11 +2,50 @@
 
 * Parse JSON files far exceeding available memory.
   * Even individual primitive data items (keys, strings, and numbers) can be streamed piece-wise.
+  * Processing humongous files can take minutes and even hours. Shaving even a microsecond from each operation can save a lot of time waiting for results. That's why all `stream-json` components were meticulously optimized.
 * Stream using a SAX-inspired event-based API.
-* Provide utilities to stream Django-like JSON database dumps.
+* Provide utilities to handle huge Django-like JSON database dumps.
 * Support [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) protocol.
 
 # Documentation 1.x
+
+## `Parser`
+
+The heart of the package is [Parser](wiki/Parser) &mdash; a streaming JSON parser, which consumes text and produces a stream of tokens. Both the standard [JSON](https://json.org) and [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) are supported.
+
+## Filters
+
+Filters can edit a stream of tokens on the fly. Following filters are provided:
+
+* [Pick](wiki/Pick) picks out a subobject for processing ignoring the rest.
+  ```js
+  {total: 10000000, data: [...]}
+  // Pick can isolate "data" and remove the outer object completely:
+  [...]
+  ```
+* [Replace](wiki/Replace) replaces subobjects with something else or even removes them completely. It is used to remove unnecessary details, e.g., for performance reasons.
+  ```js
+  [
+    {data: {...}, extra: {...}},
+    {data: {...}, extra: {...}},
+    ...
+  ]
+  // Replace can remove "extra" or replace it with somthing else, like null:
+  [{data: {...}, extra: null}, ...]
+  ```
+  * [Ignore](wiki/Ignore) removes subobjects completely. It is a helper class based on `Replace`.
+    ```js
+    [{data: {...}, extra: {...}}, ...]
+    // Ignore can remove "extra":
+    [{data: {...}}, ...]
+* [Filter](wiki/Filter) filters out subobjects preserving an original shape of incoming data.
+  ```js
+  {total: 10000000, data: [...]}
+  // Filter can isolate "data" preserving the original shape
+  {data: [...]}
+  ```
+
+All filters are used after `Parser` and can be chained to achieve a desirable effect.
 
 # Documentation 0.6.x
 
