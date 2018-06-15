@@ -124,41 +124,52 @@ Streamers are used after `Parser` and optional filters. All of them support an e
 
 ## Essentials
 
-### `Assembler`
+Classes and functions to make streaming data processing enjoyable:
 
-[Assembler](wiki/Assembler) receives a token stream and assembles JavaScript objects. It is used as a building block for streamers.
+* [Assembler](wiki/Assembler) receives a token stream and assembles JavaScript objects. It is used as a building block for streamers.
+  ```js
+  const {chain} = require('stream-chain');
+  const Asm = require('stream-json/Assembler');
 
-```js
-const {chain} = require('stream-chain');
-const Asm = require('stream-json/Assembler');
+  const pipeline = chain([
+    fs.createReadStream('data.json.gz'),
+    zlib.createGunzip(),
+    parser()
+  ]);
 
-const pipeline = chain([
-  fs.createReadStream('data.json.gz'),
-  zlib.createGunzip(),
-  parser()
-]);
+  const asm = Asm.connectTo(pipeline);
+  asm.on('done', asm => console.log(asm.current));
+  ```
+* [Stringer](wiki/Stringer) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It receives a token stream and converts it to text representing a JSON object.
+  ```js
+  const {stringer} = require('stream-json/Stringer');
 
-const asm = Asm.connectTo(pipeline);
-asm.on('done', asm => console.log(asm.current));
-```
+  chain([
+    fs.createReadStream('data.json.gz'),
+    zlib.createGunzip(),
+    parser(),
+    pick({filter: 'data'}),
+    stringer(),
+    zlib.Gzip(),
+    fs.createWriteStream('edited.json.gz')
+  ]);
+  ```
+* [Emitter](wiki/Emitter) is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream. It consumes a token stream and emits tokens as events on itself
+  ```js
+  const {emitter} = require('stream-json/Emitter');
 
-### `Stringer`
+  const e = emitter();
 
-[Stringer](wiki/Stringer) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) class. It receives a token stream and converts it to text representing a JSON object.
+  chain([
+    fs.createReadStream('data.json'),
+    parser(),
+    e
+  ]);
 
-```js
-const {stringer} = require('stream-json/Stringer');
-
-chain([
-  fs.createReadStream('data.json.gz'),
-  zlib.createGunzip(),
-  parser(),
-  pick({filter: 'data'}),
-  stringer(),
-  zlib.Gzip(),
-  fs.createWriteStream('edited.json.gz')
-]);
-```
+  let counter = 0;
+  e.on('startObject', () => ++counter);
+  e.on('finish', () => console.log(counter, 'objects'));
+  ```
 
 # Documentation 0.6.x
 
