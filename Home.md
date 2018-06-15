@@ -35,7 +35,7 @@ Filters can edit a stream of tokens on the fly. The following filters are provid
   ```
   ```js
   const {pick} = require('stream-json/filters/Pick');
-  const picked = pipeline.pipe(pick('data'));
+  const picked = pipeline.pipe(pick({filter: 'data'}));
   ```
 * [Replace](wiki/Replace) replaces subobjects with something else or even removes them completely. It is used to remove unnecessary details, e.g., for performance reasons.
   ```js
@@ -50,7 +50,7 @@ Filters can edit a stream of tokens on the fly. The following filters are provid
   ```
   ```js
   const {replace} = require('stream-json/filters/Replace');
-  const replaced = pipeline.pipe(replace(/^\d+\.extra\b/));
+  const replaced = pipeline.pipe(replace({filter: /^\d+\.extra\b/}));
   ```
   * [Ignore](wiki/Ignore) removes subobjects completely. It is a helper class based on `Replace`.
     ```js
@@ -60,7 +60,7 @@ Filters can edit a stream of tokens on the fly. The following filters are provid
     ```
     ```js
     const {ignore} = require('stream-json/filters/Ignore');
-    const ignored = pipeline.pipe(ignore(/^\d+\.extra\b/));
+    const ignored = pipeline.pipe(ignore({filter: /^\d+\.extra\b/}));
     ```
 * [Filter](wiki/Filter) filters out subobjects preserving an original shape of incoming data.
   ```js
@@ -70,7 +70,7 @@ Filters can edit a stream of tokens on the fly. The following filters are provid
   ```
   ```js
   const {filter} = require('stream-json/filters/Filtered');
-  const filtered = pipeline.pipe(filter(/^data\b/));
+  const filtered = pipeline.pipe(filter({filter: /^data\b/}));
   ```
 
 Filters are used after `Parser` and can be chained to achieve a desirable effect.
@@ -190,6 +190,12 @@ The following functions are included:
   let counter = 0;
   pipeline.on('startObject', () => ++counter);
   pipeline.on('finish', () => console.log(counter, 'objects'));
+  ```
+* [withParser()](wiki/withParser) creates an instance of `Parser`, creates an instance of a data stream with a provided function, connects them, and returns as a chain.
+  ```js
+  const withParser = require('stream-json/utils/withParser');
+
+  const pipeline = withParser(pick, {filter: 'data'});
   ```
 
 # Documentation 0.6.x
