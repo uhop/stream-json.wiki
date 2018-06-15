@@ -42,7 +42,8 @@ Filters can edit a stream of tokens on the fly. The following filters are provid
     {data: {...}, extra: {...}},
     ...
   ]
-  // Replace can remove "extra" or replace it with something else, like null (the default):
+  // Replace can remove "extra" or replace it with something else,
+  // like null (the default):
   [{data: {...}, extra: null}, ...]
   ```
   ```js
@@ -125,7 +126,7 @@ Streamers are used after `Parser` and optional filters. All of them support an e
 
 ### `Assembler`
 
-This class receives a token stream and assembles JavaScript objects. It is used as a building block for streamers.
+[Assembler](wiki/Assembler) receives a token stream and assembles JavaScript objects. It is used as a building block for streamers.
 
 ```js
 const {chain} = require('stream-chain');
@@ -143,7 +144,7 @@ asm.on('done', asm => console.log(asm.current));
 
 ### `Stringer`
 
-This is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) class. It receives a token stream and converts it to text representing a JSON object.
+[Stringer](wiki/Stringer) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) class. It receives a token stream and converts it to text representing a JSON object.
 
 ```js
 const {stringer} = require('stream-json/Stringer');
