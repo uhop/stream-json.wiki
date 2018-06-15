@@ -1,4 +1,4 @@
-`stream-json` is a set of light-weight no-dependency stream components to process huge JSON files with a minimal memory footprint. It can:
+`stream-json` is a micro-library, which provides a set of light-weight stream components to process huge JSON files with a minimal memory footprint. It can:
 
 * Parse JSON files far exceeding available memory.
   * Even individual primitive data items (keys, strings, and numbers) can be streamed piece-wise.
@@ -6,6 +6,7 @@
 * Stream using a SAX-inspired event-based API.
 * Provide utilities to handle huge Django-like JSON database dumps.
 * Support [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) protocol.
+* Follows conventions of a no-dependency micro-library [stream-chain](https://www.npmjs.com/package/stream-chain).
 
 # Documentation 1.x
 
@@ -125,6 +126,20 @@ Streamers are used after `Parser` and optional filters. All of them support an e
 ### `Assembler`
 
 This class can receive a token stream and assemble JavaScript objects. It is used as a building block for streamers.
+
+```js
+const {chain} = require('stream-chain');
+const Asm = require('stream-json/Assembler');
+
+const pipeline = chain([
+  fs.createReadStream('data.json.gz'),
+  zlib.createGunzip(),
+  parser()
+]);
+
+const asm = Asm.connectTo(pipeline);
+asm.on('done', asm => console.log(asm.current));
+```
 
 # Documentation 0.6.x
 
