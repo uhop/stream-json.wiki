@@ -13,6 +13,11 @@
 
 The heart of the package is [Parser](wiki/Parser) &mdash; a streaming JSON parser, which consumes text and produces a stream of tokens. Both the standard [JSON](https://json.org) and [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) are supported.
 
+```js
+const {parser} = require('stream-json');
+const pipeline = fs.createReadStream('data.json').pipe(parser());
+```
+
 ## Filters
 
 Filters can edit a stream of tokens on the fly. The following filters are provided:
@@ -23,6 +28,10 @@ Filters can edit a stream of tokens on the fly. The following filters are provid
   // Pick can isolate "data" and remove the outer object completely:
   [...]
   ```
+  ```js
+  const {pick} = require('stream-json/filters/Pick');
+  const picked = pipeline.pipe(pick('data'));
+  ```
 * [Replace](wiki/Replace) replaces subobjects with something else or even removes them completely. It is used to remove unnecessary details, e.g., for performance reasons.
   ```js
   [
@@ -30,19 +39,32 @@ Filters can edit a stream of tokens on the fly. The following filters are provid
     {data: {...}, extra: {...}},
     ...
   ]
-  // Replace can remove "extra" or replace it with somthing else, like null:
+  // Replace can remove "extra" or replace it with something else, like null (the default):
   [{data: {...}, extra: null}, ...]
+  ```
+  ```js
+  const {replace} = require('stream-json/filters/Replace');
+  const replaced = pipeline.pipe(replace(/^\d+\.extra\b/));
   ```
   * [Ignore](wiki/Ignore) removes subobjects completely. It is a helper class based on `Replace`.
     ```js
     [{data: {...}, extra: {...}}, ...]
     // Ignore can remove "extra":
     [{data: {...}}, ...]
+    ```
+    ```js
+    const {ignore} = require('stream-json/filters/Ignore');
+    const ignored = pipeline.pipe(ignore(/^\d+\.extra\b/));
+    ```
 * [Filter](wiki/Filter) filters out subobjects preserving an original shape of incoming data.
   ```js
   {total: 10000000, data: [...]}
   // Filter can isolate "data" preserving the original shape
   {data: [...]}
+  ```
+  ```js
+  const {filter} = require('stream-json/filters/Filtered');
+  const filtered = pipeline.pipe(filter(/^data\b/));
   ```
 
 Filters are used after `Parser` and can be chained to achieve a desirable effect.
@@ -83,6 +105,12 @@ In many cases working at a token level can be tedious. Frequently, while a sourc
   ```
 
 Streamers are used after `Parser` and optional filters. All of them support an efficient filtering of objects while assembling: if it was determined that we have no interest in a certain object, it will be abandoned and skipped without spending any more time on it.
+
+## Essentials
+
+### `Assembler`
+
+This class can receive a token stream and assemble JavaScript objects. It is used as a building block for streamers.
 
 # Documentation 0.6.x
 
