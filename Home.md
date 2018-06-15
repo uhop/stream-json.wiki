@@ -6,8 +6,9 @@
 * Provide utilities to stream Django-like JSON database dumps.
 * Support [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) protocol.
 
-# Documentation 0.x
-
-[README](wiki/README-0.x), which includes the documentation.
-
 # Documentation 1.x
+
+# Documentation 0.6.x
+
+[README](wiki/README-0.6.x), which includes the documentation.
+
