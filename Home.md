@@ -9,6 +9,8 @@
 
 # Documentation 1.x
 
+This is an overview, which can be used as a cheat sheet. Click on individual components to see a detailed API documentation with examples.
+
 ## `Parser`
 
 The heart of the package is [Parser](wiki/Parser) &mdash; a streaming JSON parser, which consumes text and produces a stream of tokens. Both the standard [JSON](https://json.org) and [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) are supported.
@@ -83,6 +85,10 @@ In many cases working at a token level can be tedious. Frequently, while a sourc
   {key: 3, value: {}}
   {key: 4, value: true}
   ```
+  ```js
+  const {streamArray} = require('stream-json/streamers/StreamArray');
+  const stream = pipeline.pipe(streamArray());
+  ```
 * [StreamObject](wiki/StreamObject) assumes that a token stream represents an object and streams out its top-level properties.
   ```js
   {"a": 1, "b": "a", "c": [], "d": {}, "e": true}
@@ -93,6 +99,10 @@ In many cases working at a token level can be tedious. Frequently, while a sourc
   {key: "d", value: {}}
   {key: "e", value: true}
   ```
+  ```js
+  const {streamObject} = require('stream-json/streamers/StreamObject');
+  const stream = pipeline.pipe(streamObject());
+  ```
 * [StreamJsonObjects](wiki/StreamJsonObjects) assumes that a token stream represents subsequent objects and stream them out one by one.
   ```js
   1 "a" [] {} true
@@ -102,6 +112,10 @@ In many cases working at a token level can be tedious. Frequently, while a sourc
   {key: 2, value: []}
   {key: 3, value: {}}
   {key: 4, value: true}
+  ```
+  ```js
+  const {streamJsonObjects} = require('stream-json/streamers/StreamJsonObjects');
+  const stream = pipeline.pipe(streamJsonObjects());
   ```
 
 Streamers are used after `Parser` and optional filters. All of them support an efficient filtering of objects while assembling: if it was determined that we have no interest in a certain object, it will be abandoned and skipped without spending any more time on it.
