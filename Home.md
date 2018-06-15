@@ -21,6 +21,8 @@ const {parser} = require('stream-json');
 const pipeline = fs.createReadStream('data.json').pipe(parser());
 ```
 
+It is available as [main](wiki/main) module and as a standalone module.
+
 ## Filters
 
 Filters can edit a stream of tokens on the fly. The following filters are provided:
@@ -154,7 +156,7 @@ Classes and functions to make streaming data processing enjoyable:
     fs.createWriteStream('edited.json.gz')
   ]);
   ```
-* [Emitter](wiki/Emitter) is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream. It consumes a token stream and emits tokens as events on itself
+* [Emitter](wiki/Emitter) is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream. It consumes a token stream and emits tokens as events on itself.
   ```js
   const {emitter} = require('stream-json/Emitter');
 
@@ -169,6 +171,25 @@ Classes and functions to make streaming data processing enjoyable:
   let counter = 0;
   e.on('startObject', () => ++counter);
   e.on('finish', () => console.log(counter, 'objects'));
+  ```
+
+## Utilities
+
+The following functions are included:
+
+* [emit()](wiki/emit) listens to a token stream and emits tokens as events on that stream. This is a light-weight version of `Emitter`.
+  ```js
+  const emit = require('stream-json/utils/emit');
+
+  const pipeline = chain([
+    fs.createReadStream('data.json'),
+    parser()
+  ]);
+  emit(pipeline);
+
+  let counter = 0;
+  pipeline.on('startObject', () => ++counter);
+  pipeline.on('finish', () => console.log(counter, 'objects'));
   ```
 
 # Documentation 0.6.x
