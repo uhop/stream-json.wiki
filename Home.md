@@ -125,7 +125,7 @@ Streamers are used after `Parser` and optional filters. All of them support an e
 
 ### `Assembler`
 
-This class can receive a token stream and assemble JavaScript objects. It is used as a building block for streamers.
+This class receives a token stream and assembles JavaScript objects. It is used as a building block for streamers.
 
 ```js
 const {chain} = require('stream-chain');
@@ -139,6 +139,24 @@ const pipeline = chain([
 
 const asm = Asm.connectTo(pipeline);
 asm.on('done', asm => console.log(asm.current));
+```
+
+### `Stringer`
+
+This is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) class. It receives a token stream and converts it to text representing a JSON object.
+
+```js
+const {stringer} = require('stream-json/Stringer');
+
+chain([
+  fs.createReadStream('data.json.gz'),
+  zlib.createGunzip(),
+  parser(),
+  pick({filter: 'data'}),
+  stringer(),
+  zlib.Gzip(),
+  fs.createWriteStream('edited.json.gz')
+]);
 ```
 
 # Documentation 0.6.x
