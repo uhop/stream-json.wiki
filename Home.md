@@ -15,7 +15,7 @@ The heart of the package is [Parser](wiki/Parser) &mdash; a streaming JSON parse
 
 ## Filters
 
-Filters can edit a stream of tokens on the fly. Following filters are provided:
+Filters can edit a stream of tokens on the fly. The following filters are provided:
 
 * [Pick](wiki/Pick) picks out a subobject for processing ignoring the rest.
   ```js
@@ -45,7 +45,44 @@ Filters can edit a stream of tokens on the fly. Following filters are provided:
   {data: [...]}
   ```
 
-All filters are used after `Parser` and can be chained to achieve a desirable effect.
+Filters are used after `Parser` and can be chained to achieve a desirable effect.
+
+## Streamers
+
+In many cases working at a token level can be tedious. Frequently, while a source file is huge, individual data pieces are relatively small and can fit into a memory. A typical example is a database dump. `stream-json` provides the following streaming helpers:
+
+* [StreamArray](wiki/StreamArray) assumes that a token stream represents an array of objects and streams out assembled JavaScript objects.
+  ```js
+  [1, "a", [], {}, true]
+  // StreamArray will produce an object stream:
+  {key: 0, value: 1}
+  {key: 1, value: "a"}
+  {key: 2, value: []}
+  {key: 3, value: {}}
+  {key: 4, value: true}
+  ```
+* [StreamObject](wiki/StreamObject) assumes that a token stream represents an object and streams out its top-level properties.
+  ```js
+  {"a": 1, "b": "a", "c": [], "d": {}, "e": true}
+  // StreamObject will produce an object stream:
+  {key: "a", value: 1}
+  {key: "b", value: "a"}
+  {key: "c", value: []}
+  {key: "d", value: {}}
+  {key: "e", value: true}
+  ```
+* [StreamJsonObjects](wiki/StreamJsonObjects) assumes that a token stream represents subsequent objects and stream them out one by one.
+  ```js
+  1 "a" [] {} true
+  // StreamJsonObjects will produce an object stream:
+  {key: 0, value: 1}
+  {key: 1, value: "a"}
+  {key: 2, value: []}
+  {key: 3, value: {}}
+  {key: 4, value: true}
+  ```
+
+Streamers are used after `Parser` and optional filters. All of them support an efficient filtering of objects while assembling: if it was determined that we have no interest in a certain object, it will be abandoned and skipped without spending any more time on it.
 
 # Documentation 0.6.x
 
