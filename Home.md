@@ -118,7 +118,8 @@ In many cases working at a token level can be tedious. Frequently, while a sourc
   {key: 4, value: true}
   ```
   ```js
-  const {streamJsonObjects} = require('stream-json/streamers/StreamJsonObjects');
+  const {streamJsonObjects} =
+    require('stream-json/streamers/StreamJsonObjects');
   const stream = pipeline.pipe(streamJsonObjects());
   ```
 
@@ -142,7 +143,7 @@ Classes and functions to make streaming data processing enjoyable:
   const asm = Asm.connectTo(pipeline);
   asm.on('done', asm => console.log(asm.current));
   ```
-* [Stringer](wiki/Stringer) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It receives a token stream and converts it to text representing a JSON object.
+* [Stringer](wiki/Stringer) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It receives a token stream and converts it to text representing a JSON object. It is very useful when you want to edit a stream with filters and a custom code, and save it back to a file.
   ```js
   const {stringer} = require('stream-json/Stringer');
 
@@ -191,14 +192,24 @@ The following functions are included:
   pipeline.on('startObject', () => ++counter);
   pipeline.on('finish', () => console.log(counter, 'objects'));
   ```
+  When a main module is requested, it returns a function, which creates a `Parser` instance, then it applies `emit()` so user can use this simple API for immediate processing.
 * [withParser()](wiki/withParser) creates an instance of `Parser`, creates an instance of a data stream with a provided function, connects them, and returns as a chain.
   ```js
   const withParser = require('stream-json/utils/withParser');
 
   const pipeline = withParser(pick, {filter: 'data'});
   ```
+  Each stream provided by `stream-json` implements `withParser(options)` as a static method:
+  ```js
+  const StreamArray = require('stream-json/streamers/StreamArray');
+
+  const pipeline = StreamArray.withParser();
+  ```
 
 # Documentation 0.6.x
 
 [README](wiki/README-0.6.x), which includes the documentation.
 
+# Migrating from a previous version
+
+* [Migrating from 0.x to 1.x](wiki/Migrating-from-0.x-to-1.x).
