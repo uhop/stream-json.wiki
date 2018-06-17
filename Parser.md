@@ -7,14 +7,14 @@ Its `Writable` part operates in a buffer/text mode, while its `Readable` part op
 The simple example (streaming from a file):
 
 ```js
-const Parser = require("stream-json/Parser");
+const Parser = require('stream-json/Parser');
 const parser = new Parser();
 
-const fs = require("fs");
+const fs = require('fs');
 
 let objectCounter = 0;
-parser.on("startObject", () => ++objectCounter);
-parser.on("end", console.log("Found ", objectCounter, " objects."));
+parser.on('data', data => data.name === `startObject' && ++objectCounter);
+parser.on('end', console.log('Found', objectCounter, 'objects.'));
 
 fs.createReadStream("sample.json").pipe(parser);
 
@@ -47,6 +47,8 @@ The details of the stream of objects are described later.
   * `streamStrings` specifies, if we need to send items related to unpacked strings.
   * `streamNumbers` specifies, if we need to send items related to unpacked numbers.
   * More details in the section below.
+
+By default, `Parser` follows a strict JSON format, streams all values by chunks and individual (packed) values.
 
 ### Stream of objects
 
@@ -117,6 +119,47 @@ In short, the item sequence is always correctly formed. No need to do unnecessar
 
 ### Packing options
 
-`Parser` packs keys, strings, and numbers
+`Parser` packs keys, strings, and numbers separately. A frequent case when it is known that key and number values can fit into memory, but strings cannot.
+
+Internally each type of value is controlled by a flag:
+* By default, this flag is `true`.
+* If `packValues` is set, it is assigned to each flag.
+* If an individual option is set, it is assigned to the flag.
+
+Examples:
+
+|Supplied options                     |`packKeys`|`packStrings`|`packNumbers`|
+|-------------------------------------|----------|-------------|-------------|
+|`{}`                                 |`true`    |`true`       |`true`       |
+|`{packValues: false}`                |`false`   |`false`      |`false`      |
+|`{packValues: false, packKeys: true}`|`true`    |`false`      |`false`      |
+|`{packKeys: true, packValues: false}`|`true`    |`false`      |`false`      |
+|`{packStrings: false}`               |`true`    |`false`      |`true`       |
+|`{packKeys: true, packStrings: false, packNumbers: true}`|`true`    |`false`      |`true`       |
 
 ### Streaming options
+
+`Parser` can optionally skip streaming keys, strings, and/or numbers for optimization purposes, if a corresponding packing option is enabled. It means that only three configurations are supported for values and keys:
+* The default: `startXXX`, 0 or more `stringChunk` (`numberChunk` for numbers), `endXXX`, `xxxValue`.
+* `packXXX` is `false`: `startXXX`, 0 or more `stringChunk` (`numberChunk` for numbers), `endXXX`.
+* `packXXX` is `true`, `streamXXX` is `false`: `xxxValue`.
+
+Internally each type of value is controlled by a flag:
+* By default, this flag is `true`.
+* If `streamValues` is set, it is assigned to each flag.
+* If an individual option is set, it is assigned to the flag.
+* If a corresponding packing option is `false`, it is set to `true`.
+
+
+Examples:
+
+|Supplied options                         |`streamKeys`|`streamStrings`|`streamNumbers`|
+|-----------------------------------------|------------|---------------|---------------|
+|`{}`                                     |`true`      |`true`         |`true`         |
+|`{packValues: true, streamValues: false}`|`false`     |`false`        |`false`        |
+|`{packKeys: true, streamKeys: false}`    |`false`     |`true`         |`true`         |
+|`{packKeys: false, streamKeys: false}`   |`true`      |`true`         |`true`         |
+|`{packValues: true, streamValues: false, streamKeys: true}`|`true`    |`false`      |`false`      |
+|`{streamStrings: false}`                 |`true`      |`true`         |`true`         |
+|`{packKeys: true, streamKeys: false, streamStrings: false, streamNumbers: true}`|`false`|`true`|`true`|
+
