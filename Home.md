@@ -197,7 +197,7 @@ The following functions are included:
   pipeline.on('finish', () => console.log(counter, 'objects'));
   ```
   When a main module is requested, it returns a function, which creates a `Parser` instance, then it applies `emit()` so user can use this simple API for immediate processing.
-* [withParser()](wiki/withParser) creates an instance of `Parser`, creates an instance of a data stream with a provided function, connects them, and returns as a chain.
+* [withParser()](wiki/withParser(fn, options)) creates an instance of `Parser`, creates an instance of a data stream with a provided function, connects them, and returns as a chain.
   ```js
   const withParser = require('stream-json/utils/withParser');
 
