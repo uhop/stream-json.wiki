@@ -25,7 +25,7 @@ This is a helper class based on `Replace`. See [Replace](Replace) for more detai
 
 The whole implementation is very simple:
 
-```
+```js
 class Ignore extends Replace {
   constructor(options) {
     super(options);
