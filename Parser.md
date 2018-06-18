@@ -48,7 +48,7 @@ The details of the stream of tokens are described later.
 
 * `jsonStreaming` controls the parsing algorithm. If truthy, a stream of JSON objects is parsed as described in [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) as "Concatenated JSON". Technically it will recognize "Line delimited JSON" as well. Otherwise, it will follow [the JSON standard](http://www.json.org/) assuming a singular value. The default: `false`.
 * Packing options control packing values. They have no default values.
-  * `packValues` serves as the initial value for strings, numbers, and keys.
+  * `packValues` serves as the initial value for packing strings, numbers, and keys.
   * `packKeys` specifies, if we need to pack keys and send them as a value.
   * `packStrings` specifies, if we need to pack strings and send them as a value.
   * `packNumbers` specifies, if we need to pack numbers and send them as a value.
