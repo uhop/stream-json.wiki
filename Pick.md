@@ -45,7 +45,7 @@ pipeline.on('data', data => console.log(data));
 
 # API
 
-`Pick` has no special API. Based on `FilterBase` it uses following option properties:
+`Pick` has no special API. Based on `FilterBase` it uses the following option properties:
 
 * `filter`
   * If it returns a truthy value, the current object is streamed out with all its possible subobjects.
