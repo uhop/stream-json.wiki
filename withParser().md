@@ -6,7 +6,7 @@ This utility is exposed as a static method on most streams provided by `stream-j
 
 ```js
 const withParser = require('stream-json/utils/withParser');
-const {pick} = require('stream-json/filters/pick');
+const {pick} = require('stream-json/filters/Pick');
 const fs = stream('fs');
 
 const pipeline = fs.createReadStream('sample.json')
