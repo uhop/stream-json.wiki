@@ -96,7 +96,7 @@ const {replace} = require('stream-json/filters/Replace');
 const fs = require('fs');
 
 const pipeline = chain([
-  fs.createReadStream("sample.json"),
+  fs.createReadStream('sample.json'),
   parser(), // packs keys by default
   replace({filter: /\bmeta\b/}, replace: [], allowEmptyReplacement: true)
 ]);
@@ -124,7 +124,7 @@ This static method is created using [withParser()](withParser()) utility. It sim
 const Replace = require('stream-json/filters/Replace');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream("sample.json")
+const pipeline = fs.createReadStream('sample.json')
   .pipe(Replace.withParser({filter: /\bmeta\b/}));
 
 let objectCounter = 0;
