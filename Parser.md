@@ -14,15 +14,27 @@ const fs = require('fs');
 
 let objectCounter = 0;
 parser.on('data', data => data.name === `startObject' && ++objectCounter);
-parser.on('end', console.log('Found', objectCounter, 'objects.'));
+parser.on('end', console.log(`Found ${objectCounter} objects.`));
 
-fs.createReadStream("sample.json").pipe(parser);
+fs.createReadStream('sample.json').pipe(parser);
+```
 
+The alternative example:
+
+```js
+const {parser} = require('stream-json/Parser');
+const fs = require('fs');
+
+const pipeline = fs.createReadStream('sample.json').pipe(parser());
+
+let objectCounter = 0;
+pipeline.on('data', data => data.name === `startObject' && ++objectCounter);
+pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
 ```
 
 # API
 
-Being a stream `Parser` doesn't have any special interface. The only thing required is to configure it during construction.
+The module returns the constructor of `Parser`. Being a stream `Parser` doesn't have any special interfaces. The only thing required is to configure it during construction.
 
 `Parser` produces a rigid stream of objects, which order is strictly defined. It is impossible to get an item out of sequence. All data items (strings, numbers, even object keys) are streamed in chunks and potentially they can be of any size: gigabytes, terabytes, and so on.
 
@@ -98,7 +110,6 @@ This is the list of data objects produced by `Parser` in the correct order:
 {name: "nullValue", value: null};
 {name: "trueValue", value: true};
 {name: "falseValue", value: false};
-
 ```
 
 All value chunks (`stringChunk` and `numberChunk`) should be concatenated in order to produce a final value. Empty string values may have no chunks. String chunks may have empty values.
@@ -163,3 +174,28 @@ Examples:
 |`{streamStrings: false}`                 |`true`      |`true`         |`true`         |
 |`{packKeys: true, streamKeys: false, streamStrings: false, streamNumbers: true}`|`false`|`true`|`true`|
 
+## Static methods and properties
+
+### `parser(options)` and `make(options)`
+
+`make()` and `parser()` are two aliases of the factory function. It takes `options` described above, and return a new instance of `Parser`. `parser()` helps to reduce a boilerplate when creating data processing pipelines:
+
+```js
+const {chain}  = require('stream-chain');
+const {parser} = require('stream-json/Parser');
+
+const fs = require('fs');
+
+const pipeline = chain([
+  fs.createReadStream("sample.json"),
+  parser()
+]);
+
+let objectCounter = 0;
+pipeline.on('data', data => data.name === `startObject' && ++objectCounter);
+pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
+```
+
+### `make.Constructor`
+
+`Constructor` property of `make()` (and `parser()`) is set to `Parser`. It can be used for indirect creating of parsers or metaprogramming if needed.
