@@ -47,7 +47,7 @@ const {filter} = require('stream-json/filters/Filter');
 const fs = require('fs');
 
 const pipeline = chain([
-  fs.createReadStream("sample.json"),
+  fs.createReadStream('sample.json'),
   parser(),
   filter({filter: 'data'})
 ]);
@@ -75,7 +75,7 @@ This static method is created using [withParser()](withParser()) utility. It sim
 const Filter = require('stream-json/filters/Filter');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream("sample.json")
+const pipeline = fs.createReadStream('sample.json')
   .pipe(Filter.withParser({filter: 'data'}));
 
 let objectCounter = 0;
