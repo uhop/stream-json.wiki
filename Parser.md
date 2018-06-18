@@ -133,6 +133,7 @@ In short, the item sequence is always correctly formed. No need to do unnecessar
 `Parser` packs keys, strings, and numbers separately. A frequent case when it is known that key and number values can fit into memory, but strings cannot.
 
 Internally each type of value is controlled by a flag:
+
 * By default, this flag is `true`.
 * If `packValues` is set, it is assigned to each flag.
 * If an individual option is set, it is assigned to the flag.
