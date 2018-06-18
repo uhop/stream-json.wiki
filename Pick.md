@@ -48,7 +48,8 @@ pipeline.on('data', data => console.log(data));
 `Pick` has no special API. Based on `FilterBase` it uses following option properties:
 
 * `filter`
-  * If it is truthy, the current object is streamed out with all its possible subobjects.
+  * If it returns a truthy value, the current object is streamed out with all its possible subobjects.
+  * It is called only for the following tokens: `startObject`, `startArray`, `startString`, `startNumber`, `stringValue`, `numberValue`, `nullValue`, `trueValue`, `falseValue`.
 * `pathSeparator`
 * `once`
 
