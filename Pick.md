@@ -3,7 +3,7 @@
 # Introduction
 
 ```js
-const Pick = require('stream-json/filters/pick');
+const Pick = require('stream-json/filters/Pick');
 const {streamArray} = require('stream-json/streamers/StreamArray');
 const {chain} = require('stream-chain');
 const fs = require('fs');
@@ -24,9 +24,9 @@ pipeline.on('data', data => console.log(data));
 More complex example:
 
 ```js
-const {pick} = require('stream-json/filters/pick');
+const {pick} = require('stream-json/filters/Pick');
 const {parser} = require('stream-json/Parser');
-const {streamJsonObjects} = require('stream-json/streamers/StreamJsonObjects');
+const {streamValues} = require('stream-json/streamers/StreamValues');
 
 // our data stream: array of objects,
 // each object looks like that:
@@ -37,7 +37,7 @@ const pipeline = chain([
   fs.createReadStream('sample.json'),
   parser(),
   pick({filter: /^\d+\.data\.\d+/}),
-  streamJsonObject()
+  streamValues()
 ]);
 
 pipeline.on('data', data => console.log(data));
@@ -94,7 +94,7 @@ It returns a stream produced by [stream-chain](https://www.npmjs.com/package/str
 This static method is created using [withParser()](withParser()) utility. It simplifies a case when a stream should be immediately preceded by a parser.
 
 ```js
-const Pick   = require('stream-json/filters/Pick');
+const Pick = require('stream-json/filters/Pick');
 const fs = require('fs');
 
 const pipeline = fs.createReadStream("sample.json")
