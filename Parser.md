@@ -13,7 +13,7 @@ const parser = new Parser();
 const fs = require('fs');
 
 let objectCounter = 0;
-parser.on('data', data => data.name === `startObject' && ++objectCounter);
+parser.on('data', data => data.name === 'startObject' && ++objectCounter);
 parser.on('end', console.log(`Found ${objectCounter} objects.`));
 
 fs.createReadStream('sample.json').pipe(parser);
@@ -28,7 +28,7 @@ const fs = require('fs');
 const pipeline = fs.createReadStream('sample.json').pipe(parser());
 
 let objectCounter = 0;
-pipeline.on('data', data => data.name === `startObject' && ++objectCounter);
+pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
 pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
 ```
 
@@ -192,7 +192,7 @@ const pipeline = chain([
 ]);
 
 let objectCounter = 0;
-pipeline.on('data', data => data.name === `startObject' && ++objectCounter);
+pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
 pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
 ```
 
