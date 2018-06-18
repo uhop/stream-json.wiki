@@ -111,10 +111,10 @@ In many cases working at a token level can be tedious. Frequently, while a sourc
   const {streamObject} = require('stream-json/streamers/StreamObject');
   const stream = pipeline.pipe(streamObject());
   ```
-* [StreamJsonObjects](wiki/StreamJsonObjects) assumes that a token stream represents subsequent objects and stream them out one by one.
+* [StreamValues](wiki/StreamValues) assumes that a token stream represents subsequent values and stream them out one by one.
   ```js
   1 "a" [] {} true
-  // StreamJsonObjects will produce an object stream:
+  // StreamValues will produce an object stream:
   {key: 0, value: 1}
   {key: 1, value: "a"}
   {key: 2, value: []}
@@ -122,9 +122,8 @@ In many cases working at a token level can be tedious. Frequently, while a sourc
   {key: 4, value: true}
   ```
   ```js
-  const {streamJsonObjects} =
-    require('stream-json/streamers/StreamJsonObjects');
-  const stream = pipeline.pipe(streamJsonObjects());
+  const {streamValues} = require('stream-json/streamers/StreamValues');
+  const stream = pipeline.pipe(streamValues());
   ```
 
 Streamers are used after `Parser` and optional filters. All of them support an efficient filtering of objects while assembling: if it was determined that we have no interest in a certain object, it will be abandoned and skipped without spending any more time on it.
