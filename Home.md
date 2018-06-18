@@ -34,7 +34,7 @@ Filters can edit a stream of tokens on the fly. The following filters are provid
 * [Pick](wiki/Pick) picks out a subobject for processing ignoring the rest.
   ```js
   {total: 10000000, data: [...]}
-  // Pick can isolate "data" and remove the outer object completely:
+  // Pick can isolate 'data' and remove the outer object completely:
   [...]
   ```
   ```js
@@ -48,7 +48,7 @@ Filters can edit a stream of tokens on the fly. The following filters are provid
     {data: {...}, extra: {...}},
     ...
   ]
-  // Replace can remove "extra" or replace it with something else,
+  // Replace can remove 'extra' or replace it with something else,
   // like null (the default):
   [{data: {...}, extra: null}, ...]
   ```
@@ -59,7 +59,7 @@ Filters can edit a stream of tokens on the fly. The following filters are provid
   * [Ignore](wiki/Ignore) removes subobjects completely. It is a helper class based on `Replace`.
     ```js
     [{data: {...}, extra: {...}}, ...]
-    // Ignore can remove "extra":
+    // Ignore can remove 'extra':
     [{data: {...}}, ...]
     ```
     ```js
@@ -69,7 +69,7 @@ Filters can edit a stream of tokens on the fly. The following filters are provid
 * [Filter](wiki/Filter) filters out subobjects preserving an original shape of incoming data.
   ```js
   {total: 10000000, data: [...]}
-  // Filter can isolate "data" preserving the original shape
+  // Filter can isolate 'data' preserving the original shape
   {data: [...]}
   ```
   ```js
@@ -88,7 +88,7 @@ In many cases working at a token level can be tedious. Frequently, while a sourc
   [1, "a", [], {}, true]
   // StreamArray will produce an object stream:
   {key: 0, value: 1}
-  {key: 1, value: "a"}
+  {key: 1, value: 'a'}
   {key: 2, value: []}
   {key: 3, value: {}}
   {key: 4, value: true}
@@ -101,11 +101,11 @@ In many cases working at a token level can be tedious. Frequently, while a sourc
   ```js
   {"a": 1, "b": "a", "c": [], "d": {}, "e": true}
   // StreamObject will produce an object stream:
-  {key: "a", value: 1}
-  {key: "b", value: "a"}
-  {key: "c", value: []}
-  {key: "d", value: {}}
-  {key: "e", value: true}
+  {key: 'a', value: 1}
+  {key: 'b', value: 'a'}
+  {key: 'c', value: []}
+  {key: 'd', value: {}}
+  {key: 'e', value: true}
   ```
   ```js
   const {streamObject} = require('stream-json/streamers/StreamObject');
@@ -116,7 +116,7 @@ In many cases working at a token level can be tedious. Frequently, while a sourc
   1 "a" [] {} true
   // StreamValues will produce an object stream:
   {key: 0, value: 1}
-  {key: 1, value: "a"}
+  {key: 1, value: 'a'}
   {key: 2, value: []}
   {key: 3, value: {}}
   {key: 4, value: true}
