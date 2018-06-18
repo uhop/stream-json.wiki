@@ -48,4 +48,69 @@ In case of a stream of multiple JSON objects, `done` can be flipped to `true` mu
 
 ### `get depth()`
 
-A getter, which returns a current object depth.
+This getter returns a current object depth. It is 0 for top-level objects.
+
+For example, for `[{a: 1}]` when assembling `1`, the depth will be 2.
+
+### `get path()`
+
+This getter calculates and returns an array similar to [FilterBase](FilterBase)'s `stack`.
+
+For example, for `[{a: 1}]` when assembling `1`, the path will be `[0, 'a']`.
+
+## Public methods
+
+### `consume(chunk)`
+
+This is a helper method, which encapsulates a common pattern used to consume a token.
+
+The whole implementation is very simple:
+
+```js
+consume(chunk) {
+  this[chunk.name] && this[chunk.name](chunk.value);
+}
+```
+
+This fragment relies on the fact that `Assembler` provides methods named as tokens. Not all tokens can be defined.
+
+### `connectTo(stream)`
+
+This method attaches to a token stream to run `consume()` cycle on `data` event. Additionally, after consuming a token, if `done` property is `true`, `done` event is emitted with the `Assembler` instance as a payload.
+
+```js
+const asm = new Asm();
+asm.connectTo(pipeline);
+asm.on('done', asm => console.log(asm.current));
+```
+
+### `dropToLevel(level)`
+
+This method discards subobjects until we hit a depth indicated by `level`. It is assumed that the current depth is higher than a requested level. Otherwise, no actions are performed.
+
+### Token names
+
+`Assembler` can define some token names as method names to handle corresponding tokens. The common cycle is defined in `consume()`:
+
+```js
+asm[chunk.name] && asm[chunk.name](chunk.value);
+```
+
+## Static methods and properties
+
+### `connectTo(stream)`
+
+This static method creates an `Assembler` instance, connects it to a token stream and returns the instance.
+
+```js
+const asm = Asm.connectTo(pipeline);
+asm.on('done', asm => console.log(asm.current));
+```
+
+The whole implementation is very simple:
+
+```js
+static connectTo(stream) {
+  return new Assembler().connectTo(stream);
+}
+```
