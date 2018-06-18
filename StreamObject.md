@@ -42,7 +42,7 @@ const {streamObject} = require('stream-json/streamers/StreamObject');
 const fs = require('fs');
 
 const pipeline = chain([
-  fs.createReadStream("sample.json"),
+  fs.createReadStream('sample.json'),
   parser(),
   streamObject()
 ]);
@@ -70,7 +70,7 @@ This static method is created using [withParser()](withParser()) utility. It sim
 const StreamObject = require('stream-json/streamers/StreamObject');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream("sample.json")
+const pipeline = fs.createReadStream('sample.json')
   .pipe(StreamObject.withParser());
 
 let objectCounter = 0;
