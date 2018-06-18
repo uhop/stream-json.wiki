@@ -67,11 +67,13 @@ const pipeline = chain([
   zlib.createGunzip(),
   parser(),
   streamArray({objectFilter: asm => {
-    const value = asm.current; // out value we are working on
-    // our value is incomplete, check if we need necessary properties
+    const value = asm.current; // the value we are working on
+    // the value can be incomplete, check if we have necessary properties
     if (value && typeof value.department == 'string') {
       // we have 'department' value and can make the final decision now
       return value.department === 'accounting';
+      // depending on the return value above we made a final decision:
+      // we accepted or rejected an object, now it will be speedily assembled or skipped.
     }
     // return undefined by default meaning "we are undecided yet"
   }})
