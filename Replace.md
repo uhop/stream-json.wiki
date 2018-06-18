@@ -54,7 +54,7 @@ const {streamArray} = require('stream-json/streamers/StreamArray');
 
 const pipeline = chain([
   fs.createReadStream('sample.json'),
-  parser(), // packs keys by default
+  parser(), // packs keys by default, otherwise {packKeys: true}
   replace({filter: /\bmeta\b/i, replacement: [], allowEmptyReplacement: true}),
   // better: ignore({filter: /\bmeta\b/i}),
   streamArray()
