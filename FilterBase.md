@@ -58,3 +58,41 @@ The stack is used to make filtering.
   * `streamValues` is assigned first.
   * `streamKeys` is assigned next. When it is effective value is falsy, no `startKey`, `stringChunk`, nor `endKey` are produced. Only `keyValue` is issued.
   * The default: `true`.
+
+# Important details
+
+## Stack and path
+
+When using a string or a regular expression as a filter function, the stack is converted to a path string before the filter can be applied. It should be noted that when a source stream does not produce `keyValue` data items, the stack uses `null` to denote an undefined property key, which is converted to a path string as an empty string:
+
+```js
+[].join('.')
+// produces: ''
+
+[null].join('.')
+// produces: ''
+
+[null, null].join('.')
+// produces: '.'
+
+[null, 1, null].join('.')
+// produces: '.1.'
+
+[1, null, null, null, 2, null].join('.')
+// produces: '1....2.'
+```
+
+Be aware of this behavior when crafting filters.
+
+Property keys can be arbitrary strings. Sometimes it can mess up paths and textual filters. In order to avoid it, you can choose a different `pathSeparator`. It can be any string you like, just make sure it works with your filters.
+
+```js
+const filter = Filter({pathSeparator: '->'});
+// it will produce paths like that:
+// [1, 'a'] => '1->a'
+// [1, 0, 'ab', 0] => '1->0->ab->0'
+```
+
+## Replacement hazards
+
+Filters do not check if an array of replacement items is valid or not. Malformed arrays will produce substreams, which can break the rest of the data pipeline. Be extra careful with `replacement` and `allowEmptyReplacement` options.
