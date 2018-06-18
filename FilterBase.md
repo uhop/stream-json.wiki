@@ -2,6 +2,8 @@ All provided filters use `FilterBase` as its foundation. It is a base class mean
 
 `FilterBase` is based on [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform). It operates in [object mode](https://nodejs.org/api/stream.html#stream_object_mode) editing token streams produced by a parser or another filter.
 
+Generally, filters go after a parser or other filters. It is possible to chain filters to achieve a desirable effect.
+
 # API
 
 This document describes the user-facing interface only. If you want to build your own filter, feel free to inspect the code to gain more insights.
