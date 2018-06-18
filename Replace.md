@@ -45,7 +45,7 @@ const pipeline = chain([
 pipeline.on('data', data => console.log(data));
 ```
 
-Like before but we want to remove all `meta` properties:
+Like before but we want to remove all `meta` properties (make sure that a filter gets packed keys, and don't forget to allow empty replacements):
 
 ```js
 const {replace} = require('stream-json/filters/Replace');
@@ -74,6 +74,8 @@ pipeline.on('data', data => console.log(data));
 * `once`
 * `replacement`
 * `allowEmptyReplacement`
+  * This options is required in order to remove objects.
+  * The upstream should produce packed keys (`keyValue` tokens) for it to work.
 * Streaming options:
   * `streamValues`
   * `streamKeys`
