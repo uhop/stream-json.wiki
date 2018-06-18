@@ -1,5 +1,7 @@
 All provided filters use `FilterBase` as its foundation. It is a base class meant to be extended, which provides common facilities used by filters.
 
+`FilterBase` is based on [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform). It operates in [object mode](https://nodejs.org/api/stream.html#stream_object_mode) editing token streams produced by a parser or another filter.
+
 # API
 
 This document describes the user-facing interface only. If you want to build your own filter, feel free to inspect the code to gain more insights.
@@ -47,6 +49,7 @@ The stack is used to make filtering.
   * Function. The filter is applied using `filter(stack, chunk)`, where `chunk` is a data item being filtered. The function is called in the context of current filter object. It should return a truthy/falsy value.
   * The default: `() => true`.
 * `once` is a flag. When it is truthy, a filter object will make a selection (depending on its definition of selection) only once. Otherwise, all selections are included. The default: `false`.
+  * It can be used as an optimization feature when we know that our stream contains exactly one object we want to do our action on.
 * `replacement` is what should be used instead of skipped objects. Not all filters use this option. Its value can be one of the following types:
   * Function. The filter is applied using `replacement(stack, chunk)`, where `chunk` is a data item being filtered. The function is called in the context of current filter object. It should return an array of semantically valid data items.
   * Otherwise, it is assumed to be a static array of semantically valid data items.
