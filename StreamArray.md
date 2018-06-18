@@ -18,7 +18,7 @@ As every streamer, it assumes that individual objects can fit in memory, but the
 const StreamArray = require('stream-json/streamers/StreamArray');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.json.gz')
+const pipeline = fs.createReadStream('sample.json')
   .pipe(StreamArray.withParser());
 
 pipeline.on('data', data => console.log(data));
