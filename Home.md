@@ -8,6 +8,8 @@
 * Support [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) protocol.
 * Follows conventions of a no-dependency micro-library [stream-chain](https://www.npmjs.com/package/stream-chain).
 
+It was meant to be a set of building blocks for data processing pipelines organized around JSON and JavaScript objects. Users can easily create their own "blocks" using provided facilities.
+
 # Documentation 1.x
 
 This is an overview, which can be used as a cheat sheet. Click on individual components to see a detailed API documentation with examples.
