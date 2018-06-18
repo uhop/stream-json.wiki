@@ -178,7 +178,7 @@ Classes and functions to make streaming data processing enjoyable:
 
 The following functions are included:
 
-* [emit()](wiki/emit) listens to a token stream and emits tokens as events on that stream. This is a light-weight version of `Emitter`.
+* [emit()](wiki/emit(stream)) listens to a token stream and emits tokens as events on that stream. This is a light-weight version of `Emitter`.
   ```js
   const emit = require('stream-json/utils/emit');
 
