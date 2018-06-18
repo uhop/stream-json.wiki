@@ -15,4 +15,4 @@ pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
 
 # API
 
-The returned factory function takes one argument: `options` described in [Parser](Parser), and returns a new instance of `Parser`.
+The returned factory function takes one optional argument: [options](Parser#constructoroptions), and returns a new instance of `Parser`.
