@@ -53,7 +53,7 @@ pipeline.on('data', data => console.log(data));
 * `pathSeparator`
 * `once`
 
-See their definition in [FilterBase](FilterBase).
+See their definitions in [FilterBase](FilterBase).
 
 ## Static methods and properties
 
