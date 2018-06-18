@@ -12,6 +12,10 @@
 
 This is an overview, which can be used as a cheat sheet. Click on individual components to see a detailed API documentation with examples.
 
+## The main module
+
+[The main module](Main-module) returns a factory function, which produces instances of [Parser] decorated with [emit()](emit(stream)).
+
 ## `Parser`
 
 The heart of the package is [Parser](wiki/Parser) &mdash; a streaming JSON parser, which consumes text and produces a stream of tokens. Both the standard [JSON](https://json.org) and [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) are supported.
@@ -20,8 +24,6 @@ The heart of the package is [Parser](wiki/Parser) &mdash; a streaming JSON parse
 const {parser} = require('stream-json');
 const pipeline = fs.createReadStream('data.json').pipe(parser());
 ```
-
-It is available as [main](wiki/main) module and as a standalone module.
 
 ## Filters
 
