@@ -16,7 +16,7 @@ This is an overview, which can be used as a cheat sheet. Click on individual com
 
 ## The main module
 
-[The main module](Main-module) returns a factory function, which produces instances of [Parser] decorated with [emit()](emit()).
+[The main module](Main-module) returns a factory function, which produces instances of [Parser](wiki/Parser) decorated with [emit()](wiki/emit()).
 
 ## `Parser`
 
