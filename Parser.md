@@ -36,11 +36,11 @@ pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
 
 The module returns the constructor of `Parser`. Being a stream `Parser` doesn't have any special interfaces. The only thing required is to configure it during construction.
 
-`Parser` produces a rigid stream of objects, which order is strictly defined. It is impossible to get an item out of sequence. All data items (strings, numbers, even object keys) are streamed in chunks and potentially they can be of any size: gigabytes, terabytes, and so on.
+`Parser` produces a rigid stream of tokens, which order is strictly defined. It is impossible to get an item out of sequence. All data items (strings, numbers, even object keys) are streamed in chunks and potentially they can be of any size: gigabytes, terabytes, and so on.
 
 In many real cases, while files are huge, individual data items can fit into memory. It is better to work with them as a whole, so they can be inspected. In that case, `Parser` can optionally pack items efficiently.
 
-The details of the stream of objects are described later.
+The details of the stream of tokens are described later.
 
 ## `constructor(options)`
 
@@ -62,7 +62,7 @@ The details of the stream of objects are described later.
 
 By default, `Parser` follows a strict JSON format, streams all values by chunks and individual (packed) values.
 
-### Stream of objects
+### Stream of tokens
 
 This is the list of data objects produced by `Parser` in the correct order:
 
