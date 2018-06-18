@@ -5,41 +5,59 @@ There is a helper filter [Ignore](Ignore), which is used to remove values comple
 # Introduction
 
 ```js
-const Pick = require('stream-json/filters/pick');
+const Replace = require('stream-json/filters/Replace');
 const {streamArray} = require('stream-json/streamers/StreamArray');
 const {chain} = require('stream-chain');
 const fs = require('fs');
 
-// our data stream:
+// our data stream consists of items like that:
 // {total: 123456789, meta: {...}, data: [...]}
-// we are interested in 'data'
+// we want to replace all 'meta' properties with 'null'
 
 const pipeline = chain([
   fs.createReadStream('sample.json'),
-  Pick.withParser({filter: 'data'}),
+  Replace.withParser({filter: /\bmeta\b/i}),
   streamArray()
 ]);
 
 pipeline.on('data', data => console.log(data));
 ```
 
-More complex example:
+The same example, but we want to replace all `meta` with `0`:
 
 ```js
-const {pick} = require('stream-json/filters/pick');
+const {replace} = require('stream-json/filters/Replace');
 const {parser} = require('stream-json/Parser');
-const {streamJsonObjects} = require('stream-json/streamers/StreamJsonObjects');
-
-// our data stream: array of objects,
-// each object looks like that:
-// {total: 123456789, meta: {...}, data: [...]}
-// we want the content of all 'data' subobjects
+const {streamArray} = require('stream-json/streamers/StreamArray');
 
 const pipeline = chain([
   fs.createReadStream('sample.json'),
   parser(),
-  pick({filter: /^\d+\.data\.\d+/}),
-  streamJsonObject()
+  replace({filter: /\bmeta\b/i, replacement: [
+    {name: 'startNumber'},
+    {name: 'numberChunk', value: '0'},
+    {name: 'endNumber'},
+    {name: 'numberValue', value: '0'}
+  ]}),
+  streamArray()
+]);
+
+pipeline.on('data', data => console.log(data));
+```
+
+Like before but we want to remove all `meta` properties:
+
+```js
+const {replace} = require('stream-json/filters/Replace');
+const {parser} = require('stream-json/Parser');
+const {streamArray} = require('stream-json/streamers/StreamArray');
+
+const pipeline = chain([
+  fs.createReadStream('sample.json'),
+  parser(), // packs keys by default
+  replace({filter: /\bmeta\b/i, replacement: [], allowEmptyReplacement: true}),
+  // better: ignore({filter: /\bmeta\b/i}),
+  streamArray()
 ]);
 
 pipeline.on('data', data => console.log(data));
@@ -47,43 +65,48 @@ pipeline.on('data', data => console.log(data));
 
 # API
 
-`Pick` has no special API. Based on `FilterBase` it uses following option properties:
+`Replace` has no special API. Based on `FilterBase` it uses the full set of options:
 
 * `filter`
-  * If it returns a truthy value, the current object is streamed out with all its possible subobjects.
+  * If it returns a truthy value, the current object is removed completely with all its possible subobjects and replaced with an array of tokens.
   * It is called only for the following tokens: `startObject`, `startArray`, `startString`, `startNumber`, `stringValue`, `numberValue`, `nullValue`, `trueValue`, `falseValue`.
 * `pathSeparator`
 * `once`
+* `replacement`
+* `allowEmptyReplacement`
+* Streaming options:
+  * `streamValues`
+  * `streamKeys`
 
 See their definitions in [FilterBase](FilterBase).
 
 ## Static methods and properties
 
-### `pick(options)` and `make(options)`
+### `replace(options)` and `make(options)`
 
-`make()` and `pick()` are two aliases of the factory function. It takes options described above, and return a new instance of `Pick`. `pick()` helps to reduce a boilerplate when creating data processing pipelines:
+`make()` and `replace()` are two aliases of the factory function. It takes options described above, and return a new instance of `Replace`. `replace()` helps to reduce a boilerplate when creating data processing pipelines:
 
 ```js
-const {chain}  = require('stream-chain');
-const {parser} = require('stream-json/Parser');
-const {pick}   = require('stream-json/filters/Pick');
+const {chain}   = require('stream-chain');
+const {parser}  = require('stream-json/Parser');
+const {replace} = require('stream-json/filters/Replace');
 
 const fs = require('fs');
 
 const pipeline = chain([
   fs.createReadStream("sample.json"),
-  parser(),
-  pick({filter: 'data'})
+  parser(), // packs keys by default
+  replace({filter: /\bmeta\b/}, replace: [], allowEmptyReplacement: true)
 ]);
 
-let objectCounter = 0;
-pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
-pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
+let metaCounter = 0;
+pipeline.on('data', data => data.name === 'keyValue' && data.value === 'meta' && ++metaCounter);
+pipeline.on('end', console.log(`Found ${metaCounter} objects. Should be 0.`));
 ```
 
 ### `make.Constructor`
 
-Constructor property of `make()` (and `pick()`) is set to `Pick`. It can be used for indirect creating of filters or metaprogramming if needed.
+Constructor property of `make()` (and `replace()`) is set to `Replace`. It can be used for indirect creating of filters or metaprogramming if needed.
 
 ### `withParser()`
 
@@ -96,11 +119,11 @@ It returns a stream produced by [stream-chain](https://www.npmjs.com/package/str
 This static method is created using [withParser()](withParser()) utility. It simplifies a case when a stream should be immediately preceded by a parser.
 
 ```js
-const Pick   = require('stream-json/filters/Pick');
+const Replace = require('stream-json/filters/Replace');
 const fs = require('fs');
 
 const pipeline = fs.createReadStream("sample.json")
-  .pipe(Pick.withParser({filter: 'data'}));
+  .pipe(Replace.withParser({filter: /\bmeta\b/}));
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
