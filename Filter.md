@@ -1,54 +1,32 @@
-`Pick` is a token item filter based on [FilterBase](FilterBase). It selects objects from a stream ignoring the rest. Its filter is not called for subobjects of selected objects.
+`Filter` is a token item filter based on [FilterBase](FilterBase). It selects objects from a stream ignoring the rest. Its filter is called for all value tokens. A shape of incoming stream is preserved: when selecting a subobject, all parent objects will be recreated to keep a stream valid.
+
+In order to recreate parent objects correctly this filter requires that an upstream produced packed keys (`keyValue` tokens).
 
 # Introduction
 
 ```js
-const Pick = require('stream-json/filters/Pick');
-const {streamArray} = require('stream-json/streamers/StreamArray');
-const {chain} = require('stream-chain');
+const Filter = require('stream-json/filters/Filter');
 const fs = require('fs');
 
 // our data stream:
 // {total: 123456789, meta: {...}, data: [...]}
-// we are interested in 'data'
+// we want to remove all properties but 'data':
+// {data: [...]}
 
-const pipeline = chain([
-  fs.createReadStream('sample.json'),
-  Pick.withParser({filter: 'data'}),
-  streamArray()
-]);
-
-pipeline.on('data', data => console.log(data));
-```
-
-More complex example:
-
-```js
-const {pick} = require('stream-json/filters/Pick');
-const {parser} = require('stream-json/Parser');
-const {streamValues} = require('stream-json/streamers/StreamValues');
-
-// our data stream: array of objects,
-// each object looks like that:
-// {total: 123456789, meta: {...}, data: [...]}
-// we want the content of all 'data' subobjects
-
-const pipeline = chain([
-  fs.createReadStream('sample.json'),
-  parser(),
-  pick({filter: /^\d+\.data\.\d+/}),
-  streamValues()
-]);
+const pipeline = fs.createReadStream('sample.json')
+  .pipe(Filter.withParser({filter: 'data'}));
 
 pipeline.on('data', data => console.log(data));
 ```
 
 # API
 
-`Pick` has no special API. Based on `FilterBase` it uses the following option properties:
+`Filter` has no special API. Based on `FilterBase` it uses the following options:
 
 * `filter`
-  * If it returns a truthy value, the current object is streamed out with all its possible subobjects.
+  * If it returns a truthy value, the current object is streamed out.
+    * If we have any unselected parent objects, they will be recreated.
+    * Any subobject will have a chance to be filtered.
   * It is called only for the following tokens: `startObject`, `startArray`, `startString`, `startNumber`, `stringValue`, `numberValue`, `nullValue`, `trueValue`, `falseValue`.
 * `pathSeparator`
 * `once`
@@ -57,21 +35,21 @@ See their definitions in [FilterBase](FilterBase).
 
 ## Static methods and properties
 
-### `pick(options)` and `make(options)`
+### `filter(options)` and `make(options)`
 
-`make()` and `pick()` are two aliases of the factory function. It takes options described above, and return a new instance of `Pick`. `pick()` helps to reduce a boilerplate when creating data processing pipelines:
+`make()` and `filter()` are two aliases of the factory function. It takes options described above, and return a new instance of `Filter`. `filter()` helps to reduce a boilerplate when creating data processing pipelines:
 
 ```js
 const {chain}  = require('stream-chain');
 const {parser} = require('stream-json/Parser');
-const {pick}   = require('stream-json/filters/Pick');
+const {filter} = require('stream-json/filters/Filter');
 
 const fs = require('fs');
 
 const pipeline = chain([
   fs.createReadStream("sample.json"),
   parser(),
-  pick({filter: 'data'})
+  filter({filter: 'data'})
 ]);
 
 let objectCounter = 0;
@@ -81,7 +59,7 @@ pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
 
 ### `make.Constructor`
 
-Constructor property of `make()` (and `pick()`) is set to `Pick`. It can be used for indirect creating of filters or metaprogramming if needed.
+Constructor property of `make()` (and `filter()`) is set to `Filter`. It can be used for indirect creating of filters or metaprogramming if needed.
 
 ### `withParser()`
 
@@ -94,11 +72,11 @@ It returns a stream produced by [stream-chain](https://www.npmjs.com/package/str
 This static method is created using [withParser()](withParser()) utility. It simplifies a case when a stream should be immediately preceded by a parser.
 
 ```js
-const Pick = require('stream-json/filters/Pick');
+const Filter = require('stream-json/filters/Filter');
 const fs = require('fs');
 
 const pipeline = fs.createReadStream("sample.json")
-  .pipe(Pick.withParser({filter: 'data'}));
+  .pipe(Filter.withParser({filter: 'data'}));
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
