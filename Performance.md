@@ -128,3 +128,38 @@ const replace2 = new Replace({streamKeys: false});
 ```
 
 Usually, we select the same style of values across the whole pipeline.
+
+# Streamers
+
+All streamers support `objectFilter` to control if incoming objects are assembled into JavaScript objects, or discarded without assembling. Depending on many factors, it can be more efficient to filter streams at this level.
+
+The following things should be considered:
+
+* If a property required to make a filtering decision usually comes last, the whole object will be selected before we can render a decision. In this case, it is unlikely to gain any performance benefit.
+* `objectFilter` function will be called on every update of an object being assembled. If a filtering function is relatively expensive, it could be more beneficial to filter a stream after assembling an object.
+
+```js
+// variant #1
+chain([
+  streamObject,
+  new StreamArray({filter: asm => {
+    const value = asm.current;
+    if (value && value.hasProperty('important')) {
+      return value.important;
+    }
+    // return undefined; // we are undecided yet
+  }})
+]);
+
+// variant #2
+chain([
+  streamObject,
+  new StreamArray(),
+  data => {
+    const value = data.value;
+    return value && value.important;
+  }
+]);
+```
+
+Analyze your data stream, or even benchmark it, in order to decide on the most optimal way to filter stream.
