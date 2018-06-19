@@ -33,3 +33,98 @@ chain([
 ```
 
 In general, boundaries between streams are relatively expensive, and should be used when stream components generate a varying number of items &mdash; this way we can take advantage of stream's ability to handle a back-pressure correctly. Otherwise, simple function calls are more efficient.
+
+## Reduce traffic
+
+The less traffic goes across a pipeline the faster it is. If you use filters, try to remove as many items as possible as early as possible by arranging filters properly:
+
+```js
+// let's assume that we have a small number of important objects,
+// and valid() is an expensive function to calculate
+
+// fine-grained, but less efficient
+chain([
+  sourceStream,
+  // filters
+  data => valid(data) ? data : null,
+  data => data.value.important ? data : null
+]);
+
+// better
+chain([
+  sourceStream,
+  // filters
+  data => data.value.important ? data : null,
+  data => valid(data) ? data : null
+]);
+
+// best
+chain([
+  sourceStream,
+  // filters
+  data => data.value.important && valid(data) ? data : null
+]);
+```
+
+The filters should be arranged to minimize the expense of filtering. The same goes for transforms.
+
+# Individual components of `stream-json`
+
+## `Parser`
+
+While [Parser](Parser) streams values just fine, sometimes we need a value itself. `Parser` can pack values and send out `xxxValue` itself. No need to do it in your custom code, unless it provides some discernable benefits.
+
+Sometimes, when we have values, we don't need them to be streamed. Suppressing them can reduce traffic. `Parser` can be told to suppress streaming values using `streamXXX` options, which work only when packing corresponding values:
+
+```js
+const parser1 = new Parser();
+// streams values like that:
+// {name: 'startString'}
+// {name: 'stringChunk', value: 'a'} // zero or more chunks
+// {name: 'stringChunk', value: 'b'}
+// {name: 'endString'}
+// {name: 'stringValue', value: 'ab'}
+
+// In reality, it is unlikely to have chunks one character worth.
+
+const parser2 = new Parser({packValues: false});
+// streams values like that:
+// {name: 'startString'}
+// {name: 'stringChunk', value: 'a'} // zero or more chunks
+// {name: 'stringChunk', value: 'b'}
+// {name: 'endString'}
+
+const parser3 = new Parser({streamValues: false});
+// streams values like that:
+// {name: 'stringValue', value: 'ab'}
+```
+
+Some components downstream may have special requirements for a stream. For example, filters may want to have key values present. `Replace` may have additional requirements described below. `Stringer` by default uses value chunks but can be switched to use values as described below.
+
+## Filters
+
+A common use case is to select just one item from a stream. Frequently after selecting no other items can be matched, yet a filter is applied to them. It is an especially common case for filters specified by a string for the direct match. One way to eliminate this inefficiency is to set `{once: true}` in options of a filter.
+
+### `Replace`
+
+[Replace](Replace) can generate substreams by itself:
+
+* A replacement substream provided by a user.
+* Property keys can be generated on a replacement.
+
+The former case is 100% controlled by a user, while the latter case can include a streaming part:
+
+```js
+const replace1 = new Replace();
+// can generate keys like that:
+// {name: 'startKey'}
+// {name: 'stringChunk', value: 'a'}
+// {name: 'endKey'}
+// {name: 'keyValue', value: 'a'}
+
+const replace2 = new Replace({streamKeys: false});
+// can generate keys like that:
+// {name: 'keyValue', value: 'a'}
+```
+
+Usually, we select the same style of values across the whole pipeline.
