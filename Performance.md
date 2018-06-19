@@ -183,6 +183,16 @@ chain([
 
 Analyze your data stream, or even benchmark it, in order to decide on the most optimal way to filter stream.
 
+## `Assembler`
+
+While [Assembler](Assembler) comes with `consume(data)`, it is easy to do it yourself without calling a function. The common pattern for `Assembler`-like objects is simple:
+
+```js
+data => asm[data.name] && asm[data.name](data.value)
+```
+
+Consider it, when creating your own components incorporating `Assembler` or similar objects.
+
 ## `Stringer`
 
 [Stringer](Stringer) uses value chunks (`stringChunk` and `numberChunk`) to produces its output. If streaming of values was disabled in a pipeline with `{streamValues: false}` or some other means, it will break `Stringer`. In this case, it should be switched to use packed values. It can be done with the following options: `useValues`, `useKeyValues`, `useStringValues`, and `useNumberValues`. Always make sure that a constructed pipeline is consistent.
