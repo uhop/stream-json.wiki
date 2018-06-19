@@ -73,7 +73,8 @@ const pipeline = chain([
       // we have 'department' value and can make the final decision now
       return value.department === 'accounting';
       // depending on the return value above we made a final decision:
-      // we accepted or rejected an object, now it will be speedily assembled or skipped.
+      // we accepted or rejected an object,
+      // now it will be speedily assembled or skipped.
     }
     // return undefined by default meaning "we are undecided yet"
   }})
