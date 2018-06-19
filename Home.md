@@ -3,6 +3,7 @@
 * Parse JSON files far exceeding available memory.
   * Even individual primitive data items (keys, strings, and numbers) can be streamed piece-wise.
   * Processing humongous files can take minutes and even hours. Shaving even a microsecond from each operation can save a lot of time waiting for results. That's why all `stream-json` components were meticulously optimized.
+    * See [Performance](Performance) for hints on speeding pipelines up.
 * Stream using a SAX-inspired event-based API.
 * Provide utilities to handle huge Django-like JSON database dumps.
 * Support [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) protocol.
