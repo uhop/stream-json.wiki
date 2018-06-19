@@ -101,6 +101,23 @@ const parser3 = new Parser({streamValues: false});
 
 Some components downstream may have special requirements for a stream. For example, filters may want to have key values present. `Replace` may have additional requirements described below. `Stringer` by default uses value chunks but can be switched to use values as described below.
 
+### Main module
+
+The [main module](Main-module) returns a function, which creates a parser decorated with [emit()](emit()). Use alternatives, if this functionality is not required:
+
+```js
+const makeParser = require('stream-json');
+makeParser().pipe(someFilter); // token events are not used
+
+// better #1
+const {Parser} = require('stream-json');
+new Parser().pipe(someFilter);
+
+// better #2
+const {parser} = require('stream-json');
+parser().pipe(someFilter);
+```
+
 ## Filters
 
 A common use case is to select just one item from a stream. Frequently after selecting no other items can be matched, yet a filter is applied to them. It is an especially common case for filters specified by a string for the direct match. One way to eliminate this inefficiency is to set `{once: true}` in options of a filter.
