@@ -216,3 +216,11 @@ The following functions are included:
 # Migrating from a previous version
 
 * [Migrating from 0.x to 1.x](wiki/Migrating-from-0.x-to-1.x).
+
+# Credits
+
+The test file `tests/sample.json.gz` is a combination of several publicly available datasets merged and compressed with gzip:
+
+* a snapshot of publicly available [Japanese statistics on birth and marriage in JSON](http://dataforjapan.org/dataset/birth-stat/resource/42799d3c-ecee-4b35-9f5a-7fec30596aa2).
+* a snapshot of publicly available [US Department of Housing and Urban Development - HUD's published metadata catalog (Schema Version 1.1)](https://catalog.data.gov/dataset/data-catalog).
+* a small fake sample made up by me featuring non-ASCII keys, non-ASCII strings, and primitive data missing in other two samples.
