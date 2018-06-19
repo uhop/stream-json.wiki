@@ -1,6 +1,6 @@
 This toolkit is used to process huge files. As such even a millisecond per operation can add up to minutes and hours. For example, a microsecond over 1 billion operations will add ~16.5 minutes. A millisecond over 1 billion operations will add ~11.5 **days**.
 
-That's why the performance considerations played the major role in design and implementation of `stream-json`.
+That's why the performance considerations played the major role in design and implementation of `stream-json`. Below is the list of best practices for users of the toolkit.
 
 # Streams
 
@@ -105,12 +105,14 @@ Some components downstream may have special requirements for a stream. For examp
 
 A common use case is to select just one item from a stream. Frequently after selecting no other items can be matched, yet a filter is applied to them. It is an especially common case for filters specified by a string for the direct match. One way to eliminate this inefficiency is to set `{once: true}` in options of a filter.
 
-### `Replace`
+### `Replace` and `Ignore`
 
 [Replace](Replace) can generate substreams by itself:
 
 * A replacement substream provided by a user.
 * Property keys can be generated on a replacement.
+
+[Ignore](Ignore) is based on `Replace`.
 
 The former case is 100% controlled by a user, while the latter case can include a streaming part:
 
@@ -129,7 +131,7 @@ const replace2 = new Replace({streamKeys: false});
 
 Usually, we select the same style of values across the whole pipeline.
 
-# Streamers
+## Streamers
 
 All streamers support `objectFilter` to control if incoming objects are assembled into JavaScript objects, or discarded without assembling. Depending on many factors, it can be more efficient to filter streams at this level.
 
@@ -141,7 +143,7 @@ The following things should be considered:
 ```js
 // variant #1
 chain([
-  streamObject,
+  sourceStream,
   new StreamArray({filter: asm => {
     const value = asm.current;
     if (value && value.hasProperty('important')) {
@@ -153,7 +155,7 @@ chain([
 
 // variant #2
 chain([
-  streamObject,
+  sourceStream,
   new StreamArray(),
   data => {
     const value = data.value;
@@ -163,3 +165,25 @@ chain([
 ```
 
 Analyze your data stream, or even benchmark it, in order to decide on the most optimal way to filter stream.
+
+## `Stringer`
+
+[Stringer](Stringer) uses value chunks (`stringChunk` and `numberChunk`) to produces its output. If streaming of values was disabled in a pipeline with `{streamValues: false}` or some other means, it will break `Stringer`. In this case, it should be switched to use packed values. It can be done with the following options: `useValues`, `useKeyValues`, `useStringValues`, and `useNumberValues`. Always make sure that a constructed pipeline is consistent.
+
+## `Emitter` and `emit()`
+
+Both [Emitter](Emitter) and [emit()](emit()) are helpers. If they are proved to be a bottleneck, we can easily avoid to use them:
+
+```js
+// variant #1
+const emitter = new Emitter();
+sourceStream.pipe(emitter);
+emitter.on('startObject', () => console.log('object!'));
+
+// variant #2
+emit(sourceStream);
+sourceStream.on('startObject', () => console.log('object!'));
+
+// more efficient variant #3
+sourceStream.on('data', data => data.name === 'startObject' && console.log('object!'));
+```
