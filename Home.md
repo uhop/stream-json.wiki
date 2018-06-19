@@ -209,13 +209,19 @@ The following functions are included:
   const pipeline = StreamArray.withParser();
   ```
 
+## Advanced use
+
+### Performance tuning
+
+Performance considerations are discussed in a separate document dedicated to [Performance](Performance).
+
+### Migrating from a previous version
+
+* [Migrating from 0.x to 1.x](wiki/Migrating-from-0.x-to-1.x).
+
 # Documentation 0.6.x
 
 [README](wiki/README-0.6.x), which includes the documentation.
-
-# Migrating from a previous version
-
-* [Migrating from 0.x to 1.x](wiki/Migrating-from-0.x-to-1.x).
 
 # Credits
 
