@@ -114,7 +114,7 @@ This is the list of data objects produced by `Parser` in the correct order:
 
 All value chunks (`stringChunk` and `numberChunk`) should be concatenated in order to produce a final value. Empty string values may have no chunks. String chunks may have empty values.
 
-**Important:** values of number chunks and `numberValue` are strings, not numbers. It is up to a downstream code to convert it to a number using `parseInt(x)`, `parseFloat(x)` or simply `x => +x`.
+**Important:** values of `numberChunk` and `numberValue` are strings, not numbers. It is up to a downstream code to convert it to a number using `parseInt(x)`, `parseFloat(x)` or simply `x => +x`.
 
 All items follow in the correct order. If something is going wrong, a parser will produce an `error` event. For example:
 * All `startXXX` are balanced with `endXXX`.
