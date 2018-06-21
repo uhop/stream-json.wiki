@@ -62,13 +62,14 @@ For example, for `[{a: 1}]` when assembling `1`, the path will be `[0, 'a']`.
 
 ### `consume(chunk)`
 
-This is a helper method, which encapsulates a common pattern used to consume a token.
+This is a helper method, which encapsulates a common pattern used to consume a token. It returns the instance for possible chaining.
 
 The whole implementation is very simple:
 
 ```js
 consume(chunk) {
   this[chunk.name] && this[chunk.name](chunk.value);
+  return this;
 }
 ```
 
@@ -76,7 +77,7 @@ This fragment relies on the fact that `Assembler` provides methods named as toke
 
 ### `connectTo(stream)`
 
-This method attaches to a token stream to run `consume()` cycle on `data` event. Additionally, after consuming a token, if `done` property is `true`, `done` event is emitted with the `Assembler` instance as a payload.
+This method attaches to a token stream to run `consume()` cycle on `data` event. Additionally, after consuming a token, if `done` property is `true`, `done` event is emitted with the `Assembler` instance as a payload. It returns the instance for possible chaining.
 
 ```js
 const asm = new Asm();
@@ -86,7 +87,7 @@ asm.on('done', asm => console.log(asm.current));
 
 ### `dropToLevel(level)`
 
-This method discards subobjects until we hit a depth indicated by `level`. It is assumed that the current depth is higher than a requested level. Otherwise, no actions are performed.
+This method discards subobjects until we hit a depth indicated by `level`. It is assumed that the current depth is higher than a requested level. Otherwise, no actions are performed. It returns the instance for possible chaining.
 
 ### Token names
 
