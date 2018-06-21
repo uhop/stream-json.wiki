@@ -29,7 +29,7 @@ const make = options => emit(new Parser(options));
 
 It is set to [Parser.parser()](Parser#parseroptions-and-makeoptions).
 
-Note that instances produced with `parser()` are not decorated by [emit()](emit(stream)). You may want to use it in order to avoid a possible overhead.
+Note that instances produced with `parser()` are not decorated by [emit()](emit()). You may want to use it in order to avoid a possible overhead.
 
 ```js
 const {parser} = require('stream-json');
