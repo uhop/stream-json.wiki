@@ -1,4 +1,4 @@
-The main module returns a factory function, which produces instances of [Parser](Parser) decorated with [emit()](emit(stream)).
+The main module returns a factory function, which produces instances of [Parser](Parser) decorated with [emit()](emit()).
 
 # Introduction
 
@@ -46,7 +46,7 @@ pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
 
 It is set to [Parser](Parser).
 
-Note that instances produced with `new Parser()` are not decorated by [emit()](emit(stream)). You may want to use it in order to avoid a possible overhead.
+Note that instances produced with `new Parser()` are not decorated by [emit()](emit()). You may want to use it in order to avoid a possible overhead.
 
 ```js
 const {Parser} = require('stream-json');
