@@ -73,43 +73,43 @@ This is the list of data objects produced by `Parser` in the correct order:
 // a parser produces a sequence of values
 
 // object
-{name: "startObject"};
+{name: 'startObject'};
 // sequence of object properties: key, then value
-{name: "endObject"};
+{name: 'endObject'};
 
 // array
-{name: "startArray"};
+{name: 'startArray'};
 // sequence of values
-{name: "endArray"};
+{name: 'endArray'};
 
 // key
-{name: "startKey"};
+{name: 'startKey'};
 // sequence of string chunks:
-{name: "stringChunk", value: "string value chunk"};
-{name: "endKey"};
+{name: 'stringChunk', value: 'string value chunk'};
+{name: 'endKey'};
 // when packing:
-{name: "keyValue", value: "key value"};
+{name: 'keyValue', value: 'key value'};
 
 // string
-{name: "startString"};
+{name: 'startString'};
 // sequence of string chunks:
-{name: "stringChunk", value: "string value chunk"};
-{name: "endString"};
+{name: 'stringChunk', value: 'string value chunk'};
+{name: 'endString'};
 // when packing:
-{name: "stringValue", value: "string value"};
+{name: 'stringValue', value: 'string value'};
 
 // number
-{name: "startNumber"};
+{name: 'startNumber'};
 // sequence of number chunks (as strings):
-{name: "numberChunk", value: "string value chunk"};
-{name: "endNumber"};
+{name: 'numberChunk', value: 'string value chunk'};
+{name: 'endNumber'};
 // when packing:
-{name: "numberValue", value: "string value"};
+{name: 'numberValue', value: 'string value'};
 
 // null, true, false
-{name: "nullValue", value: null};
-{name: "trueValue", value: true};
-{name: "falseValue", value: false};
+{name: 'nullValue', value: null};
+{name: 'trueValue', value: true};
+{name: 'falseValue', value: false};
 ```
 
 All value chunks (`stringChunk` and `numberChunk`) should be concatenated in order to produce a final value. Empty string values may have no chunks. String chunks may have empty values.
@@ -188,7 +188,7 @@ const {parser} = require('stream-json/Parser');
 const fs = require('fs');
 
 const pipeline = chain([
-  fs.createReadStream("sample.json"),
+  fs.createReadStream('sample.json'),
   parser()
 ]);
 
