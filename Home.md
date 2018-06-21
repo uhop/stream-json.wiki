@@ -11,6 +11,10 @@
 
 It was meant to be a set of building blocks for data processing pipelines organized around JSON and JavaScript objects. Users can easily create their own "blocks" using provided facilities.
 
+Companion projects:
+
+* [stream-csv-as-json](https://www.npmjs.com/package/stream-csv-as-json) streams huge CSV files in a format compatble with `stream-json`: rows as arrays of string values. If a header row is used, it can stram rows as objects with named fields.
+
 # Documentation 1.x
 
 This is an overview, which can be used as a cheat sheet. Click on individual components to see a detailed API documentation with examples.
