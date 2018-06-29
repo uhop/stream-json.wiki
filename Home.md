@@ -151,6 +151,20 @@ Classes and functions to make streaming data processing enjoyable:
   const asm = Asm.connectTo(pipeline);
   asm.on('done', asm => console.log(asm.current));
   ```
+* [Disassembler](wiki/Disassembler) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It receives a stream of JavaScript objects and converts it to a token stream. It is useful to edit objects using stream algorithms and with an alternative source of objects.
+  ```js
+  const {disassembler} = require('stream-json/Disassembler');
+
+  const pipeline = chain([
+    fs.createReadStream('array.json.gz'),
+    zlib.createGunzip(),
+    parser(),
+    streamArray(),
+    disassembler(),
+    pick({filter: 'value'}),
+    streamValues()
+  ]);
+  ```
 * [Stringer](wiki/Stringer) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It receives a token stream and converts it to text representing a JSON object. It is very useful when you want to edit a stream with filters and a custom code, and save it back to a file.
   ```js
   const {stringer} = require('stream-json/Stringer');
