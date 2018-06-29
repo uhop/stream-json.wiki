@@ -54,7 +54,7 @@ pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
 
 ### `make.Constructor`
 
-Constructor property of `make()` (and `streamValues()`) is set to `StreamValues`. It can be used for indirect creating of filters or metaprogramming if needed.
+Constructor property of `make()` (and `streamValues()`) is set to `StreamValues`. It can be used for indirect creating of streamers or metaprogramming if needed.
 
 ### `withParser()`
 
