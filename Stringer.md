@@ -80,7 +80,7 @@ const pipeline = chain([
 
 ### `make.Constructor`
 
-Constructor property of `make()` (and `stringer()`) is set to `Stringer`. It can be used for indirect creating of filters or metaprogramming if needed.
+Constructor property of `make()` (and `stringer()`) is set to `Stringer`. It can be used for indirect creating of stringers or metaprogramming if needed.
 
 ### `withParser()`
 
