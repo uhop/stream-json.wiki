@@ -57,3 +57,7 @@ const pipeline = chain([
 ### `make.Constructor`
 
 `Constructor` property of `make()` (and `disassembler()`) is set to `Disassembler`. It can be used for indirect creating of disassemblers or metaprogramming if needed.
+
+# Notes
+
+`Disassembler` cannot accept top-level `null` due to restrictions of Node's stream system.
