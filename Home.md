@@ -47,7 +47,7 @@ Filters can edit a stream of tokens on the fly. The following filters are provid
   const picked = pipeline.pipe(pick({filter: 'data'}));
   ```
   * `Pick` can be used to select one or more subobjects and streams them out as individual objects.
-  * The result of `Pick` is frequently followed by `StreamValues` described below.
+  * If `Pick` picks more than one subobject it is usually followed by `StreamValues` described below.
 * [Replace](wiki/Replace) replaces subobjects with something else or even removes them completely. It is used to remove unnecessary details, e.g., for performance reasons.
   ```js
   [
@@ -90,21 +90,22 @@ Filters are used after `Parser` and can be chained to achieve a desirable effect
 
 In many cases working at a token level can be tedious. Frequently, while a source file is huge, individual data pieces are relatively small and can fit into a memory. A typical example is a database dump. `stream-json` provides the following streaming helpers:
 
-* [StreamValues](wiki/StreamValues) assumes that a token stream represents subsequent values and stream them out one by one.
-  ```js
-  1 "a" [] {} true
-  // StreamValues will produce an object stream:
-  {key: 0, value: 1}
-  {key: 1, value: 'a'}
-  {key: 2, value: []}
-  {key: 3, value: {}}
-  {key: 4, value: true}
-  ```
-  ```js
-  const {streamValues} = require('stream-json/streamers/StreamValues');
-  const stream = pipeline.pipe(streamValues());
-  ```
-  * The most common source for `StreamValues` is `Pick` filter described above.
+* [StreamValues](wiki/StreamValues) assumes that a token stream represents subsequent values and stream them out one by one. It usually happens in two major cases:
+  * We parse a [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) source:
+    ```js
+    1 "a" [] {} true
+    // StreamValues will produce an object stream:
+    {key: 0, value: 1}
+    {key: 1, value: 'a'}
+    {key: 2, value: []}
+    {key: 3, value: {}}
+    {key: 4, value: true}
+    ```
+    ```js
+    const {streamValues} = require('stream-json/streamers/StreamValues');
+    const stream = pipeline.pipe(streamValues());
+    ```
+  * We `Pick` several subobjects:
     ```js
     [{..., value: ...}, {..., value: ...}, ...]
     // Pick can isolate 'value' and stream them separately:
@@ -115,7 +116,7 @@ In many cases working at a token level can be tedious. Frequently, while a sourc
       .pipe(pick({filter: /\bvalue\b/i}))
       .pipe(streamValues());
     ```
-* [StreamArray](wiki/StreamArray) assumes that a token stream represents an array of objects and streams out assembled JavaScript objects.
+* [StreamArray](wiki/StreamArray) assumes that a token stream represents an array of objects and streams out assembled JavaScript objects. Only one array is valid as input.
   ```js
   [1, "a", [], {}, true]
   // StreamArray will produce an object stream:
@@ -129,7 +130,7 @@ In many cases working at a token level can be tedious. Frequently, while a sourc
   const {streamArray} = require('stream-json/streamers/StreamArray');
   const stream = pipeline.pipe(streamArray());
   ```
-* [StreamObject](wiki/StreamObject) assumes that a token stream represents an object and streams out its top-level properties.
+* [StreamObject](wiki/StreamObject) assumes that a token stream represents an object and streams out its top-level properties. Only one object is valid as input.
   ```js
   {"a": 1, "b": "a", "c": [], "d": {}, "e": true}
   // StreamObject will produce an object stream:
