@@ -10,6 +10,8 @@
 {key: 4, value: true}
 ```
 
+`StreamValues` is a usual companion for [Pick](Pick), which streams selected subobjects individually.
+
 As every streamer, it assumes that individual objects can fit in memory, but the whole file, or any other source, should be streamed.
 
 # Introduction
