@@ -1,5 +1,7 @@
 `Pick` is a token item filter based on [FilterBase](FilterBase). It selects objects from a stream ignoring the rest. Its filter is not called for subobjects of selected objects.
 
+Unless `Pick` selects just one object, it produces a stream of objects similar to [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) supported by [Parser](Parser). Usually, the result is piped through [StreamValues](StreamValues). All other streamers will be unsuitable.
+
 # Introduction
 
 ```js
