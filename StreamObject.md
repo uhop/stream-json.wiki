@@ -12,6 +12,8 @@
 
 As every streamer, it assumes that individual objects can fit in memory, but the whole file, or any other source, should be streamed.
 
+*Warning:* it cannot be used with a stream of objects produced by a [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) source, or [Pick](Pick) if it picks more than one object.
+
 # Introduction
 
 ```js
