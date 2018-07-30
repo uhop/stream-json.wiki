@@ -26,7 +26,7 @@ Internally `StreamBase` uses [Assembler](Assembler) to assemble objects and to k
 
 # Important details
 
-`objectFilter` and token stream filters serve a purpose. The latter edit a token stream, while the former governs assembling individual already selected values. In the end, `objectFilter` is an optimization feature.
+`objectFilter` and token stream filters serve a different purpose. The latter edit a token stream, while the former governs assembling individual already selected values. In the end, `objectFilter` is an optimization feature.
 
 For example, we want to read in all employee records and select only employees whose department is "accounting".
 
