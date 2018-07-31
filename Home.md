@@ -90,7 +90,7 @@ Filters are used after `Parser` and can be chained to achieve a desirable effect
 
 In many cases working at a token level can be tedious. Frequently, while a source file is huge, individual data pieces are relatively small and can fit into a memory. A typical example is a database dump.
 
-Additionally, all streamers support an efficient and flexible filtering of data items complimenting and sometimes eliminating token-level filters. See `objectFilter` in [StreamBase](wiki/StreamBase) for more details.
+Additionally, all streamers support an efficient and flexible filtering of data items complimenting and sometimes eliminating token-level filters. See `objectFilter` option in [StreamBase](wiki/StreamBase) for more details.
 
 `stream-json` provides the following streaming helpers:
 
