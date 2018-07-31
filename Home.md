@@ -15,7 +15,7 @@ Companion projects:
 
 * [stream-csv-as-json](https://www.npmjs.com/package/stream-csv-as-json) streams huge CSV files in a format compatible with `stream-json`: rows as arrays of string values. If a header row is used, it can stream rows as objects with named fields.
 * [stream-chain](https://www.npmjs.com/package/stream-chain) is a micro helper to create data processing pipelines from streams, functions, generators, asynchronous functions, and present them as streams suitable to be building blocks for other pipelines.
-* [stream-join](https://www.npmjs.com/package/stream-join) is useful for merging side channels to connect different parts of a linear pipeline for more complex data processing scenarios.
+* [stream-join](https://www.npmjs.com/package/stream-join) is a micro helper useful for merging side channels to connect different parts of a linear pipeline for more complex data processing scenarios.
 
 # Documentation 1.x
 
