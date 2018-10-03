@@ -250,6 +250,10 @@ The following functions are included:
 
 ## Advanced use
 
+### General FAQ
+
+Frequently asked questions and tips can be found in [FAQ](FAQ).
+
 ### Performance tuning
 
 Performance considerations are discussed in a separate document dedicated to [Performance](Performance).
