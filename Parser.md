@@ -14,7 +14,7 @@ const fs = require('fs');
 
 let objectCounter = 0;
 parser.on('data', data => data.name === 'startObject' && ++objectCounter);
-parser.on('end', console.log(`Found ${objectCounter} objects.`));
+parser.on('end', () => console.log(`Found ${objectCounter} objects.`));
 
 fs.createReadStream('sample.json').pipe(parser);
 ```
