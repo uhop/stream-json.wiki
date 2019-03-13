@@ -34,6 +34,8 @@ const {parser} = require('stream-json');
 const pipeline = fs.createReadStream('data.json').pipe(parser());
 ```
 
+Sometimes we are presented with an incorrect JSON input. When it happens we can use a utility: [Verifier](wiki/Verifier), which provides an exact position of an error.
+
 ## Filters
 
 Filters can edit a stream of tokens on the fly. The following filters are provided:
@@ -247,6 +249,7 @@ The following functions are included:
 
   const pipeline = StreamArray.withParser();
   ```
+* [Verifier](wiki/Verifier) reads a text input and either completes successfully or fails with an error. This error points to an offset, line, and position of an error. It is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream.
 
 ## Advanced use
 
