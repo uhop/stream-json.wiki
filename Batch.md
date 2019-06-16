@@ -6,6 +6,7 @@ Example:
 
 ```js
 const Batch = require('stream-json/utils/Batch');
+
 const {streamArray} = require('stream-json/streamers/StreamArray');
 const {chain} = require('stream-chain');
 const fs = require('fs');
@@ -25,7 +26,7 @@ pipeline.on('data', data => {
     if (pair.value % 2) ++oddCounter;
   });
 });
-pipeline.on('end', () => console.log(oddCounter));
+pipeline.on('end', () => console.log('Odd numbers:', oddCounter));
 ```
 
 # API
