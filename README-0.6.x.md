@@ -1,3 +1,7 @@
+***
+**! Warning, this is out-of-date information for version 0.6 !**
+***
+ 
 # stream-json
 
 `stream-json` is a collection of node.js stream components for creating custom standard-compliant JSON processors, which requires a minimal memory footprint. It can parse JSON files far exceeding available memory. Even individual primitive data items (keys, strings, and numbers) can be streamed piece-wise. Streaming SAX-inspired event-based API is included as well.
