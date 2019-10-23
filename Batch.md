@@ -13,7 +13,7 @@ const fs = require('fs');
 
 const pipeline = chain([
   fs.createReadStream('sample.json'),
-  streamArray(),
+  streamArray.withParser(),
   new Batch({batchSize: 100})
 ]);
 
