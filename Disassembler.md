@@ -5,7 +5,7 @@
 ```js
 const {chain} = require('stream-chain');
 
-const {disassembler} = require('stream-json/Parser');
+const {disassembler} = require('stream-json/Disassembler');
 const {pick} = require('stream-json/filters/Pick');
 const {Ignore} = require('stream-json/filters/Ignore');
 const {streamValues} = require('stream-json/streamers/StreamValues');
