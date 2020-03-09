@@ -29,7 +29,7 @@ const pipeline = fs.createReadStream('sample.json').pipe(parser());
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
-pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
+pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
 
 # API
@@ -194,7 +194,7 @@ const pipeline = chain([
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
-pipeline.on('end', () => {console.log(`Found ${objectCounter} objects.`);});
+pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
 
 ### `make.Constructor`
