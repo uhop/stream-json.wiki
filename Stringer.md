@@ -37,6 +37,7 @@ chain([
 * `useStringValues` specifies, if we need to use packed strings or streamed ones.
 * `useNumbersValues` specifies, if we need to use packed numbers or streamed ones.
 * `makeArray` *(since 1.4.0)* forces all incoming JSON objects to be wrapped in an array.
+  * If no input, an empty array will be produced.
 
 By default `Stringer` converts chunks to strings and outputs them. But it is possible to force it to use packed values instead of streamed chunks, providing that an upstream sends packed values. In some cases, when no streamed chunks are present in a token stream, we have to force the use of values.
 
