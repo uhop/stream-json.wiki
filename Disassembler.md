@@ -33,7 +33,7 @@ As `Parser` it supports all [packing](Parser#packing-options) and [streaming](Pa
 
 Additionally, it supports the following options:
 
-* `replacer` &mdash; *(since 1.5.0)* an optional function, which takes two parameters and returns a value. See [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) for more details.
+* *(since 1.5.0)* `replacer` is an optional function, which takes two parameters and returns a value. See [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) for more details.
 
 ## Static methods and properties
 
