@@ -21,6 +21,8 @@ const pipeline = chain([
 
 In this example, we read objects from a database, convert them to a stream of tokens, pick only values of top-level property `content`, remove all properties that start with `_` (underscore), and assemble them back into a stream of objects.
 
+*(Since 1.5.0)* `Disassembler` supports logic defined by [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify): skipping non-JSON properties or replacing them with `null` when appropriate, supporting `toJSON()` method, and `replacer()`.
+
 # API
 
 `Disassembler` is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream, which operates in [object mode](http://nodejs.org/api/stream.html#stream_object_mode). It doesn't have any special public properties nor methods. In general, it was modeled on [Parser](Parser).
@@ -28,6 +30,10 @@ In this example, we read objects from a database, convert them to a stream of to
 ## `constructor(options)`
 
 As `Parser` it supports all [packing](Parser#packing-options) and [streaming](Parser#streaming-options) options described in [Parser's constructor options](Parser#constructoroptions).
+
+Additionally, it supports the following options:
+
+* `replacer` &mdash; *(since 1.5.0)* an optional function, which takes two parameters and returns a value. See [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) for more details.
 
 ## Static methods and properties
 
