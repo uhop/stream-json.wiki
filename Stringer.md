@@ -30,12 +30,13 @@ chain([
 
 ## `constructor(options)`
 
-`options` is an optional object described in details in [node.js' Stream documentation](http://nodejs.org/api/stream.html). Additionally, the following optional custom flags are recognized, which can be truthy or falsy with no default value:
+`options` is an optional object described in details in [node.js' Stream documentation](http://nodejs.org/api/stream.html). Additionally, the following optional custom flags are recognized, which can be truthy or falsy with a falsy value as the default:
 
 * `useValues` serves as the initial value for selecting packed or streamed values of strings, numbers, and keys.
 * `useKeyValues` specifies, if we need to use packed keys or streamed ones.
 * `useStringValues` specifies, if we need to use packed strings or streamed ones.
 * `useNumbersValues` specifies, if we need to use packed numbers or streamed ones.
+* `makeArray` *(since 1.4.0)* forces all incoming JSON objects to be wrapped in an array.
 
 By default `Stringer` converts chunks to strings and outputs them. But it is possible to force it to use packed values instead of streamed chunks, providing that an upstream sends packed values. In some cases, when no streamed chunks are present in a token stream, we have to force the use of values.
 
