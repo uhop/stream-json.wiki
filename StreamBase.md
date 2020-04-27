@@ -23,6 +23,8 @@ Internally `StreamBase` uses [Assembler](Assembler) to assemble objects and to k
 * `includeUndecided` is a flag. It controls how to handle objects, which were not decided one way or another.
   * If it is truthy, an undecided object (already fully assembled) will be included in the output.
   * Otherwise (the default), an undecided object will be discarded.
+* *(Since 1.5.0)* `reviver` is an optional function, which takes two arguments and returns a value. If it is present it is passed directly to the constructor of the internal instance of [Assembler](./Assembler).
+  * See [JSON.parse()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse) for more details.
 
 # Important details
 
