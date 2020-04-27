@@ -22,7 +22,14 @@ asm.on('done', asm => console.log(asm.current));
 
 # API
 
-`Assembler` is based on [EventEmitter](https://nodejs.org/api/events.html#events_class_eventemitter). Its constructor takes no arguments.
+`Assembler` is based on [EventEmitter](https://nodejs.org/api/events.html#events_class_eventemitter).
+
+## `constructor(options)`
+
+`Assembler` supports the following options:
+
+* *(since 1.5.0)* `reviver` is an optional function, which takes two parameters and returns a value.
+  * See [JSON.parse()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse) for more details.
 
 ## Public properties
 
@@ -44,7 +51,7 @@ Essentially, when a new object comes in the current values of `current` and `key
 
 It is a boolean flag. It indicates that a current object is fully assembled. When this flag flips to `true` an event called `done` is issued as well.
 
-In case of a stream of multiple JSON objects, `done` can be flipped to `true` multiple times.
+In the case of a stream of multiple JSON objects, `done` can be flipped to `true` multiple times.
 
 ### `get depth()`
 
@@ -99,9 +106,9 @@ asm[chunk.name] && asm[chunk.name](chunk.value);
 
 ## Static methods and properties
 
-### `connectTo(stream)`
+### `connectTo(stream [, options])`
 
-This static method creates an `Assembler` instance, connects it to a token stream and returns the instance.
+This static method creates an `Assembler` instance, connects it to a token stream, and returns the instance.
 
 ```js
 const asm = Asm.connectTo(pipeline);
@@ -111,7 +118,7 @@ asm.on('done', asm => console.log(asm.current));
 The whole implementation is very simple:
 
 ```js
-static connectTo(stream) {
-  return new Assembler().connectTo(stream);
+static connectTo(stream, options) {
+  return new Assembler(options).connectTo(stream);
 }
 ```
