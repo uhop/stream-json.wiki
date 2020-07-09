@@ -16,10 +16,10 @@
 [dev-deps-url]: https://david-dm.org/uhop/stream-json?type=dev
 [definitelytyped-img]: https://img.shields.io/badge/DefinitelyTyped-.d.ts-blue.svg
 [definitelytyped-url]: https://definitelytyped.org
-[node-ci-img]:  https://github.com/uhop/stream-join/workflows/Node.js%20CI/badge.svg?branch=master
-[node-ci-url]:  https://github.com/uhop/stream-join/actions?query=workflow%3A%22Node.js+CI%22
-[snyk-img]:     https://snyk.io/test/github/uhop/stream-join/badge.svg?targetFile=package.json
-[snyk-url]:     https://snyk.io/test/github/uhop/stream-join?targetFile=package.json
+[node-ci-img]:  https://github.com/uhop/stream-json/workflows/Node.js%20CI/badge.svg?branch=master
+[node-ci-url]:  https://github.com/uhop/stream-json/actions?query=workflow%3A%22Node.js+CI%22
+[snyk-img]:     https://snyk.io/test/github/uhop/stream-json/badge.svg?targetFile=package.json
+[snyk-url]:     https://snyk.io/test/github/uhop/stream-json?targetFile=package.json
 
 # About
 
