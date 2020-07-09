@@ -2,7 +2,7 @@
 
 [![Node.js CI][node-ci-img]][node-ci-url]
 [![NPM version][npm-img]][npm-url]
-[![TypeScript definitions on DefinitelyTyped][definitelytyped-img]](definitelytyped-url)
+[![TypeScript definitions on DefinitelyTyped][definitelytyped-img]][definitelytyped-url]
 
 [![Known Vulnerabilities][snyk-img]][snyk-url]
 [![Dependencies][deps-img]][deps-url]
