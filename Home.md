@@ -1,3 +1,28 @@
+# Dashboard
+
+[![Node.js CI][node-ci-img]][node-ci-url]
+[![NPM version][npm-img]][npm-url]
+[![TypeScript definitions on DefinitelyTyped][definitelytyped-img]](definitelytyped-url)
+
+[![Known Vulnerabilities][snyk-img]][snyk-url]
+[![Dependencies][deps-img]][deps-url]
+[![devDependencies][dev-deps-img]][dev-deps-url]
+
+[npm-img]:      https://img.shields.io/npm/v/stream-json.svg
+[npm-url]:      https://npmjs.org/package/stream-json
+[deps-img]:     https://img.shields.io/david/uhop/stream-json.svg
+[deps-url]:     https://david-dm.org/uhop/stream-json
+[dev-deps-img]: https://img.shields.io/david/dev/uhop/stream-json.svg
+[dev-deps-url]: https://david-dm.org/uhop/stream-json?type=dev
+[definitelytyped-img]: https://img.shields.io/badge/DefinitelyTyped-.d.ts-blue.svg
+[definitelytyped-url]: https://definitelytyped.org
+[node-ci-img]:  https://github.com/uhop/stream-join/workflows/Node.js%20CI/badge.svg?branch=master
+[node-ci-url]:  https://github.com/uhop/stream-join/actions?query=workflow%3A%22Node.js+CI%22
+[snyk-img]:     https://snyk.io/test/github/uhop/stream-join/badge.svg?targetFile=package.json
+[snyk-url]:     https://snyk.io/test/github/uhop/stream-join?targetFile=package.json
+
+# About
+
 `stream-json` is a micro-library, which provides a set of light-weight stream components to process huge JSON files with a minimal memory footprint. It can:
 
 * Parse JSON files far exceeding available memory.
