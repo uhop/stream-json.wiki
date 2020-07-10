@@ -46,7 +46,8 @@ The details of the stream of tokens are described later.
 
 `options` is an optional object described in details in [node.js' Stream documentation](http://nodejs.org/api/stream.html). Additionally, the following custom flags are recognized, which can be truthy or falsy:
 
-* `jsonStreaming` controls the parsing algorithm. If truthy, a stream of JSON objects is parsed as described in [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) as "Concatenated JSON". Technically it will recognize "Line delimited JSON" AKA [JSONL](http://jsonlines.org/) as well. Otherwise, it will follow [the JSON standard](http://www.json.org/) assuming a singular value. The default: `false`.
+* `jsonStreaming` controls the parsing algorithm. If truthy, a stream of JSON objects is parsed as described in [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) as "Concatenated JSON". Technically it will recognize "Line delimited JSON" AKA "JSON Lines"  AKA [JSONL](http://jsonlines.org/) as well. Otherwise, it will follow [the JSON standard](http://www.json.org/) assuming a singular value. The default: `false`.
+  * *(Since 1.6.0)* If you deal with JSONL, and you know that individual items will fit the memory, take a look at [jsonl/Parser](jsonl-Parser). This module can be faster than `Parser`.
 * Packing options control packing values. They have no default values.
   * `packValues` serves as the initial value for packing strings, numbers, and keys.
   * `packKeys` specifies, if we need to pack keys and send them as a value.
