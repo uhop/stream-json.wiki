@@ -222,7 +222,7 @@ Classes and functions to make streaming data processing enjoyable:
     parser(),
     pick({filter: 'data'}),
     stringer(),
-    zlib.Gzip(),
+    zlib.createGzip(),
     fs.createWriteStream('edited.json.gz')
   ]);
   ```
@@ -284,6 +284,26 @@ In order to support [JSONL](http://jsonlines.org/) more efficiently, the followi
 
 * [jsonl/Parser](wiki/jsonl-Parser) reads a JSONL file and produces a stream of JavaScript objects like [StreamValues](wiki/StreamValues).
 * [jsonl/Stringer](wiki/jsonl-Stringer) produces a JSONL file from a stream of JavaScript objects.
+
+    ```js
+    const {stringer} = require('stream-json/jsonl/Stringer');
+    const {parser} = require('stream-json/jsonl/Parser');
+    const {chain}  = require('stream-chain');
+
+    const fs = require('fs');
+    const zlib = require('zlib');
+
+    // roundtrips data
+    const pipeline = chain([
+      fs.createReadStream('sample1.jsonl.br'),
+      zlib.createBrotliDecompress(),
+      parser(),
+      data => data.value,
+      stringer(),
+      zlib.createBrotliCompress(),
+      fs.createWriteStream('sample2.jsonl.br')
+    ]);
+    ```
 
 ## Advanced use
 
