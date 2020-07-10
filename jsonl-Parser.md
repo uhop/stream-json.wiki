@@ -2,6 +2,8 @@
 
 Its `Writable` part operates in a buffer/text mode, while its `Readable` part operates in an [objectMode](http://nodejs.org/api/stream.html#stream_object_mode).
 
+Functionally, `json/Parser` replaces a combination of [Parser](Parser) with `jsonStreaming` set to `true`, which immediately follows by [StreamValues](StreamValues). The only reason for its existence is improved performance.
+
 # Introduction
 
 The simple example (streaming from a file):
