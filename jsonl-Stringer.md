@@ -43,18 +43,20 @@ chain([
 
 ```js
 const {stringer} = require('stream-json/jsonl/Stringer');
+const {parser} = require('stream-json/jsonl/Parser');
 const {chain}  = require('stream-chain');
-const {parser} = require('stream-json');
 
 const fs = require('fs');
 
 const pipeline = chain([
-  fs.createReadStream('sample.json'),
+  fs.createReadStream('sample.jsonl'),
   parser(),
-  data => data.value.price < 100 ? data.value : null,
+  data => data.value,
   stringer()
 ], {}); // empty 'options' is used to force text mode on both sides of a chain.
 ```
+
+The code above roundtrip data from `sample.jsonl`.
 
 ### `make.Constructor`
 
