@@ -1,5 +1,11 @@
 *(Since 1.6.0)* `jsonl/Stringer` is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It consumes a  stream of JavaScript objects and converts it to a [JSONL](http://jsonlines.org/) file. It is very useful when you want to edit a stream with filters and custom code, and save it back to a file.
 
+`jsonl/Stringer` has three major differences with [Stringer](Stringer):
+
+* It consumes a stream of JavaScript objects, while `Stringer` consumes a stream of raw tokens.
+* It produces a valid JSONL file, where all values are separated by newline symbols.
+* It is faster.
+
 # Introduction
 
 ```js
