@@ -4,6 +4,25 @@ Its `Writable` part operates in a buffer/text mode, while its `Readable` part op
 
 Functionally, `json/Parser` replaces a combination of [Parser](Parser) with `jsonStreaming` set to `true`, which immediately follows by [StreamValues](StreamValues). The only reason for its existence is improved performance.
 
+Just like `StreamValues` it produces a stream of objects like that:
+
+`StreamValues` assumes that a token stream represents subsequent values and stream them out one by one.
+
+```js
+// From JSONL:
+// 1
+// "a"
+// []
+// {}
+// true
+// It produces:
+{key: 0, value: 1}
+{key: 1, value: 'a'}
+{key: 2, value: []}
+{key: 3, value: {}}
+{key: 4, value: true}
+```
+
 # Introduction
 
 The simple example (streaming from a file):
