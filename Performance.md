@@ -133,7 +133,7 @@ chain([
   someConsumer
 ]);
 
-// better
+// more efficient
 const {parser: jsonlParser} = require('stream-json/jsonl/Parser');
 chain([
   jsonlParser(),
