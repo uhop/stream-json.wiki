@@ -2,6 +2,8 @@
 
 If [Parser](Parser) corresponds to [JSON.parse()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse), then `Stringer` corresponds to [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify).
 
+*(Since 1.6.0)* If you need to output [JSONL](http://jsonlines.org/) instead of a regular JSON, take a look at [jsonl/Stringer](jsonl-Stringer).
+
 # Introduction
 
 ```js
