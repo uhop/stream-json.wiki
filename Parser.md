@@ -2,6 +2,8 @@ This is the workhorse of the package. It is a [Transform](https://nodejs.org/api
 
 Its `Writable` part operates in a buffer/text mode, while its `Readable` part operates in an [objectMode](http://nodejs.org/api/stream.html#stream_object_mode).
 
+*(Since 1.2.0)* `Parser` assumes that the input is well-formed, otherwise it produces simple errors. If you want to troubleshoot a file and pinpoint a problem use [Verifier](Verifier).
+
 *(Since 1.6.0)* If you deal with JSONL, and you know that individual items will fit the memory, take a look at [jsonl/Parser](jsonl-Parser). This module can be faster than `Parser`.
 
 # Introduction
