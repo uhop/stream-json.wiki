@@ -4,7 +4,7 @@ Its `Writable` part operates in a buffer/text mode, while its `Readable` part op
 
 *(Since 1.2.0)* `Parser` assumes that the input is well-formed, otherwise it produces simple errors. If you want to troubleshoot a file and pinpoint a problem use [Verifier](Verifier).
 
-*(Since 1.6.0)* If you deal with JSONL, and you know that individual items will fit the memory, take a look at [jsonl/Parser](jsonl-Parser). This module can be faster than `Parser`.
+*(Since 1.6.0)* If you deal with JSONL, and you know that individual items will fit in memory, take a look at [jsonl/Parser](jsonl-Parser). This module can be faster than `Parser`.
 
 # Introduction
 
@@ -42,7 +42,7 @@ The module returns the constructor of `Parser`. Being a stream `Parser` doesn't 
 
 `Parser` produces a rigid stream of tokens, which order is strictly defined. It is impossible to get an item out of sequence. All data items (strings, numbers, even object keys) are streamed in chunks and potentially they can be of any size: gigabytes, terabytes, and so on.
 
-In many real cases, while files are huge, individual data items can fit into memory. It is better to work with them as a whole, so they can be inspected. In that case, `Parser` can optionally pack items efficiently.
+In many real cases, while files are huge, individual data items can fit in memory. It is better to work with them as a whole, so they can be inspected. In that case, `Parser` can optionally pack items efficiently.
 
 The details of the stream of tokens are described later.
 
@@ -135,7 +135,7 @@ In short, the item sequence is always correctly formed. No need to do unnecessar
 
 ### Packing options
 
-`Parser` packs keys, strings, and numbers separately. A frequent case when it is known that key and number values can fit into memory, but strings cannot.
+`Parser` packs keys, strings, and numbers separately. A frequent case when it is known that key and number values can fit in memory, but strings cannot.
 
 Internally each type of value is controlled by a flag:
 
