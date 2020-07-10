@@ -9,6 +9,8 @@ That's why the performance considerations played the major role in design and im
 Every chain in a stream-based data processing pipeline introduces a latency. Try to minimize the size of your pipeline. While it is tempting to use a lot of small filters/transforms, try to combine them into one component, if possible (the example use [stream-chain](https://www.npmjs.com/package/stream-chain) for simplicity):
 
 ```js
+const {chain} = require('stream-chain');
+
 // fine-grained, but less efficient
 chain([
   sourceStream,
