@@ -276,6 +276,15 @@ The following functions are included:
   ```
 * [Verifier](wiki/Verifier) reads a text input and either completes successfully or fails with an error. This error points to an offset, line, and position of an error. It is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream.
 
+## Special helpers
+
+### JSONL
+
+In order to support [JSONL](http://jsonlines.org/) more efficiently, the following helpers are provided:
+
+* [jsonl/Parser](wiki/jsonl-Parser) reads a JSONL file and produces a stream of JavaScript objects like [StreamValues](wiki/StreamValues).
+* [jsonl/Stringer](wiki/jsonl-Stringer) produces a JSONL file from a stream of JavaScript objects.
+
 ## Advanced use
 
 ### General FAQ
