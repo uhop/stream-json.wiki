@@ -184,7 +184,7 @@ The following things should be considered:
 // variant #1
 chain([
   sourceStream,
-  new StreamArray({filter: asm => {
+  new StreamArray({objectFilter: asm => {
     const value = asm.current;
     if (value && value.hasProperty('important')) {
       return value.important;
