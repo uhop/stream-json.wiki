@@ -118,6 +118,27 @@ const {parser} = require('stream-json');
 parser().pipe(someFilter);
 ```
 
+### JSONL
+
+*(Since 1.6.0)* If you deal with a strict JSONL format, and convert token streams to JavaScript objects using streamers, use [jsonl/Parser](jsonl-Parser) to improve performance.
+
+```js
+const makeParser     = require('stream-json');
+const {streamValues} = require('stream-json/streamers/StreamValues');
+chain([
+  makeParser({jsonStreaming: true}),
+  streamValues(),
+  someConsumer
+]);
+
+// better
+const {parser: jsonlParser} = require('stream-json/jsonl/Parser');
+chain([
+  jsonlParser(),
+  someConsumer
+]);
+```
+
 ## Filters
 
 A common use case is to select just one item from a stream. Frequently after selecting no other items can be matched, yet a filter is applied to them. It is an especially common case for filters specified by a string for the direct match. One way to eliminate this inefficiency is to set `{once: true}` in options of a filter.
