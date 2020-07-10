@@ -74,7 +74,7 @@ pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 
 The module returns the constructor of `jsonl/Parser`. Being a stream `jsonl/Parser` doesn't have any special interfaces. The only thing required is to configure it during construction.
 
-In many real cases, while files are huge, individual data items can fit into memory. It is better to work with them as a whole, so they can be inspected. `jsonl/Parser` leverages [JSONL](http://jsonlines.org/) format and returns a stream of JavaScript objects exactly like [StreamValues](./StreamValues).
+In many real cases, while files are huge, individual data items can fit in memory. It is better to work with them as a whole, so they can be inspected. `jsonl/Parser` leverages [JSONL](http://jsonlines.org/) format and returns a stream of JavaScript objects exactly like [StreamValues](./StreamValues).
 
 ## `constructor(options)`
 
