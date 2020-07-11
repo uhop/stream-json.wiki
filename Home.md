@@ -278,6 +278,8 @@ The following functions are included:
   ```
 * [Verifier](wiki/Verifier) reads a text input and either completes successfully or fails with an error. This error points to an offset, line, and position of an error. It is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream.
 
+* [Utf8Stream](Utf8Stream)
+
 ## Special helpers
 
 ### JSONL
