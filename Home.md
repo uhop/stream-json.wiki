@@ -277,8 +277,7 @@ The following functions are included:
   const pipeline = StreamArray.withParser();
   ```
 * [Verifier](wiki/Verifier) reads a text input and either completes successfully or fails with an error. This error points to an offset, line, and position of an error. It is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream.
-
-* [Utf8Stream](Utf8Stream)
+* [Utf8Stream](wiki/Utf8Stream) reads buffers of text, which can cut off in a middle of a multibyte `utf8` symbol. It sends downstream correctly sanitized text with all symbols correctly decoded. It can be used as a base class for text-processing streams. All parsers use it as foundation.
 
 ## Special helpers
 
