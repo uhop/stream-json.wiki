@@ -210,7 +210,7 @@ Analyze your data stream, or even benchmark it, in order to decide on the most o
 
 ## `Utf8Stream`
 
-This component provides an additional value only if it reads from binary buffers. If its input is string data, it is essentially a pass-through and it can be excluded from a pipeline.
+[Utf8Stream](Utf8Stream) provides an additional value only if it reads from binary buffers. If its input is string data, it is essentially a pass-through and it can be excluded from a pipeline.
 
 ## `withParser()`
 
