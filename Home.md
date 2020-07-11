@@ -21,6 +21,8 @@
 [snyk-img]:     https://snyk.io/test/github/uhop/stream-json/badge.svg?targetFile=package.json
 [snyk-url]:     https://snyk.io/test/github/uhop/stream-json?targetFile=package.json
 
+[Release history](Release-history).
+
 # About
 
 `stream-json` is a micro-library, which provides a set of light-weight stream components to process huge JSON files with a minimal memory footprint. It can:
