@@ -206,6 +206,32 @@ chain([
 
 Analyze your data stream, or even benchmark it, in order to decide on the most optimal way to filter stream.
 
+## Utilities
+
+## `Utf8Stream`
+
+This component provides an additional value only if it reads from binary buffers. If its input is string data, it is essentially a pass-through and it can be excluded from a pipeline.
+
+## `withParser()`
+
+[withParser()](withParser()) and static methods of streaming components with the same name return a chain object by [stream-chain](https://www.npmjs.com/package/stream-chain).
+
+A chain object is an instance of [Duplex](https://nodejs.org/api/stream.html#stream_class_stream_duplex), which wraps a pipeline adding an extra level of indirection. This overhead can be easily avoided:
+
+```js
+// variant #1
+const pipeline = StreamArray.withParser();
+fs.createReadStream('sample.json').pipe(pipeline);
+pipeline.on('end', () => console.log('done!'));
+
+// variant #2: more verbose, yet slightly more efficient
+const pipeline = StreamArray.withParser();
+fs.createReadStream('sample.json').pipe(pipeline.input);
+pipeline.output.on('end', () => console.log('done!'));
+```
+
+As you can see, a chain object looks like `Source` of 0.x on steroids and can be used as such.
+
 ## `Assembler`
 
 While [Assembler](Assembler) comes with `consume(data)`, it is easy to do it yourself without calling a function. The common pattern for `Assembler`-like objects is simple:
@@ -237,23 +263,3 @@ sourceStream.on('startObject', () => console.log('object!'));
 // more efficient variant #3
 sourceStream.on('data', data => data.name === 'startObject' && console.log('object!'));
 ```
-
-## `withParser()`
-
-[withParser()](withParser()) and static methods of streaming components with the same name return a chain object by [stream-chain](https://www.npmjs.com/package/stream-chain).
-
-A chain object is an instance of [Duplex](https://nodejs.org/api/stream.html#stream_class_stream_duplex), which wraps a pipeline adding an extra level of indirection. This overhead can be easily avoided:
-
-```js
-// variant #1
-const pipeline = StreamArray.withParser();
-fs.createReadStream('sample.json').pipe(pipeline);
-pipeline.on('end', () => console.log('done!'));
-
-// variant #2: more verbose, yet slightly more efficient
-const pipeline = StreamArray.withParser();
-fs.createReadStream('sample.json').pipe(pipeline.input);
-pipeline.output.on('end', () => console.log('done!'));
-```
-
-As you can see, a chain object looks like `Source` of 0.x on steroids and can be used as such.
