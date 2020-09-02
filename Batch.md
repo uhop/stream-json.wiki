@@ -7,13 +7,13 @@ Example:
 ```js
 const Batch = require('stream-json/utils/Batch');
 
-const {streamArray} = require('stream-json/streamers/StreamArray');
+const StreamArray = require('stream-json/streamers/StreamArray');
 const {chain} = require('stream-chain');
 const fs = require('fs');
 
 const pipeline = chain([
   fs.createReadStream('sample.json'),
-  streamArray.withParser(),
+  StreamArray.withParser(),
   new Batch({batchSize: 100})
 ]);
 
