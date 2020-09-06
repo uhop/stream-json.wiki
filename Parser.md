@@ -51,7 +51,7 @@ The details of the stream of tokens are described later.
 `options` is an optional object described in details in [node.js' Stream documentation](http://nodejs.org/api/stream.html). Additionally, the following custom flags are recognized, which can be truthy or falsy:
 
 * `jsonStreaming` controls the parsing algorithm. If truthy, a stream of JSON objects is parsed as described in [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) as "Concatenated JSON". Technically it will recognize "Line delimited JSON" AKA "JSON Lines"  AKA [JSONL](http://jsonlines.org/) as well. Otherwise, it will follow [the JSON standard](http://www.json.org/) assuming a singular value. The default: `false`.
-  * It allows streaming any number values one after another.
+  * It allows streaming any number of values one after another.
     * It handles empty streams producing no values.
   * *(Since 1.6.0)* If you deal with JSONL, you may want to use [jsonl/Parser](jsonl-Parser) to improve the performance.
 * Packing options control packing values. They have no default values.
