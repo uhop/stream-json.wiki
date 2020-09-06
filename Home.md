@@ -46,7 +46,7 @@ Companion projects:
 
 # Documentation 1.x
 
-This is an overview, which can be used as a cheat sheet. Click on individual components to see a detailed API documentation with examples.
+This is an overview, which can be used as a cheat sheet. Click on individual components to see detailed API documentation with examples.
 
 ## The main module
 
@@ -121,7 +121,7 @@ Filters are used after `Parser` and can be chained to achieve a desirable effect
 
 In many cases working at a token level can be tedious. Frequently, while a source file is huge, individual data pieces are relatively small and can fit in memory. A typical example is a database dump.
 
-Additionally, all streamers support an efficient and flexible filtering of data items complimenting and sometimes eliminating token-level filters. See `objectFilter` option in [StreamBase](wiki/StreamBase) for more details.
+Additionally, all streamers support efficient and flexible filtering of data items complimenting and sometimes eliminating token-level filters. See `objectFilter` option in [StreamBase](wiki/StreamBase) for more details.
 
 `stream-json` provides the following streaming helpers:
 
@@ -180,7 +180,7 @@ Additionally, all streamers support an efficient and flexible filtering of data 
   const stream = pipeline.pipe(streamObject());
   ```
 
-Streamers are used after `Parser` and optional filters. All of them support an efficient filtering of objects while assembling: if it was determined that we have no interest in a certain object, it will be abandoned and skipped without spending any more time on it.
+Streamers are used after `Parser` and optional filters. All of them support efficient filtering of objects while assembling: if it was determined that we have no interest in a certain object, it will be abandoned and skipped without spending any more time on it.
 
 ## Essentials
 
@@ -200,7 +200,7 @@ Classes and functions to make streaming data processing enjoyable:
   const asm = Asm.connectTo(pipeline);
   asm.on('done', asm => console.log(asm.current));
   ```
-* [Disassembler](wiki/Disassembler) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It receives a stream of JavaScript objects and converts it to a token stream. It is useful to edit objects using stream algorithms and with an alternative source of objects.
+* [Disassembler](wiki/Disassembler) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It receives a stream of JavaScript objects and converts them to a token stream. It is useful to edit objects using stream algorithms and with an alternative source of objects.
   ```js
   const {disassembler} = require('stream-json/Disassembler');
 
@@ -214,7 +214,7 @@ Classes and functions to make streaming data processing enjoyable:
     streamValues()
   ]);
   ```
-* [Stringer](wiki/Stringer) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It receives a token stream and converts it to text representing a JSON object. It is very useful when you want to edit a stream with filters and a custom code, and save it back to a file.
+* [Stringer](wiki/Stringer) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It receives a token stream and converts it to text representing a JSON object. It is very useful when you want to edit a stream with filters and custom code, and save it back to a file.
   ```js
   const {stringer} = require('stream-json/Stringer');
 
@@ -263,7 +263,7 @@ The following functions are included:
   pipeline.on('startObject', () => ++counter);
   pipeline.on('finish', () => console.log(counter, 'objects'));
   ```
-  When a main module is requested, it returns a function, which creates a `Parser` instance, then it applies `emit()` so user can use this simple API for immediate processing.
+  When the main module is requested, it returns a function, which creates a `Parser` instance, then it applies `emit()` so the user can use this simple API for immediate processing.
 * [withParser()](wiki/withParser()) creates an instance of `Parser`, creates an instance of a data stream with a provided function, connects them, and returns as a chain.
   ```js
   const withParser = require('stream-json/utils/withParser');
@@ -276,8 +276,9 @@ The following functions are included:
 
   const pipeline = StreamArray.withParser();
   ```
+* [Batch](wiki/Batch) accepts items and packs them into an array of a configurable size. It can be used as a performance optimization helper.
 * [Verifier](wiki/Verifier) reads a text input and either completes successfully or fails with an error. This error points to an offset, line, and position of an error. It is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream.
-* [Utf8Stream](wiki/Utf8Stream) reads buffers of text, which can cut off in a middle of a multibyte `utf8` symbol. It sends downstream correctly sanitized text with all symbols properly decoded. It can be used as a base class for text-processing streams. All parsers use it as a foundation.
+* [Utf8Stream](wiki/Utf8Stream) reads buffers of text, which can cut off in the middle of a multibyte `utf8` symbol. It sends downstream correctly sanitized text with all symbols properly decoded. It can be used as a base class for text-processing streams. All parsers use it as a foundation.
 
 ## Special helpers
 
@@ -332,6 +333,6 @@ The test file `tests/sample.json.gz` is a combination of several publicly availa
 
 * a snapshot of publicly available [Japanese statistics on birth and marriage in JSON](http://dataforjapan.org/dataset/birth-stat/resource/42799d3c-ecee-4b35-9f5a-7fec30596aa2).
 * a snapshot of publicly available [US Department of Housing and Urban Development - HUD's published metadata catalog (Schema Version 1.1)](https://catalog.data.gov/dataset/data-catalog).
-* a small fake sample made up by me featuring non-ASCII keys, non-ASCII strings, and primitive data missing in other two samples.
+* a small fake sample made up by me featuring non-ASCII keys, non-ASCII strings, and primitive data missing in the other two samples.
 
-The test file `tests/sample.jsonl.gz` is first 100 rows from a snapshot of "Database of COVID-19 Research Articles" for 7/9/2020 publicly provided by CDC at this link: https://www.cdc.gov/library/docs/covid19/ONLY_New_Articles_9July2020_Excel.xlsx then converted to JSONL.
+The test file `tests/sample.jsonl.gz` is the first 100 rows from a snapshot of "Database of COVID-19 Research Articles" for 7/9/2020 publicly provided by CDC at this link: https://www.cdc.gov/library/docs/covid19/ONLY_New_Articles_9July2020_Excel.xlsx then converted to JSONL.
