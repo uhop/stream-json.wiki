@@ -89,7 +89,7 @@ Now an object can be discarded before being fully assembled. It can save some CP
 
 ## Combined streamer for arrays and objects
 
-[Stefan です](https://github.com/stefandesu) needed to make a dynamic decision on what kind of container is used for streaming: an array or a dictionary object (see [Issue #81](https://github.com/uhop/stream-json/issues/81)). `stream-json` provides two separate streamers: [StreamArray](./StreamArray) and [StreamObject](./StreamObject), but user should choose them statically. He ended up writing his own custom streamer (see [the comment](https://github.com/uhop/stream-json/issues/81#issuecomment-704081921)) included here for convenience:
+[Stefan です](https://github.com/stefandesu) needed to make a dynamic decision on what kind of container is used for streaming: an array or a dictionary object (see [Issue #81](https://github.com/uhop/stream-json/issues/81)). Arrays should be streamed element by element, while dictionary objects should be passed as whole. `stream-json` provides two separate streamers: [StreamArray](./StreamArray) and [StreamObject](./StreamObject), but they do not provide the exact functionality and user should choose them statically. He ended up writing his own custom streamer (see [the comment](https://github.com/uhop/stream-json/issues/81#issuecomment-704081921)) included here for convenience (slightly reworked to add exports):
 
 ```js
 const StreamBase = require("stream-json/streamers/StreamBase")
@@ -97,14 +97,18 @@ const StreamBase = require("stream-json/streamers/StreamBase")
  * Streamer for stream-json that streams objects or arrays.
  * - If it's an object: Only a single value (the full assembled object) will be emitted.
  * - If it's an array: Values of the array will be emitted.
- * 
+ *
  * The code is basically combining StreamArray and StreamObject and adjusted to our needs.
  */
 class StreamArrayOrObject extends StreamBase {
 
+  static make(options) {
+    return new StreamArrayOrObject(options);
+  }
+
   constructor(options) {
-    super(options)
-    this._level = 1
+    super(options);
+    this._level = 1;
   }
 
   _wait(chunk, _, callback) {
@@ -154,4 +158,8 @@ class StreamArrayOrObject extends StreamBase {
     callback()
   }
 }
+StreamArrayOrObject.streamArrayOrObject = StreamArrayOrObject.make;
+StreamArrayOrObject.make.Constructor = StreamArrayOrObject;
+
+module.exports = StreamArrayOrObject;
 ```
