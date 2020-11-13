@@ -1,6 +1,6 @@
 This toolkit is used to process huge files. As such even a millisecond per operation can add up to minutes and hours. For example, a microsecond over 1 billion operations will add ~16.5 minutes. A millisecond over 1 billion operations will add ~11.5 **days**.
 
-That's why the performance considerations played the major role in design and implementation of `stream-json`. Below is the list of best practices for users of the toolkit.
+That's why the performance considerations played a major role in the design and implementation of `stream-json`. Below is the list of best practices for users of the toolkit.
 
 # Streams
 
@@ -34,7 +34,7 @@ chain([
 ]);
 ```
 
-In general, boundaries between streams are relatively expensive, and should be used when stream components generate a varying number of items &mdash; this way we can take advantage of stream's ability to handle a back-pressure correctly. Otherwise, simple function calls are more efficient.
+In general, boundaries between streams are relatively expensive, and should be used when stream components generate a varying number of items &mdash; this way we can take advantage of the stream's ability to handle a back-pressure correctly. Otherwise, simple function calls are more efficient.
 
 ## Reduce traffic
 
@@ -120,9 +120,9 @@ const {parser} = require('stream-json');
 parser().pipe(someFilter);
 ```
 
-### JSONL
+### JSONL AKA NDJSON
 
-*(Since 1.6.0)* If you deal with a strict JSONL format, and convert token streams to JavaScript objects using streamers, use [jsonl/Parser](jsonl-Parser) to improve performance.
+*(Since 1.6.0)* If you deal with a strict JSONL (or NDJSON) format, and convert token streams to JavaScript objects using streamers, use [jsonl/Parser](jsonl-Parser) to improve performance.
 
 ```js
 const makeParser     = require('stream-json');
@@ -204,7 +204,7 @@ chain([
 ]);
 ```
 
-Analyze your data stream, or even benchmark it, in order to decide on the most optimal way to filter stream.
+Analyze your data stream, or even benchmark it, in order to decide on the most optimal way to filter the stream.
 
 ## Utilities
 
@@ -230,7 +230,7 @@ fs.createReadStream('sample.json').pipe(pipeline.input);
 pipeline.output.on('end', () => console.log('done!'));
 ```
 
-As you can see, a chain object looks like `Source` of 0.x on steroids and can be used as such.
+As you can see, a chain object looks like a `Source` of 0.x on steroids and can be used as such.
 
 ## `Assembler`
 
