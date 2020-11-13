@@ -1,4 +1,4 @@
-*(Since 1.6.0)* This is a convenience component for parsing large [JSONL](http://jsonlines.org/) files. It is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream, which consumes text, and produces a stream of JavaScript objects. It is always the first in a pipe chain being directly fed with a text from a file, a socket, the standard input, or any other text stream.
+*(Since 1.6.0)* This is a convenience component for parsing large [JSONL](http://jsonlines.org/) (AKA [NDJSON](http://ndjson.org/)) files. It is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream, which consumes text, and produces a stream of JavaScript objects. It is always the first in a pipe chain being directly fed with a text from a file, a socket, the standard input, or any other text stream.
 
 Its `Writable` part operates in a buffer/text mode, while its `Readable` part operates in an [objectMode](http://nodejs.org/api/stream.html#stream_object_mode).
 
