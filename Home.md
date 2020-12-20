@@ -111,7 +111,7 @@ Filters can edit a stream of tokens on the fly. The following filters are provid
   {data: [...]}
   ```
   ```js
-  const {filter} = require('stream-json/filters/Filtered');
+  const {filter} = require('stream-json/filters/Filter');
   const filtered = pipeline.pipe(filter({filter: /^data\b/}));
   ```
 
