@@ -1,4 +1,4 @@
-This page hosts hints on migrating from 0.x to 1.x. If you feel that some fine points are not missing or covered incorrectly, please suggest an edit.
+This page hosts hints on migrating from 0.x to 1.x. If you feel that some fine points are missing or covered incorrectly, please suggest an edit.
 
 # Parsing
 
