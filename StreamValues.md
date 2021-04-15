@@ -16,15 +16,31 @@ As every streamer, it assumes that individual objects can fit in memory, but the
 
 # Introduction
 
+The prelude: 
+
 ```js
 const StreamValues = require('stream-json/streamers/StreamValues');
 const fs = require('fs');
+```
 
+Take a JSON streaming pipeline and pipe it into the parser: 
+
+```js
 const pipeline = fs.createReadStream('sample.json')
   .pipe(StreamValues.withParser());
 
 pipeline.on('data', data => console.log(data));
 ```
+
+Alternatively, first create the streaming pipeline and then pipe JSON messages into it: 
+
+```js
+const q = StreamValues.withParser();
+q.on('data', (data) => console.log(data));
+fs.createReadStream('sample_a.json').pipe(q);
+```
+
+
 
 # API
 
