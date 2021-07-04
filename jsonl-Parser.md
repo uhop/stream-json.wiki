@@ -82,7 +82,7 @@ In many real cases, while files are huge, individual data items can fit in memor
 
 * `reviver` is an optional function, which takes two arguments and returns a value.
   * See [JSON.parse()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse) for more details.
-* `checkErrors` is an optional boolean value. If it is truthy, every call to `JSON.parse()` is checked for an exception, which is passed to a callback. Otherwise, `JSON.parse()` errors are ignored for performance reasons. Default: `false`.
+* *(Since 1.7.2)* `checkErrors` is an optional boolean value. If it is truthy, every call to `JSON.parse()` is checked for an exception, which is passed to a callback. Otherwise, `JSON.parse()` errors are ignored for performance reasons. Default: `false`.
 
 ## Static methods and properties
 
