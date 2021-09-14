@@ -30,12 +30,14 @@ asm.on('done', asm => console.log(asm.current));
 
 * *(since 1.5.0)* `reviver` is an optional function, which takes two parameters and returns a value.
   * See [JSON.parse()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse) for more details.
+* *(since 1.7.3)* `numberAsString` is an optional boolean value. If it is truthy, all numbers are not parsed and returned as strings. Otherwise, they are parsed with `parseFloat()` as per the standard. Default: `false`.
+  * This is a provision to handle large numbers, like `BigInt`. They can be resurrected using the `reviver` described above.
 
 ## Public properties
 
 ### `current`
 
-The current object being assembled. If it is an array, new subobjects will be added to it. If it is an object, new properties will be added to it. Otherwise, it can be one of this: a string, a number, `null`, `true`, `false`.
+The current object is being assembled. If it is an array, new subobjects will be added to it. If it is an object, new properties will be added to it. Otherwise, it can be one of these: a string, a number, `null`, `true`, `false`.
 
 ### `key`
 
@@ -94,7 +96,7 @@ asm.on('done', asm => console.log(asm.current));
 
 ### `dropToLevel(level)`
 
-This method discards subobjects until we hit a depth indicated by `level`. It is assumed that the current depth is higher than a requested level. Otherwise, no actions are performed. It returns the instance for possible chaining.
+This method discards subobjects until we hit a depth indicated by `level`. It is assumed that the current depth is higher than the requested level. Otherwise, no actions are performed. It returns the instance for possible chaining.
 
 ### Token names
 
