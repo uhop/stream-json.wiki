@@ -14,7 +14,10 @@
 [snyk-img]:     https://snyk.io/test/github/uhop/stream-json/badge.svg?targetFile=package.json
 [snyk-url]:     https://snyk.io/test/github/uhop/stream-json?targetFile=package.json
 
-[Release history](Release-history).
+# Useful links
+
+* [Release history](Release-history) &mdash; what was added and when.
+* [Recipes](Recipes) &mdash; learn tricky parts of streams.
 
 # About
 
