@@ -2,6 +2,8 @@
 
 Frequently we need to split objects to have a different pipeline for different properties. Obviously, it could be done at a data processing level but it will complicate the code. It could be implemented as separate programs that pick different features but we'll spend extra time parsing the same stream over and over.
 
+The problem was stated in [#99](https://github.com/uhop/stream-json/issues/99).
+
 # Solution
 
 One way to improve the separation is to split at the stream level. For example, it can be done after parsing.
