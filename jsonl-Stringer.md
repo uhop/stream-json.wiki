@@ -23,7 +23,7 @@ chain([
   // select only active values
   data => data.value.active ? data.value : null,
   new Stringer(),
-  zlib.Gzip(),
+  zlib.createGzip(),
   fs.createWriteStream('edited.jsonl.gz')
 ]);
 ```
