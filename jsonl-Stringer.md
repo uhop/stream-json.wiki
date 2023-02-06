@@ -10,8 +10,8 @@
 
 ```js
 const Stringer = require('stream-json/jsonl/Stringer');
-const {parser}   = require('stream-json/jsonl/Parser');
-const {chain}    = require('stream-chain');
+const {parser} = require('stream-json/jsonl/Parser');
+const {chain}  = require('stream-chain');
 
 const fs = require('fs');
 const zlib = require('zlib');
@@ -49,8 +49,8 @@ chain([
 
 ```js
 const {stringer} = require('stream-json/jsonl/Stringer');
-const {parser} = require('stream-json/jsonl/Parser');
-const {chain}  = require('stream-chain');
+const {parser}   = require('stream-json/jsonl/Parser');
+const {chain}    = require('stream-chain');
 
 const fs = require('fs');
 
