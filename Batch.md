@@ -1,4 +1,4 @@
-This utility is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It operates in [object mode](https://nodejs.org/api/stream.html#stream_object_mode) accepting items and packing them into an array. As soon as the array is big enough (a configurable value) it is emitted as an output. All arrays as big as specified but the last one can be smaller but never empty.
+This utility is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It operates in [object mode](https://nodejs.org/api/stream.html#stream_object_mode) accepting items and packing them into an array. As soon as the array is big enough (a configurable value) it is emitted as an output. All arrays are as big as specified but the last one can be smaller but never empty.
 
 # Introduction
 
@@ -35,7 +35,7 @@ The module returns the constructor of `Batch`. Being a [Transform](https://nodej
 
 ## `constructor(options)`
 
-`options` is an optional object described in details in [node.js' Stream documentation](http://nodejs.org/api/stream.html). Additionally, the following custom options are recognized:
+`options` is an optional object described in detail in [node.js' Stream documentation](http://nodejs.org/api/stream.html). Additionally, the following custom options are recognized:
 
 * `batchSize` is a positive integer number, which defines how many items should be placed into an array before it is outputted. Default: 1000.
 
@@ -61,4 +61,4 @@ const pipeline = chain([
 
 ### `make.Constructor`
 
-`Constructor` property of `make()` (and `batch()) is set to `Batch`. It can be used for indirect creating of verifiers or metaprogramming if needed.
+`Constructor` property of `make()` (and `batch()`) is set to `Batch`. It can be used for the indirect creation of verifiers or metaprogramming if needed.
