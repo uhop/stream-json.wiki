@@ -62,7 +62,7 @@ const {streamValues} = require('stream-json/streamers/StreamValues');
 const fs = require('fs');
 
 const pipeline = fs.createReadStream('sample.json')
-  .pipe(parser(jsonStreaming: true})
+  .pipe(parser({jsonStreaming: true})
   .pipe(streamValues());
 
 let objectCounter = 0;
