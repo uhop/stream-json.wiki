@@ -20,7 +20,7 @@ emitter.on('finish', () => console.log(counter, 'objects'));
 
 # API
 
-`Emitter` has no special API. It emits events with names corresponding to token names with corresponding values. See the definition of [stearm of tokens](Parser#stream-of-tokens) for details.
+`Emitter` has no special API. It emits events with names corresponding to token names with corresponding values. See the definition of [stream of tokens](Parser#stream-of-tokens) for details.
 
 `Emitter` is based on [Writable](https://nodejs.org/api/stream.html#stream_writable_streams).
 
