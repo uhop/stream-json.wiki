@@ -17,10 +17,10 @@ _Warning:_ it cannot be used with a stream of objects produced by a [JSON Stream
 # Introduction
 
 ```js
-const StreamArray = require('stream-json/streamers/StreamArray');
+const {streamArray} = require('stream-json/streamers/stream-array.js');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.json').pipe(StreamArray.withParser());
+const pipeline = fs.createReadStream('sample.json').pipe(streamArray.withParserAsStream());
 
 pipeline.on('data', data => console.log(data));
 ```
@@ -33,12 +33,12 @@ Being based on [StreamBase](StreamBase), `StreamArray` has no special API.
 
 ### `streamArray(options)` and `make(options)`
 
-`make()` and `streamArray()` are two aliases of the factory function. It takes options described above, and return a new instance of `StreamArray`. `streamArray()` helps to reduce a boilerplate when creating data processing pipelines:
+`streamArray()` is the factory function. It takes options described above and returns a function for use in `chain()`:
 
 ```js
 const {chain} = require('stream-chain');
 const {parser} = require('stream-json');
-const {streamArray} = require('stream-json/streamers/StreamArray');
+const {streamArray} = require('stream-json/streamers/stream-array.js');
 
 const fs = require('fs');
 
@@ -48,10 +48,6 @@ let objectCounter = 0;
 pipeline.on('data', () => ++objectCounter);
 pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
 ```
-
-### `make.Constructor`
-
-Constructor property of `make()` (and `streamArray()`) is set to `StreamArray`. It can be used for indirect creating of streamers or metaprogramming if needed.
 
 ### `withParser()`
 
@@ -64,10 +60,10 @@ It returns a stream produced by [stream-chain](https://www.npmjs.com/package/str
 This static method is created using [withParser()](<withParser()>) utility. It simplifies a case when a stream should be immediately preceded by a parser.
 
 ```js
-const StreamArray = require('stream-json/streamers/StreamArray');
+const {streamArray} = require('stream-json/streamers/stream-array.js');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.json').pipe(StreamArray.withParser());
+const pipeline = fs.createReadStream('sample.json').pipe(streamArray.withParserAsStream());
 
 let objectCounter = 0;
 pipeline.on('data', () => ++objectCounter);

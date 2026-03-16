@@ -5,10 +5,10 @@
 ```js
 const {chain} = require('stream-chain');
 
-const {disassembler} = require('stream-json/Disassembler');
-const {pick} = require('stream-json/filters/Pick');
-const {ignore} = require('stream-json/filters/Ignore');
-const {streamValues} = require('stream-json/streamers/StreamValues');
+const {disassembler} = require('stream-json/disassembler.js');
+const {pick} = require('stream-json/filters/pick.js');
+const {ignore} = require('stream-json/filters/ignore.js');
+const {streamValues} = require('stream-json/streamers/stream-values.js');
 
 const pipeline = chain([readObjectFromDatabase(), disassembler(), pick({filter: 'content'}), ignore({filter: /\b_/}), streamValues()]);
 ```
@@ -19,11 +19,11 @@ _(Since 1.5.0)_ `Disassembler` supports logic defined by [JSON.stringify()](http
 
 # API
 
-`Disassembler` is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream, which operates in [object mode](http://nodejs.org/api/stream.html#stream_object_mode). It doesn't have any special public properties nor methods. In general, it was modeled on [Parser](Parser).
+`disassembler()` returns a function for use in a `chain()` pipeline. `disassembler.asStream()` wraps it as a `Duplex` stream. It operates in [object mode](http://nodejs.org/api/stream.html#stream_object_mode) and is modeled on [Parser](Parser).
 
-## `constructor(options)`
+## `disassembler(options)`
 
-As `Parser` it supports all [packing](Parser#packing-options) and [streaming](Parser#streaming-options) options described in [Parser's constructor options](Parser#constructoroptions).
+Like `Parser`, it supports all [packing](Parser#packing-options) and [streaming](Parser#streaming-options) options described in [Parser](Parser#parseroptions).
 
 Additionally, it supports the following options:
 
@@ -34,12 +34,12 @@ Additionally, it supports the following options:
 
 ## Static methods and properties
 
-### `disassembler(options)` and `make(options)`
+### `disassembler.asStream(options)`
 
-`make()` and `disassembler()` are two aliases of the factory function. It takes `options` described above, and return a new instance of `Disassembler`. `disassembler()` helps to reduce a boilerplate when creating data processing pipelines:
+Wraps the disassembler as a `Duplex` stream:
 
 ```js
-const {disassembler} = require('stream-json/Disassembler');
+const {disassembler} = require('stream-json/disassembler.js');
 
 const {Readable} = require('stream');
 const {chain} = require('stream-chain');
@@ -48,18 +48,12 @@ const pipeline = chain([
   new Readable({
     objectMode: true,
     read(size) {
-      // let readNext() to return an object or null when we are done
       database.readNext().then(data => this.push(data));
     }
   }),
   disassembler()
-  // editing streams
 ]);
 ```
-
-### `make.Constructor`
-
-`Constructor` property of `make()` (and `disassembler()`) is set to `Disassembler`. It can be used for indirect creating of disassemblers or metaprogramming if needed.
 
 # Notes
 

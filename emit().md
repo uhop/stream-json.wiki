@@ -3,11 +3,11 @@
 # Introduction
 
 ```js
-const {parser} = require('stream-json/Parser');
-const emit = require('stream-json/utils/emit');
+const {parser} = require('stream-json/parser.js');
+const emit = require('stream-json/utils/emit.js');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.json').pipe(parser());
+const pipeline = fs.createReadStream('sample.json').pipe(parser.asStream());
 emit(pipeline);
 
 let objectCounter = 0;

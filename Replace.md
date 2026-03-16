@@ -5,8 +5,8 @@ There is a helper filter [Ignore](Ignore), which is used to remove values comple
 # Introduction
 
 ```js
-const Replace = require('stream-json/filters/Replace');
-const {streamArray} = require('stream-json/streamers/StreamArray');
+const {replace} = require('stream-json/filters/replace.js');
+const {streamArray} = require('stream-json/streamers/stream-array.js');
 const {chain} = require('stream-chain');
 const fs = require('fs');
 
@@ -14,7 +14,7 @@ const fs = require('fs');
 // {total: 123456789, meta: {...}, data: [...]}
 // we want to replace all 'meta' properties with 'null'
 
-const pipeline = chain([fs.createReadStream('sample.json'), Replace.withParser({filter: /\bmeta\b/i}), streamArray()]);
+const pipeline = chain([fs.createReadStream('sample.json'), replace.withParser({filter: /\bmeta\b/i}), streamArray()]);
 
 pipeline.on('data', data => console.log(data));
 ```
@@ -22,9 +22,9 @@ pipeline.on('data', data => console.log(data));
 The same example, but we want to replace all `meta` with `0`:
 
 ```js
-const {replace} = require('stream-json/filters/Replace');
-const {parser} = require('stream-json/Parser');
-const {streamArray} = require('stream-json/streamers/StreamArray');
+const {replace} = require('stream-json/filters/replace.js');
+const {parser} = require('stream-json/parser.js');
+const {streamArray} = require('stream-json/streamers/stream-array.js');
 
 const pipeline = chain([
   fs.createReadStream('sample.json'),
@@ -42,9 +42,9 @@ pipeline.on('data', data => console.log(data));
 Like before but we want to remove all `meta` properties (make sure that a filter gets packed keys, and don't forget to allow empty replacements):
 
 ```js
-const {replace} = require('stream-json/filters/Replace');
-const {parser} = require('stream-json/Parser');
-const {streamArray} = require('stream-json/streamers/StreamArray');
+const {replace} = require('stream-json/filters/replace.js');
+const {parser} = require('stream-json/parser.js');
+const {streamArray} = require('stream-json/streamers/stream-array.js');
 
 const pipeline = chain([
   fs.createReadStream('sample.json'),
@@ -80,12 +80,12 @@ See their definitions in [FilterBase](FilterBase).
 
 ### `replace(options)` and `make(options)`
 
-`make()` and `replace()` are two aliases of the factory function. It takes options described above, and return a new instance of `Replace`. `replace()` helps to reduce a boilerplate when creating data processing pipelines:
+`replace()` is the factory function. It takes options described above and returns a filter function for use in `chain()`:
 
 ```js
 const {chain}   = require('stream-chain');
-const {parser}  = require('stream-json/Parser');
-const {replace} = require('stream-json/filters/Replace');
+const {parser}  = require('stream-json/parser.js');
+const {replace} = require('stream-json/filters/replace.js');
 
 const fs = require('fs');
 
@@ -100,10 +100,6 @@ pipeline.on('data', data => data.name === 'keyValue' && data.value === 'meta' &&
 pipeline.on('end', console.log(`Found ${metaCounter} objects. Should be 0.`));
 ```
 
-### `make.Constructor`
-
-Constructor property of `make()` (and `replace()`) is set to `Replace`. It can be used for indirect creating of filters or metaprogramming if needed.
-
 ### `withParser()`
 
 `withParser()` takes one argument:
@@ -115,10 +111,10 @@ It returns a stream produced by [stream-chain](https://www.npmjs.com/package/str
 This static method is created using [withParser()](<withParser()>) utility. It simplifies a case when a stream should be immediately preceded by a parser.
 
 ```js
-const Replace = require('stream-json/filters/Replace');
+const {replace} = require('stream-json/filters/replace.js');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.json').pipe(Replace.withParser({filter: /\bmeta\b/}));
+const pipeline = fs.createReadStream('sample.json').pipe(replace.withParserAsStream({filter: /\bmeta\b/}));
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);

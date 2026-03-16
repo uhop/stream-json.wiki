@@ -17,10 +17,10 @@ _Warning:_ it cannot be used with a stream of objects produced by a [JSON Stream
 # Introduction
 
 ```js
-const StreamObject = require('stream-json/streamers/StreamObject');
+const {streamObject} = require('stream-json/streamers/stream-object.js');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.json').pipe(StreamObject.withParser());
+const pipeline = fs.createReadStream('sample.json').pipe(streamObject.withParserAsStream());
 
 pipeline.on('data', data => console.log(data));
 ```
@@ -33,12 +33,12 @@ Being based on [StreamBase](StreamBase), `StreamObject` has no special API.
 
 ### `streamObject(options)` and `make(options)`
 
-`make()` and `streamObject()` are two aliases of the factory function. It takes options described above, and return a new instance of `StreamObject`. `streamObject()` helps to reduce a boilerplate when creating data processing pipelines:
+`streamObject()` is the factory function. It takes options described above and returns a function for use in `chain()`:
 
 ```js
 const {chain} = require('stream-chain');
 const {parser} = require('stream-json');
-const {streamObject} = require('stream-json/streamers/StreamObject');
+const {streamObject} = require('stream-json/streamers/stream-object.js');
 
 const fs = require('fs');
 
@@ -48,10 +48,6 @@ let objectCounter = 0;
 pipeline.on('data', () => ++objectCounter);
 pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
 ```
-
-### `make.Constructor`
-
-Constructor property of `make()` (and `streamObject()`) is set to `StreamObject`. It can be used for indirect creating of streamers or metaprogramming if needed.
 
 ### `withParser()`
 
@@ -64,10 +60,10 @@ It returns a stream produced by [stream-chain](https://www.npmjs.com/package/str
 This static method is created using [withParser()](<withParser()>) utility. It simplifies a case when a stream should be immediately preceded by a parser.
 
 ```js
-const StreamObject = require('stream-json/streamers/StreamObject');
+const {streamObject} = require('stream-json/streamers/stream-object.js');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.json').pipe(StreamObject.withParser());
+const pipeline = fs.createReadStream('sample.json').pipe(streamObject.withParserAsStream());
 
 let objectCounter = 0;
 pipeline.on('data', () => ++objectCounter);

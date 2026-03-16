@@ -3,9 +3,9 @@
 # Introduction
 
 ```js
-const {ignore} = require('stream-json/filters/Ignore');
-const {parser} = require('stream-json/Parser');
-const {streamArray} = require('stream-json/streamers/StreamArray');
+const {ignore} = require('stream-json/filters/ignore.js');
+const {parser} = require('stream-json/parser.js');
+const {streamArray} = require('stream-json/streamers/stream-array.js');
 
 const pipeline = chain([
   fs.createReadStream('sample.json'),

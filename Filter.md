@@ -5,7 +5,7 @@ In order to recreate parent objects correctly this filter requires that an upstr
 # Introduction
 
 ```js
-const Filter = require('stream-json/filters/Filter');
+const {filter} = require('stream-json/filters/filter.js');
 const fs = require('fs');
 
 // our data stream:
@@ -13,7 +13,7 @@ const fs = require('fs');
 // we want to remove all properties but 'data':
 // {data: [...]}
 
-const pipeline = fs.createReadStream('sample.json').pipe(Filter.withParser({filter: 'data'}));
+const pipeline = fs.createReadStream('sample.json').pipe(filter.withParserAsStream({filter: 'data'}));
 
 pipeline.on('data', data => console.log(data));
 ```
@@ -36,12 +36,12 @@ See their definitions in [FilterBase](FilterBase).
 
 ### `filter(options)` and `make(options)`
 
-`make()` and `filter()` are two aliases of the factory function. It takes options described above, and return a new instance of `Filter`. `filter()` helps to reduce a boilerplate when creating data processing pipelines:
+`filter()` is the factory function. It takes options described above and returns a filter function for use in `chain()`:
 
 ```js
 const {chain} = require('stream-chain');
-const {parser} = require('stream-json/Parser');
-const {filter} = require('stream-json/filters/Filter');
+const {parser} = require('stream-json/parser.js');
+const {filter} = require('stream-json/filters/filter.js');
 
 const fs = require('fs');
 
@@ -51,10 +51,6 @@ let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
 pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
-
-### `make.Constructor`
-
-Constructor property of `make()` (and `filter()`) is set to `Filter`. It can be used for indirect creating of filters or metaprogramming if needed.
 
 ### `withParser()`
 
@@ -67,10 +63,10 @@ It returns a stream produced by [stream-chain](https://www.npmjs.com/package/str
 This static method is created using [withParser()](<withParser()>) utility. It simplifies a case when a stream should be immediately preceded by a parser.
 
 ```js
-const Filter = require('stream-json/filters/Filter');
+const {filter} = require('stream-json/filters/filter.js');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.json').pipe(Filter.withParser({filter: 'data'}));
+const pipeline = fs.createReadStream('sample.json').pipe(filter.withParserAsStream({filter: 'data'}));
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);

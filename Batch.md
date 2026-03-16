@@ -5,13 +5,13 @@ This utility is a [Transform](https://nodejs.org/api/stream.html#stream_class_st
 Example:
 
 ```js
-const Batch = require('stream-json/utils/Batch');
+const Batch = require('stream-json/utils/batch.js');
 
-const StreamArray = require('stream-json/streamers/StreamArray');
+const {streamArray} = require('stream-json/streamers/stream-array.js');
 const {chain} = require('stream-chain');
 const fs = require('fs');
 
-const pipeline = chain([fs.createReadStream('sample.json'), StreamArray.withParser(), new Batch({batchSize: 100})]);
+const pipeline = chain([fs.createReadStream('sample.json'), streamArray.withParser(), Batch.make({batchSize: 100})]);
 
 // count all odd values from a huge array
 
@@ -39,18 +39,12 @@ The module returns the constructor of `Batch`. Being a [Transform](https://nodej
 
 ### `batch(options)` and `make(options)`
 
-`make()` and batch() are two aliases of the factory function. It takes options described above, and return a new instance of `Batch`. `batch()` helps to reduce a boilerplate when creating data processing pipelines.
-
-The example above could be rewritten as:
+`make()` and `batch()` are two aliases of the factory function. They take options described above and return a new `Batch` instance:
 
 ```js
-const {batch} = require('stream-json/utils/Batch');
+const Batch = require('stream-json/utils/batch.js');
 // ...
 
-const pipeline = chain([fs.createReadStream('sample.json'), streamArray(), batch({batchSize: 100})]);
+const pipeline = chain([fs.createReadStream('sample.json'), streamArray(), Batch.batch({batchSize: 100})]);
 // ...
 ```
-
-### `make.Constructor`
-
-`Constructor` property of `make()` (and `batch()`) is set to `Batch`. It can be used for the indirect creation of verifiers or metaprogramming if needed.

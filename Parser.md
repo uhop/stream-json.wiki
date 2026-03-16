@@ -1,35 +1,34 @@
-This is the workhorse of the package. It is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream, which consumes text, and produces a stream of data items corresponding to high-level tokens. It is always the first in a pipe chain being directly fed with a text from a file, a socket, the standard input, or any other text stream.
+The core of the package. `parser()` is a factory that returns a function for use in a `chain()` pipeline. It consumes text and produces a stream of `{name, value}` tokens. It is always the first component in a pipeline, fed with text from a file, socket, or any other source.
 
-Its `Writable` part operates in a buffer/text mode, while its `Readable` part operates in an [objectMode](http://nodejs.org/api/stream.html#stream_object_mode).
+`parser.asStream()` wraps the parser as a `Duplex` stream: the writable side accepts text (Buffer/string), the readable side emits token objects in [object mode](http://nodejs.org/api/stream.html#stream_object_mode).
 
-_(Since 1.2.0)_ `Parser` assumes that the input is well-formed, otherwise it produces simple errors. If you want to troubleshoot a file and pinpoint a problem use [Verifier](Verifier).
+`Parser` assumes well-formed input. For error diagnostics use [Verifier](Verifier).
 
-_(Since 1.6.0)_ If you deal with JSONL, and you know that individual items will fit in memory, take a look at [jsonl/Parser](jsonl-Parser). This module can be faster than `Parser`.
+For JSONL where individual items fit in memory, [jsonl/Parser](jsonl-Parser) is faster.
 
 # Introduction
 
-The simple example (streaming from a file):
+Using `parser()` with `chain()`:
 
 ```js
-const Parser = require('stream-json/Parser');
-const parser = new Parser();
-
+const {chain} = require('stream-chain');
+const {parser} = require('stream-json/parser.js');
 const fs = require('fs');
+
+const pipeline = chain([fs.createReadStream('sample.json'), parser()]);
 
 let objectCounter = 0;
-parser.on('data', data => data.name === 'startObject' && ++objectCounter);
-parser.on('end', () => console.log(`Found ${objectCounter} objects.`));
-
-fs.createReadStream('sample.json').pipe(parser);
+pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
+pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
 
-The alternative example:
+Using `parser.asStream()` with `.pipe()`:
 
 ```js
-const {parser} = require('stream-json/Parser');
+const {parser} = require('stream-json/parser.js');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.json').pipe(parser());
+const pipeline = fs.createReadStream('sample.json').pipe(parser.asStream());
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
@@ -38,17 +37,13 @@ pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 
 # API
 
-The module returns the constructor of `Parser`. Being a stream `Parser` doesn't have any special interfaces. The only thing required is to configure it during construction.
+The module exports a `parser` factory function. It produces a rigid token stream whose order is strictly defined — it is impossible to get a token out of sequence. All data items (strings, numbers, even object keys) are streamed in chunks and can be of any size.
 
-`Parser` produces a rigid stream of tokens, which order is strictly defined. It is impossible to get an item out of sequence. All data items (strings, numbers, even object keys) are streamed in chunks and potentially they can be of any size: gigabytes, terabytes, and so on.
+When individual data items fit in memory, the parser can pack them into single tokens for easier inspection.
 
-In many real cases, while files are huge, individual data items can fit in memory. It is better to work with them as a whole, so they can be inspected. In that case, `Parser` can optionally pack items efficiently.
+## `parser(options)`
 
-The details of the stream of tokens are described later.
-
-## `constructor(options)`
-
-`options` is an optional object described in details in [node.js' Stream documentation](http://nodejs.org/api/stream.html). Additionally, the following custom flags are recognized, which can be truthy or falsy:
+`options` is an optional object. The following custom flags are recognized (all truthy/falsy):
 
 - `jsonStreaming` controls the parsing algorithm. If truthy, a stream of JSON objects is parsed as described in [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) as "Concatenated JSON". Technically it will recognize "Line delimited JSON" AKA "JSON Lines" AKA [JSONL](http://jsonlines.org/) as well. Otherwise, it will follow [the JSON standard](http://www.json.org/) assuming a singular value. The default: `false`.
   - It allows streaming any number of values one after another.
@@ -186,23 +181,17 @@ Examples:
 
 ## Static methods and properties
 
-### `parser(options)` and `make(options)`
+### `parser.asStream(options)`
 
-`make()` and `parser()` are two aliases of the factory function. It takes `options` described above, and return a new instance of `Parser`. `parser()` helps to reduce a boilerplate when creating data processing pipelines:
+Wraps the parser as a `Duplex` stream. Useful with `.pipe()` when not using `chain()`:
 
 ```js
-const {chain} = require('stream-chain');
-const {parser} = require('stream-json/Parser');
-
+const {parser} = require('stream-json/parser.js');
 const fs = require('fs');
 
-const pipeline = chain([fs.createReadStream('sample.json'), parser()]);
+const pipeline = fs.createReadStream('sample.json').pipe(parser.asStream());
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
 pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
-
-### `make.Constructor`
-
-`Constructor` property of `make()` (and `parser()`) is set to `Parser`. It can be used for indirect creating of parsers or metaprogramming if needed.

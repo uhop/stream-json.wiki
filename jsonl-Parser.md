@@ -28,11 +28,11 @@ Just like `StreamValues` it produces a stream of objects like that:
 The simple example (streaming from a file):
 
 ```js
-const {parser: jsonlParser} = require('stream-json/jsonl/Parser');
+const JsonlParser = require('stream-json/jsonl/parser.js');
 
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.json').pipe(jsonlParser());
+const pipeline = fs.createReadStream('sample.jsonl').pipe(JsonlParser.make());
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
@@ -42,28 +42,29 @@ pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 The alternative example:
 
 ```js
-const JsonlParser = require('stream-json/jsonl/Parser');
+const JsonlParser = require('stream-json/jsonl/parser.js');
 const fs = require('fs');
 
-const jsonlParser = new JsonlParser();
-
-const pipeline = fs.createReadStream('sample.json').pipe(jsonlParser);
+const pipeline = fs.createReadStream('sample.jsonl').pipe(JsonlParser.make());
 
 let objectCounter = 0;
-pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
+pipeline.on('data', data => ++objectCounter);
 pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
 
-Both of them are functionally equivalent to:
+Functionally equivalent to:
 
 ```js
-const {parser} = require('stream-json/Parser');
-const {streamValues} = require('stream-json/streamers/StreamValues');
+const {parser} = require('stream-json/parser.js');
+const {streamValues} = require('stream-json/streamers/stream-values.js');
+const {chain} = require('stream-chain');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.json')
-  .pipe(parser({jsonStreaming: true})
-  .pipe(streamValues());
+const pipeline = chain([
+  fs.createReadStream('sample.jsonl'),
+  parser({jsonStreaming: true}),
+  streamValues()
+]);
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
@@ -100,17 +101,14 @@ In many real cases, while files are huge, individual data items can fit in memor
 
 ```js
 const {chain} = require('stream-chain');
-const {parser} = require('stream-json/jsonl/Parser');
+const JsonlParser = require('stream-json/jsonl/parser.js');
 
 const fs = require('fs');
 
-const pipeline = chain([fs.createReadStream('sample.json'), parser()]);
+const pipeline = chain([fs.createReadStream('sample.jsonl'), JsonlParser.make()]);
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
 pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
 
-### `make.Constructor`
-
-`Constructor` property of `make()` (and `parser()`) is set to `jsonl/Parser`. It can be used for the indirect creation of parsers or metaprogramming if needed.

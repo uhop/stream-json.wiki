@@ -5,11 +5,11 @@ This utility is exposed as a static method on most streams provided by `stream-j
 # Introduction
 
 ```js
-const withParser = require('stream-json/utils/withParser');
-const {pick} = require('stream-json/filters/Pick');
-const fs = stream('fs');
+const withParser = require('stream-json/utils/with-parser.js');
+const {pick} = require('stream-json/filters/pick.js');
+const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.json').pipe(withParser(pick, {filter: 'data'}));
+const pipeline = fs.createReadStream('sample.json').pipe(withParser.asStream(pick, {filter: 'data'}));
 
 pipeline.on('data', data => console.log(data));
 ```
@@ -23,12 +23,14 @@ pipeline.on('data', data => console.log(data));
 
 It returns a stream produced by [stream-chain](https://www.npmjs.com/package/stream-chain), which wraps the pipeline. The most important utility of `withParser()` is that it correctly sets object modes of the returned stream: object mode for the [Readable](https://nodejs.org/api/stream.html#stream_readable_streams) part and text mode for the [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) part.
 
-The whole implementation of `withParser()` is very simple:
+The implementation:
 
 ```js
-const Chain = require('stream-chain');
-const Parser = require('../Parser');
+const {asStream: makeStream, gen} = require('stream-chain');
+const parser = require('../parser.js');
 
-const withParser = (fn, options) =>
-  new Chain([new Parser(options), fn(options)], Object.assign({}, options, {writableObjectMode: false, readableObjectMode: true}));
+const withParser = (fn, options) => gen(parser(options), fn(options));
+const asStream = (fn, options) => makeStream(withParser(fn, options), {writableObjectMode: false, readableObjectMode: true});
 ```
+
+`withParser()` returns a generator function for use in `chain()`. `withParser.asStream()` wraps it as a `Duplex` stream.

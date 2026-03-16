@@ -5,8 +5,8 @@ _(Since 1.2.0)_ This utility is a [Writable](https://nodejs.org/api/stream.html#
 The simple example (streaming from a file):
 
 ```js
-const Verifier = require('stream-json/utils/Verifier');
-const verifier = new Verifier();
+const Verifier = require('stream-json/utils/verifier.js');
+const verifier = Verifier.make();
 
 const fs = require('fs');
 
@@ -44,15 +44,12 @@ By default, `Verifier` follows a strict JSON format.
 
 ```js
 const {chain} = require('stream-chain');
-const {verifier} = require('stream-json/utils/Verifier');
+const Verifier = require('stream-json/utils/verifier.js');
 
 const fs = require('fs');
 
-const pipeline = chain([fs.createReadStream('sample.json'), verifier()]);
+const pipeline = chain([fs.createReadStream('sample.json'), Verifier.make()]);
 
 pipeline.on('error', error => console.log(error));
 ```
 
-### `make.Constructor`
-
-`Constructor` property of `make()` (and `verifier()`) is set to `Verifier`. It can be used for indirect creating of verifiers or metaprogramming if needed.

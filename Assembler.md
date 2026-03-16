@@ -3,22 +3,24 @@
 # Introduction
 
 ```js
-const Asm = require('stream-json/Assembler');
-const {parser} = require('stream-json');
 const {chain} = require('stream-chain');
+const {parser} = require('stream-json/parser.js');
+const Assembler = require('stream-json/assembler.js');
 
 const fs = require('fs');
 const zlib = require('zlib');
 
 const pipeline = chain([fs.createReadStream('data.json.gz'), zlib.createGunzip(), parser()]);
 
-const asm = Asm.connectTo(pipeline);
+const asm = Assembler.connectTo(pipeline);
 asm.on('done', asm => console.log(asm.current));
 ```
 
 # API
 
-`Assembler` is based on [EventEmitter](https://nodejs.org/api/events.html#events_class_eventemitter).
+`Assembler` is **not** a stream. It is an [EventEmitter](https://nodejs.org/api/events.html#events_class_eventemitter) that interprets a token stream and reconstructs JavaScript objects.
+
+Used internally by all streamers (via `StreamBase`) and available for direct use.
 
 ## `constructor(options)`
 

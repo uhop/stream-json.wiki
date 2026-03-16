@@ -9,8 +9,8 @@ _(Since 1.6.0)_ `jsonl/Stringer` is a [Transform](https://nodejs.org/api/stream.
 # Introduction
 
 ```js
-const Stringer = require('stream-json/jsonl/Stringer');
-const {parser} = require('stream-json/jsonl/Parser');
+const JsonlStringer = require('stream-json/jsonl/stringer.js');
+const JsonlParser = require('stream-json/jsonl/parser.js');
 const {chain} = require('stream-chain');
 
 const fs = require('fs');
@@ -19,10 +19,10 @@ const zlib = require('zlib');
 chain([
   fs.createReadStream('data.jsonl.gz'),
   zlib.createGunzip(),
-  parser(),
+  JsonlParser.make(),
   // select only active values
   data => (data.value.active ? data.value : null),
-  new Stringer(),
+  JsonlStringer.make(),
   zlib.createGzip(),
   fs.createWriteStream('edited.jsonl.gz')
 ]);
@@ -49,17 +49,13 @@ chain([
 `make()` and `stringer()` are two aliases of the factory function. It takes options described above, and return a new instance of `jsonl/Stringer`. `stringer()` helps to reduce a boilerplate when creating data processing pipelines:
 
 ```js
-const {stringer} = require('stream-json/jsonl/Stringer');
-const {parser} = require('stream-json/jsonl/Parser');
+const JsonlStringer = require('stream-json/jsonl/stringer.js');
+const JsonlParser = require('stream-json/jsonl/parser.js');
 const {chain} = require('stream-chain');
 
 const fs = require('fs');
 
-const pipeline = chain([fs.createReadStream('sample.jsonl'), parser(), data => data.value, stringer()], {}); // empty 'options' is used to force text mode on both sides of a chain.
+const pipeline = chain([fs.createReadStream('sample.jsonl'), JsonlParser.make(), data => data.value, JsonlStringer.make()]);
 ```
 
-The code above roundtrip data from `sample.jsonl`.
-
-### `make.Constructor`
-
-Constructor property of `make()` (and `stringer()`) is set to `jsonl/Stringer`. It can be used for indirect creating of stringers or metaprogramming if needed.
+The code above roundtrips data from `sample.jsonl`.

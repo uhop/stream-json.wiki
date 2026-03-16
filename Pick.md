@@ -5,8 +5,8 @@ Unless `Pick` selects just one object, it produces a stream of objects similar t
 # Introduction
 
 ```js
-const Pick = require('stream-json/filters/Pick');
-const {streamArray} = require('stream-json/streamers/StreamArray');
+const {pick} = require('stream-json/filters/pick.js');
+const {streamArray} = require('stream-json/streamers/stream-array.js');
 const {chain} = require('stream-chain');
 const fs = require('fs');
 
@@ -14,7 +14,7 @@ const fs = require('fs');
 // {total: 123456789, meta: {...}, data: [...]}
 // we are interested in 'data'
 
-const pipeline = chain([fs.createReadStream('sample.json'), Pick.withParser({filter: 'data'}), streamArray()]);
+const pipeline = chain([fs.createReadStream('sample.json'), pick.withParser({filter: 'data'}), streamArray()]);
 
 pipeline.on('data', data => console.log(data));
 ```
@@ -22,9 +22,9 @@ pipeline.on('data', data => console.log(data));
 More complex example:
 
 ```js
-const {pick} = require('stream-json/filters/Pick');
-const {parser} = require('stream-json/Parser');
-const {streamValues} = require('stream-json/streamers/StreamValues');
+const {pick} = require('stream-json/filters/pick.js');
+const {parser} = require('stream-json/parser.js');
+const {streamValues} = require('stream-json/streamers/stream-values.js');
 
 // our data stream: array of objects,
 // each object looks like that:
@@ -52,12 +52,12 @@ See their definitions in [FilterBase](FilterBase).
 
 ### `pick(options)` and `make(options)`
 
-`make()` and `pick()` are two aliases of the factory function. It takes options described above, and return a new instance of `Pick`. `pick()` helps to reduce a boilerplate when creating data processing pipelines:
+`pick()` is the factory function. It takes options described above and returns a filter function for use in `chain()`:
 
 ```js
 const {chain} = require('stream-chain');
-const {parser} = require('stream-json/Parser');
-const {pick} = require('stream-json/filters/Pick');
+const {parser} = require('stream-json/parser.js');
+const {pick} = require('stream-json/filters/pick.js');
 
 const fs = require('fs');
 
@@ -67,10 +67,6 @@ let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
 pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
-
-### `make.Constructor`
-
-Constructor property of `make()` (and `pick()`) is set to `Pick`. It can be used for indirect creating of filters or metaprogramming if needed.
 
 ### `withParser()`
 
@@ -83,10 +79,10 @@ It returns a stream produced by [stream-chain](https://www.npmjs.com/package/str
 This static method is created using [withParser()](<withParser()>) utility. It simplifies a case when a stream should be immediately preceded by a parser.
 
 ```js
-const Pick = require('stream-json/filters/Pick');
+const {pick} = require('stream-json/filters/pick.js');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.json').pipe(Pick.withParser({filter: 'data'}));
+const pipeline = fs.createReadStream('sample.json').pipe(pick.withParserAsStream({filter: 'data'}));
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);

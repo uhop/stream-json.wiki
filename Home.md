@@ -2,13 +2,10 @@
 
 [![Node.js CI][node-ci-img]][node-ci-url]
 [![NPM version][npm-img]][npm-url]
-[![TypeScript definitions on DefinitelyTyped][definitelytyped-img]][definitelytyped-url]
 [![Known Vulnerabilities][snyk-img]][snyk-url]
 
 [npm-img]: https://img.shields.io/npm/v/stream-json.svg
 [npm-url]: https://npmjs.org/package/stream-json
-[definitelytyped-img]: https://img.shields.io/badge/DefinitelyTyped-.d.ts-blue.svg
-[definitelytyped-url]: https://definitelytyped.org
 [node-ci-img]: https://github.com/uhop/stream-json/workflows/Node.js%20CI/badge.svg?branch=master
 [node-ci-url]: https://github.com/uhop/stream-json/actions?query=workflow%3A%22Node.js+CI%22
 [snyk-img]: https://snyk.io/test/github/uhop/stream-json/badge.svg?targetFile=package.json
@@ -21,183 +18,108 @@
 
 # About
 
-`stream-json` is a micro-library, which provides a set of light-weight stream components to process huge JSON files with a minimal memory footprint. It can:
+`stream-json` is a micro-library of Node.js stream components for creating custom JSON processing pipelines with a minimal memory footprint. It can:
 
-- Parse JSON files far exceeding available memory.
-  - Even individual primitive data items (keys, strings, and numbers) can be streamed piece-wise.
-  - Processing humongous files can take minutes and even hours. Shaving even a microsecond from each operation can save a lot of time waiting for results. That's why all `stream-json` components were meticulously optimized.
-    - See [Performance](Performance) for hints on speeding pipelines up.
+- Parse JSON files far exceeding available memory — even individual keys, strings, and numbers can be streamed piece-wise.
+  - All components are optimized for throughput. See [Performance](Performance) for tuning tips.
 - Stream using a SAX-inspired event-based API.
-- Provide utilities to handle huge Django-like JSON database dumps.
-- Support [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) protocol.
-- Follows conventions of a no-dependency micro-library [stream-chain](https://www.npmjs.com/package/stream-chain).
+- Handle huge Django-like JSON database dumps.
+- Support [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) (concatenated/line-delimited JSON).
 
-It was meant to be a set of building blocks for data processing pipelines organized around JSON and JavaScript objects. Users can easily create their own "blocks" using provided facilities.
+Built on [stream-chain](https://www.npmjs.com/package/stream-chain) for pipeline composition. TypeScript definitions are bundled.
 
 Companion projects:
 
-- [stream-csv-as-json](https://www.npmjs.com/package/stream-csv-as-json) streams huge CSV files in a format compatible with `stream-json`: rows as arrays of string values. If a header row is used, it can stream rows as objects with named fields.
-- [stream-chain](https://www.npmjs.com/package/stream-chain) is a micro helper to create data processing pipelines from streams, functions, generators, asynchronous functions, and present them as streams suitable to be building blocks for other pipelines.
-- [stream-join](https://www.npmjs.com/package/stream-join) is a micro helper useful for merging side channels to connect different parts of a linear pipeline for more complex data processing scenarios.
+- [stream-chain](https://www.npmjs.com/package/stream-chain) — pipeline composition from streams, functions, and generators.
+- [stream-csv-as-json](https://www.npmjs.com/package/stream-csv-as-json) — streams CSV files in a `stream-json`-compatible format.
+- [stream-join](https://www.npmjs.com/package/stream-join) — merges side channels for complex pipeline topologies.
 
-# Documentation 1.x
+# Documentation
 
-This is an overview, which can be used as a cheat sheet. Click on individual components to see detailed API documentation with examples.
+Overview and cheat sheet. Click component names for detailed API docs and examples.
 
 ## The main module
 
-[The main module](Main-module) returns a factory function, which produces instances of [Parser](wiki/Parser) decorated with [emit()](<wiki/emit()>).
+[The main module](Main-module) returns a factory function that creates a parser decorated with [emit()](<emit()>).
 
-## `Parser`
+## Parser
 
-The heart of the package is [Parser](wiki/Parser) &mdash; a streaming JSON parser, which consumes text and produces a stream of tokens. Both the standard [JSON](https://json.org) and [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) are supported.
+[Parser](Parser) is the core — a streaming JSON parser that consumes text and produces a token stream. Both standard [JSON](https://json.org) and [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) are supported.
 
 ```js
 const {parser} = require('stream-json');
-const pipeline = fs.createReadStream('data.json').pipe(parser());
+const pipeline = fs.createReadStream('data.json').pipe(parser.asStream());
 ```
 
-Sometimes we are presented with an incorrect JSON input. When it happens we can use a utility: [Verifier](wiki/Verifier), which provides an exact position of an error.
+For invalid JSON input, use [Verifier](Verifier) to pinpoint the exact error position.
 
 ## Filters
 
-Filters can edit a stream of tokens on the fly. The following filters are provided:
+Filters edit a token stream on the fly:
 
-- [Pick](wiki/Pick) picks out a subobject for processing ignoring the rest.
+- [Pick](Pick) — selects matching subobjects, ignoring the rest.
   ```js
-  {total: 10000000, data: [...]}
-  // Pick can isolate 'data' and remove the outer object completely:
-  [...]
-  ```
-  ```js
-  const {pick} = require('stream-json/filters/Pick');
+  const {pick} = require('stream-json/filters/pick.js');
   const picked = pipeline.pipe(pick({filter: 'data'}));
   ```
+  If `pick` selects more than one subobject, follow it with `streamValues()`.
 
-  - `Pick` can be used to select one or more subobjects and streams them out as individual objects.
-  - If `Pick` picks more than one subobject it is usually followed by `StreamValues` described below.
-- [Replace](wiki/Replace) replaces subobjects with something else or even removes them completely. It is used to remove unnecessary details, e.g., for performance reasons.
+- [Replace](Replace) — substitutes matching subobjects (default: `null`).
   ```js
-  [
-    {data: {...}, extra: {...}},
-    {data: {...}, extra: {...}},
-    ...
-  ]
-  // Replace can remove 'extra' or replace it with something else,
-  // like null (the default):
-  [{data: {...}, extra: null}, ...]
-  ```
-  ```js
-  const {replace} = require('stream-json/filters/Replace');
+  const {replace} = require('stream-json/filters/replace.js');
   const replaced = pipeline.pipe(replace({filter: /^\d+\.extra\b/}));
   ```
 
-  - [Ignore](wiki/Ignore) removes subobjects completely. It is a helper class based on `Replace`.
+  - [Ignore](Ignore) — removes subobjects entirely (a `replace` variant).
     ```js
-    [{data: {...}, extra: {...}}, ...]
-    // Ignore can remove 'extra':
-    [{data: {...}}, ...]
-    ```
-    ```js
-    const {ignore} = require('stream-json/filters/Ignore');
+    const {ignore} = require('stream-json/filters/ignore.js');
     const ignored = pipeline.pipe(ignore({filter: /^\d+\.extra\b/}));
     ```
-- [Filter](wiki/Filter) filters out subobjects preserving an original shape of incoming data.
+
+- [Filter](Filter) — filters subobjects while preserving the original JSON shape.
   ```js
-  {total: 10000000, data: [...]}
-  // Filter can isolate 'data' preserving the original shape
-  {data: [...]}
-  ```
-  ```js
-  const {filter} = require('stream-json/filters/Filter');
+  const {filter} = require('stream-json/filters/filter.js');
   const filtered = pipeline.pipe(filter({filter: /^data\b/}));
   ```
 
-Filters are used after `Parser` and can be chained to achieve a desirable effect.
+Filters go after the parser and can be chained.
 
 ## Streamers
 
-In many cases working at a token level can be tedious. Frequently, while a source file is huge, individual data pieces are relatively small and can fit in memory. A typical example is a database dump.
+While source files are huge, individual data items often fit in memory. Streamers assemble tokens into JavaScript objects. All streamers support early rejection via `objectFilter` — see [StreamBase](StreamBase).
 
-Additionally, all streamers support efficient and flexible filtering of data items complimenting and sometimes eliminating token-level filters. See `objectFilter` option in [StreamBase](wiki/StreamBase) for more details.
-
-`stream-json` provides the following streaming helpers:
-
-- [StreamValues](wiki/StreamValues) assumes that a token stream represents subsequent values and stream them out one by one. It usually happens in two major cases:
-  - We parse a [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) source:
-    ```js
-    1 "a" [] {} true
-    // StreamValues will produce an object stream:
-    {key: 0, value: 1}
-    {key: 1, value: 'a'}
-    {key: 2, value: []}
-    {key: 3, value: {}}
-    {key: 4, value: true}
-    ```
-    ```js
-    const {streamValues} = require('stream-json/streamers/StreamValues');
-    const stream = pipeline.pipe(streamValues());
-    ```
-  - We `Pick` several subobjects:
-    ```js
-    [{..., value: ...}, {..., value: ...}, ...]
-    // Pick can isolate 'value' and stream them separately:
-    [...]
-    ```
-    ```js
-    const stream = pipeline.pipe(pick({filter: /\bvalue\b/i})).pipe(streamValues());
-    ```
-- [StreamArray](wiki/StreamArray) assumes that a token stream represents an array of objects and streams out assembled JavaScript objects. Only one array is valid as input.
+- [StreamValues](StreamValues) — streams successive values (JSON Streaming or after `pick()`).
   ```js
-  [1, "a", [], {}, true]
-  // StreamArray will produce an object stream:
-  {key: 0, value: 1}
-  {key: 1, value: 'a'}
-  {key: 2, value: []}
-  {key: 3, value: {}}
-  {key: 4, value: true}
+  const {streamValues} = require('stream-json/streamers/stream-values.js');
   ```
+- [StreamArray](StreamArray) — streams elements of a single top-level array.
   ```js
-  const {streamArray} = require('stream-json/streamers/StreamArray');
-  const stream = pipeline.pipe(streamArray());
+  const {streamArray} = require('stream-json/streamers/stream-array.js');
   ```
-- [StreamObject](wiki/StreamObject) assumes that a token stream represents an object and streams out its top-level properties. Only one object is valid as input.
+- [StreamObject](StreamObject) — streams top-level properties of a single object.
   ```js
-  {"a": 1, "b": "a", "c": [], "d": {}, "e": true}
-  // StreamObject will produce an object stream:
-  {key: 'a', value: 1}
-  {key: 'b', value: 'a'}
-  {key: 'c', value: []}
-  {key: 'd', value: {}}
-  {key: 'e', value: true}
-  ```
-  ```js
-  const {streamObject} = require('stream-json/streamers/StreamObject');
-  const stream = pipeline.pipe(streamObject());
+  const {streamObject} = require('stream-json/streamers/stream-object.js');
   ```
 
-Streamers are used after `Parser` and optional filters. All of them support efficient filtering of objects while assembling: if it was determined that we have no interest in a certain object, it will be abandoned and skipped without spending any more time on it.
+Streamers go after the parser and optional filters.
 
 ## Essentials
 
-Classes and functions to make streaming data processing enjoyable:
-
-- [Assembler](wiki/Assembler) receives a token stream and assembles JavaScript objects. It is used as a building block for streamers.
+- [Assembler](Assembler) — reconstructs JavaScript objects from a token stream (EventEmitter, not a stream).
 
   ```js
-  const {chain} = require('stream-chain');
-  const Asm = require('stream-json/Assembler');
+  const Assembler = require('stream-json/assembler.js');
 
   const pipeline = chain([fs.createReadStream('data.json.gz'), zlib.createGunzip(), parser()]);
 
-  const asm = Asm.connectTo(pipeline);
+  const asm = Assembler.connectTo(pipeline);
   asm.on('done', asm => console.log(asm.current));
   ```
 
-- [Disassembler](wiki/Disassembler) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It receives a stream of JavaScript objects and converts them to a token stream. It is useful to edit objects using stream algorithms and with an alternative source of objects.
+- [Disassembler](Disassembler) — converts JavaScript objects into a token stream.
 
   ```js
-  const {disassembler} = require('stream-json/Disassembler');
+  const {disassembler} = require('stream-json/disassembler.js');
 
   const pipeline = chain([
     fs.createReadStream('array.json.gz'),
@@ -210,28 +132,28 @@ Classes and functions to make streaming data processing enjoyable:
   ]);
   ```
 
-- [Stringer](wiki/Stringer) is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It receives a token stream and converts it to text representing a JSON object. It is very useful when you want to edit a stream with filters and custom code, and save it back to a file.
+- [Stringer](Stringer) — converts a token stream back into JSON text.
 
   ```js
-  const {stringer} = require('stream-json/Stringer');
+  const Stringer = require('stream-json/stringer.js');
 
   chain([
     fs.createReadStream('data.json.gz'),
     zlib.createGunzip(),
     parser(),
     pick({filter: 'data'}),
-    stringer(),
+    Stringer.stringer(),
     zlib.createGzip(),
     fs.createWriteStream('edited.json.gz')
   ]);
   ```
 
-- [Emitter](wiki/Emitter) is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream. It consumes a token stream and emits tokens as events on itself.
+- [Emitter](Emitter) — re-emits tokens as named events.
 
   ```js
-  const {emitter} = require('stream-json/Emitter');
+  const Emitter = require('stream-json/emitter.js');
 
-  const e = emitter();
+  const e = Emitter.make();
 
   chain([fs.createReadStream('data.json'), parser(), e]);
 
@@ -242,12 +164,10 @@ Classes and functions to make streaming data processing enjoyable:
 
 ## Utilities
 
-The following functions are included:
-
-- [emit()](<wiki/emit()>) listens to a token stream and emits tokens as events on that stream. This is a light-weight version of `Emitter`.
+- [emit()](<emit()>) — attaches token events to any stream (lightweight `Emitter`).
 
   ```js
-  const emit = require('stream-json/utils/emit');
+  const emit = require('stream-json/utils/emit.js');
 
   const pipeline = chain([fs.createReadStream('data.json'), parser()]);
   emit(pipeline);
@@ -257,52 +177,38 @@ The following functions are included:
   pipeline.on('finish', () => console.log(counter, 'objects'));
   ```
 
-  When the main module is requested, it returns a function, which creates a `Parser` instance, then it applies `emit()` so the user can use this simple API for immediate processing.
-
-- [withParser()](<wiki/withParser()>) creates an instance of `Parser`, creates an instance of a data stream with a provided function, connects them, and returns as a chain.
+- [withParser()](<withParser()>) — creates a `parser() + component` pipeline. Most components expose `.withParser()` and `.withParserAsStream()` as static methods.
 
   ```js
-  const withParser = require('stream-json/utils/withParser');
-
-  const pipeline = withParser(pick, {filter: 'data'});
+  const {streamArray} = require('stream-json/streamers/stream-array.js');
+  const pipeline = streamArray.withParserAsStream();
   ```
 
-  Each stream provided by `stream-json` implements `withParser(options)` as a static method:
+- [Batch](Batch) — groups items into arrays of a configurable size.
+- [Verifier](Verifier) — validates JSON text; errors include offset, line, and position.
+- [Utf8Stream](Utf8Stream) — sanitizes multibyte UTF-8 input split across chunk boundaries.
+
+## JSONL
+
+Efficient [JSONL](http://jsonlines.org/) support:
+
+- [jsonl/Parser](jsonl-Parser) — parses JSONL into `{key, value}` objects (like `StreamValues`).
+- [jsonl/Stringer](jsonl-Stringer) — serializes objects to JSONL text.
 
   ```js
-  const StreamArray = require('stream-json/streamers/StreamArray');
-
-  const pipeline = StreamArray.withParser();
-  ```
-
-- [Batch](wiki/Batch) accepts items and packs them into an array of a configurable size. It can be used as a performance optimization helper.
-- [Verifier](wiki/Verifier) reads a text input and either completes successfully or fails with an error. This error points to an offset, line, and position of an error. It is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream.
-- [Utf8Stream](wiki/Utf8Stream) reads buffers of text, which can cut off in the middle of a multibyte `utf8` symbol. It sends downstream correctly sanitized text with all symbols properly decoded. It can be used as a base class for text-processing streams. All parsers use it as a foundation.
-
-## Special helpers
-
-### JSONL
-
-In order to support [JSONL](http://jsonlines.org/) more efficiently, the following helpers are provided:
-
-- [jsonl/Parser](wiki/jsonl-Parser) reads a JSONL file and produces a stream of JavaScript objects like [StreamValues](wiki/StreamValues).
-- [jsonl/Stringer](wiki/jsonl-Stringer) produces a JSONL file from a stream of JavaScript objects.
-
-  ```js
-  const {stringer} = require('stream-json/jsonl/Stringer');
-  const {parser} = require('stream-json/jsonl/Parser');
+  const JsonlStringer = require('stream-json/jsonl/stringer.js');
+  const JsonlParser = require('stream-json/jsonl/parser.js');
   const {chain} = require('stream-chain');
 
   const fs = require('fs');
   const zlib = require('zlib');
 
-  // roundtrips data
   const pipeline = chain([
     fs.createReadStream('sample1.jsonl.br'),
     zlib.createBrotliDecompress(),
-    parser(),
+    JsonlParser.make(),
     data => data.value,
-    stringer(),
+    JsonlStringer.make(),
     zlib.createBrotliCompress(),
     fs.createWriteStream('sample2.jsonl.br')
   ]);
@@ -310,28 +216,12 @@ In order to support [JSONL](http://jsonlines.org/) more efficiently, the followi
 
 ## Advanced use
 
-### General FAQ
-
-Frequently asked questions and tips can be found in [FAQ](FAQ).
-
-### Performance tuning
-
-Performance considerations are discussed in a separate document dedicated to [Performance](Performance).
-
-### Migrating from a previous version
-
-- [Migrating from 0.x to 1.x](wiki/Migrating-from-0.x-to-1.x).
-
-# Documentation 0.6.x
-
-[README](wiki/README-0.6.x), which includes the documentation.
+- [FAQ](FAQ) — frequently asked questions and tips.
+- [Performance](Performance) — tuning considerations.
+- [Migrating from 0.x to 1.x](Migrating-from-0.x-to-1.x).
 
 # Credits
 
-The test file `tests/sample.json.gz` is a combination of several publicly available datasets merged and compressed with gzip:
+`tests/sample.json.gz` combines several public datasets (Japanese birth/marriage statistics, US HUD metadata catalog, and a synthetic sample with non-ASCII data).
 
-- a snapshot of publicly available [Japanese statistics on birth and marriage in JSON](http://dataforjapan.org/dataset/birth-stat/resource/42799d3c-ecee-4b35-9f5a-7fec30596aa2).
-- a snapshot of publicly available [US Department of Housing and Urban Development - HUD's published metadata catalog (Schema Version 1.1)](https://catalog.data.gov/dataset/data-catalog).
-- a small fake sample made up by me featuring non-ASCII keys, non-ASCII strings, and primitive data missing in the other two samples.
-
-The test file `tests/sample.jsonl.gz` is the first 100 rows from a snapshot of "Database of COVID-19 Research Articles" for 7/9/2020 publicly provided by CDC at this link: https://www.cdc.gov/library/docs/covid19/ONLY_New_Articles_9July2020_Excel.xlsx then converted to JSONL.
+`tests/sample.jsonl.gz` is the first 100 rows of the CDC "Database of COVID-19 Research Articles" (7/9/2020 snapshot), converted to JSONL.

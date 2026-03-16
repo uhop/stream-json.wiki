@@ -19,14 +19,14 @@ As every streamer, it assumes that individual objects can fit in memory, but the
 The prelude:
 
 ```js
-const StreamValues = require('stream-json/streamers/StreamValues');
+const {streamValues} = require('stream-json/streamers/stream-values.js');
 const fs = require('fs');
 ```
 
 Take a JSON streaming pipeline and pipe it into the parser:
 
 ```js
-const pipeline = fs.createReadStream('sample.json').pipe(StreamValues.withParser());
+const pipeline = fs.createReadStream('sample.json').pipe(streamValues.withParserAsStream());
 
 pipeline.on('data', data => console.log(data));
 ```
@@ -34,7 +34,7 @@ pipeline.on('data', data => console.log(data));
 Alternatively, first create the streaming pipeline and then pipe JSON messages into it:
 
 ```js
-const q = StreamValues.withParser();
+const q = streamValues.withParserAsStream();
 q.on('data', data => console.log(data));
 fs.createReadStream('sample_a.json').pipe(q);
 ```
@@ -47,12 +47,12 @@ Being based on [StreamBase](StreamBase), `StreamValues` has no special API.
 
 ### `streamValues(options)` and `make(options)`
 
-`make()` and `streamValues()` are two aliases of the factory function. It takes options described above, and return a new instance of `StreamValues`. `streamValues()` helps to reduce a boilerplate when creating data processing pipelines:
+`streamValues()` is the factory function. It takes options described above and returns a function for use in `chain()`:
 
 ```js
 const {chain} = require('stream-chain');
 const {parser} = require('stream-json');
-const {streamValues} = require('stream-json/streamers/StreamValues');
+const {streamValues} = require('stream-json/streamers/stream-values.js');
 
 const fs = require('fs');
 
@@ -62,10 +62,6 @@ let objectCounter = 0;
 pipeline.on('data', () => ++objectCounter);
 pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
-
-### `make.Constructor`
-
-Constructor property of `make()` (and `streamValues()`) is set to `StreamValues`. It can be used for indirect creating of streamers or metaprogramming if needed.
 
 ### `withParser()`
 
@@ -79,10 +75,10 @@ It returns a stream produced by [stream-chain](https://www.npmjs.com/package/str
 This static method is created using [withParser()](<withParser()>) utility. It simplifies a case when a stream should be immediately preceded by a parser.
 
 ```js
-const StreamValues = require('stream-json/streamers/StreamValues');
+const {streamValues} = require('stream-json/streamers/stream-values.js');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.json').pipe(StreamValues.withParser());
+const pipeline = fs.createReadStream('sample.json').pipe(streamValues.withParserAsStream());
 
 let objectCounter = 0;
 pipeline.on('data', () => ++objectCounter);

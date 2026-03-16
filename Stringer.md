@@ -7,10 +7,10 @@ _(Since 1.6.0)_ If you need to output [JSONL](http://jsonlines.org/) instead of 
 # Introduction
 
 ```js
-const {stringer} = require('stream-json/Stringer');
+const {stringer} = require('stream-json/stringer.js');
 const {parser} = require('stream-json');
 const {chain} = require('stream-chain');
-const {pick} = require('stream-json/filters/Pick');
+const {pick} = require('stream-json/filters/pick.js');
 
 const fs = require('fs');
 const zlib = require('zlib');
@@ -64,19 +64,15 @@ Examples:
 
 ### `stringer(options)` and `make(options)`
 
-`make()` and `stringer()` are two aliases of the factory function. It takes options described above, and return a new instance of `Stringer`. `stringer()` helps to reduce a boilerplate when creating data processing pipelines:
+`make()` and `stringer()` are two aliases of the factory function. They take options described above and return a new `Stringer` instance:
 
 ```js
-const {stringer} = require('stream-json/Stringer');
+const Stringer = require('stream-json/stringer.js');
 const {chain} = require('stream-chain');
 const {parser} = require('stream-json');
-const {pick} = require('stream-json/filters/Pick');
+const {pick} = require('stream-json/filters/pick.js');
 
 const fs = require('fs');
 
-const pipeline = chain([fs.createReadStream('sample.json'), parser(), pick({filter: 'data'}), stringer()], {}); // empty 'options' is used to force text mode on both sides of a chain.
+const pipeline = chain([fs.createReadStream('sample.json'), parser(), pick({filter: 'data'}), Stringer.stringer()]);
 ```
-
-### `make.Constructor`
-
-Constructor property of `make()` (and `stringer()`) is set to `Stringer`. It can be used for indirect creating of stringers or metaprogramming if needed.

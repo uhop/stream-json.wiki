@@ -3,9 +3,9 @@
 # Introduction
 
 ```js
-const Emitter = require('stream-json/Emitter');
+const Emitter = require('stream-json/emitter.js');
 
-const emitter = new Emitter();
+const emitter = Emitter.make();
 
 chain([fs.createReadStream('data.json'), parser(), emitter]);
 
@@ -42,22 +42,19 @@ class Emitter extends Writable {
 
 ### `emitter(options)` and `make(options)`
 
-`make()` and `emitter()` are two aliases of the factory function. It takes options described above, and return a new instance of `Emitter`. `emitter()` helps to reduce a boilerplate when creating data processing pipelines:
+`make()` and `emitter()` are two aliases of the factory function. They take options described above and return a new `Emitter` instance:
 
 ```js
 const {chain} = require('stream-chain');
-const {parser} = require('stream-json/Parser');
-const {emitter} = require('stream-json/Emitter');
+const {parser} = require('stream-json/parser.js');
+const Emitter = require('stream-json/emitter.js');
 
 const fs = require('fs');
 
-const pipeline = chain([fs.createReadStream('sample.json'), parser(), emitter()]);
+const e = Emitter.make();
+const pipeline = chain([fs.createReadStream('sample.json'), parser(), e]);
 
 let objectCounter = 0;
-pipeline.output.on('startObject', () => ++objectCounter);
-pipeline.output.on('end', console.log(`Found ${objectCounter} objects.`));
+e.on('startObject', () => ++objectCounter);
+e.on('finish', () => console.log(`Found ${objectCounter} objects.`));
 ```
-
-### `make.Constructor`
-
-Constructor property of `make()` (and `emitter()`) is set to `Emitter`. It can be used for indirect creating of emitters or metaprogramming if needed.

@@ -9,7 +9,7 @@ Internally this class uses [String Decoder](https://nodejs.org/api/string_decode
 The simple example (streaming from a file):
 
 ```js
-const Utf8Stream = require('stream-json/utils/Utf8Stream');
+const Utf8Stream = require('stream-json/utils/utf8-stream.js');
 const utf8Stream = new Utf8Stream();
 
 const fs = require('fs');

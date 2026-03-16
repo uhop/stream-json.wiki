@@ -1,4 +1,4 @@
-The main module returns a factory function, which produces instances of [Parser](Parser) decorated with [emit()](<emit()>).
+The main module returns a factory function that creates a parser stream decorated with [emit()](<emit()>).
 
 # Introduction
 
@@ -15,46 +15,25 @@ pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
 
 # API
 
-The returned factory function takes one optional argument: [options](Parser#constructoroptions), and returns a new instance of `Parser`.
-
-The whole implementation of this function is very simple:
+The returned factory function takes one optional argument: [options](Parser#constructoroptions), and returns a `Duplex` parser stream decorated with `emit()`.
 
 ```js
-const make = options => emit(new Parser(options));
+const make = options => emit(parser.asStream(options));
 ```
 
 ## Static methods and properties
 
-### `parser(options)`
+### `parser`
 
-It is set to [Parser.parser()](Parser#parseroptions-and-makeoptions).
-
-Note that instances produced with `parser()` are not decorated by [emit()](<emit()>). You may want to use it in order to avoid a possible overhead.
+Re-exports the [parser](Parser) factory. Streams created with `parser()` or `parser.asStream()` are **not** decorated by [emit()](<emit()>), which avoids the event overhead.
 
 ```js
 const {parser} = require('stream-json');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.json').pipe(parser());
+const pipeline = fs.createReadStream('sample.json').pipe(parser.asStream());
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
-pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
-```
-
-### `Parser`
-
-It is set to [Parser](Parser).
-
-Note that instances produced with `new Parser()` are not decorated by [emit()](<emit()>). You may want to use it in order to avoid a possible overhead.
-
-```js
-const {Parser} = require('stream-json');
-const fs = require('fs');
-
-const pipeline = fs.createReadStream('sample.json').pipe(new Parser());
-
-let objectCounter = 0;
-pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
-pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
+pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```

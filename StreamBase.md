@@ -37,7 +37,7 @@ A simple way (preferred in some cases) is to use [stream-chain](https://www.npmj
 ```js
 const {chain} = require('stream-chain');
 const {parser} = require('stream-json');
-const {streamArray} = require('stream-json/streamers/StreamArray');
+const {streamArray} = require('stream-json/streamers/stream-array.js');
 
 const fs = require('fs');
 const zlib = require('zlib');
@@ -59,7 +59,7 @@ Potentially a more efficient way to do the same while assembling objects:
 ```js
 const {chain} = require('stream-chain');
 const {parser} = require('stream-json');
-const {streamArray} = require('stream-json/streamers/StreamArray');
+const {streamArray} = require('stream-json/streamers/stream-array.js');
 
 const fs = require('fs');
 const zlib = require('zlib');
@@ -94,7 +94,7 @@ Now an object can be discarded before being fully assembled. It can save some CP
 [Stefan です](https://github.com/stefandesu) needed to make a dynamic decision on what kind of container is used for streaming: an array or a dictionary object (see [Issue #81](https://github.com/uhop/stream-json/issues/81)). Arrays should be streamed element by element, while dictionary objects should be passed as a whole. `stream-json` provides two separate streamers: [StreamArray](./StreamArray) and [StreamObject](./StreamObject), but they do not provide the exact functionality and user should choose them statically. He ended up writing his own custom streamer (see [the comment](https://github.com/uhop/stream-json/issues/81#issuecomment-704081921)) included here for convenience (slightly reworked to add exports):
 
 ```js
-const StreamBase = require('stream-json/streamers/StreamBase');
+const streamBase = require('stream-json/streamers/stream-base.js');
 /**
  * Streamer for stream-json that streams objects or arrays.
  * - If it's an object: Only a single value (the full assembled object) will be emitted.
