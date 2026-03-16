@@ -1,8 +1,6 @@
-All provided filters use `FilterBase` as its foundation. It is a base class meant to be extended, which provides common facilities used by filters.
+All provided filters (`pick`, `replace`, `ignore`, `filter`) are built on `filterBase`. It is a factory that produces configurable token-stream filter functions.
 
-`FilterBase` is based on [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform). It operates in [object mode](https://nodejs.org/api/stream.html#stream_object_mode) editing token streams produced by a parser or another filter.
-
-Generally, filters go after a parser or other filters. It is possible to chain filters to achieve a desirable effect.
+`filterBase` operates on token streams produced by a parser or another filter. Filters go after a parser and can be chained.
 
 # API
 
@@ -16,9 +14,9 @@ Internally, `FilterBase` keeps track of objects by building a stack. Items of a 
 
 The stack is used to make filtering.
 
-## `constructor(options)`
+## Options
 
-`options` is an optional object described in details in [node.js' Stream documentation](http://nodejs.org/api/stream.html). Additionally, the following optional custom properties are recognized:
+All filter factories accept an options object with the following properties:
 
 - `pathSeparator` is a string that separates stack values when it is converted to a string. The algorithm is straightforward: `stack.join(pathSeparator)`. The default: `'.'`.
 
@@ -63,13 +61,11 @@ The stack is used to make filtering.
   - Function. The filter is applied using `replacement(stack, chunk)`, where `chunk` is a data item being filtered. The function is called in the context of current filter object. It should return an array of semantically valid data items.
   - Otherwise, it is assumed to be a static array of semantically valid data items.
   - The default: a `null` data item &mdash; `[{name: 'nullValue', value: null}]`.
-- `allowEmptyReplacement` is a flag. It explicitly allows or disallows to replace removed values with an empty array.
-  - The problem is that when streaming an object, a key will be already streamed, then a filter may want to remove a corresponding value (replace it with an empty array), which produces an invalid JSON stream. In order to avoid it, when `allowEmptyReplacement` is falsy, a filter checks the length of a replacement array and replaces it with the default (usually the `null` data item) if it is empty.
-  - If a source stream packs keys, the problem can be avoided by delaying streaming keys. When `allowEmptyReplacement` is `true`, a filter will use this algorithm to stream keys.
-- Streaming flags. They are used only when a filter stream delayed keys (`allowEmptyReplacement` is `true`). Both of them are here for compatibility with `Parser`. See details in [Parser's options](Parser#constructoroptions).
+- Streaming flags control how delayed keys are replayed. Both are for compatibility with `Parser`. See [Parser's options](Parser#options).
   - `streamValues` is assigned first.
-  - `streamKeys` is assigned next. When it is effective value is falsy, no `startKey`, `stringChunk`, nor `endKey` are produced. Only `keyValue` is issued.
+  - `streamKeys` is assigned next. When its effective value is falsy, no `startKey`, `stringChunk`, nor `endKey` are produced. Only `keyValue` is issued.
   - The default: `true`.
+- `packKeys` — when `true`, the filter expects packed `keyValue` tokens from upstream. Required by `replace` and `ignore`.
 
 # Important details
 
@@ -108,7 +104,7 @@ Be aware of this behavior when crafting filters.
 Property keys can be arbitrary strings. Sometimes it can mess up paths and textual filters. In order to avoid it, you can choose a different `pathSeparator`. It can be any string you like, just make sure it works with your filters.
 
 ```js
-const filter = Filter({pathSeparator: '->'});
+const f = filter({pathSeparator: '->'});
 // it will produce paths like that:
 // [1, 'a'] => '1->a'
 // [1, 0, 'ab', 0] => '1->0->ab->0'
@@ -116,4 +112,4 @@ const filter = Filter({pathSeparator: '->'});
 
 ## Replacement hazards
 
-Filters do not check if an array of replacement items is valid or not. Malformed arrays will produce substreams, which can break the rest of the data pipeline. Be extra careful with `replacement` and `allowEmptyReplacement` options.
+Filters do not check if an array of replacement items is valid or not. Malformed arrays will produce substreams, which can break the rest of the data pipeline. Be extra careful with the `replacement` option.

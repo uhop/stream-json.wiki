@@ -67,12 +67,12 @@ pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 
 `withParser()` takes one argument:
 
-- `options` is an object described in [Parser's options](Parser#constructoroptions). It is used to initialize **both** streams (a `Parser` instance and a stream returned by `make()`).
-  - `jsonStreaming` is always set to `true` because otherwise, it doesn't make sense to stream just one object.
+- `options` — combined [Parser](Parser#options) and streamer options. Passed to both the parser and `streamValues()`.
+  - `jsonStreaming` is always set to `true` because otherwise it doesn't make sense to stream just one object.
 
-It returns a stream produced by [stream-chain](https://www.npmjs.com/package/stream-chain), which wraps the pipeline. The most important utility of `withParser()` is that it correctly sets object modes of the returned stream: object mode for the [Readable](https://nodejs.org/api/stream.html#stream_readable_streams) part and text mode for the [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) part.
+Returns a Duplex stream (text-mode writable, object-mode readable) wrapping a `parser({jsonStreaming: true}) + streamValues()` pipeline via [stream-chain](https://www.npmjs.com/package/stream-chain).
 
-This static method is created using [withParser()](<withParser()>) utility. It simplifies a case when a stream should be immediately preceded by a parser.
+Built with the [withParser()](<withParser()>) utility.
 
 ```js
 const {streamValues} = require('stream-json/streamers/stream-values.js');
@@ -82,5 +82,5 @@ const pipeline = fs.createReadStream('sample.json').pipe(streamValues.withParser
 
 let objectCounter = 0;
 pipeline.on('data', () => ++objectCounter);
-pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
+pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```

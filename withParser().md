@@ -19,9 +19,9 @@ pipeline.on('data', data => console.log(data));
 `withParser()` takes two arguments:
 
 - `fn` is a factory function, which takes an options object and returns a stream in [object mode](https://nodejs.org/api/stream.html#stream_object_mode).
-- `options` is an object described in [Parser's options](Parser#constructoroptions). It is used to initialize **both** streams (a `Parser` instance and a stream returned by `fn()`).
+- `options` — combined [Parser](Parser#options) and component options. Passed to both the parser and `fn()`.
 
-It returns a stream produced by [stream-chain](https://www.npmjs.com/package/stream-chain), which wraps the pipeline. The most important utility of `withParser()` is that it correctly sets object modes of the returned stream: object mode for the [Readable](https://nodejs.org/api/stream.html#stream_readable_streams) part and text mode for the [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) part.
+Returns a flushable function (or a Duplex stream via `withParser.asStream()`) wrapping a `parser() + fn()` pipeline via [stream-chain](https://www.npmjs.com/package/stream-chain). The stream variant sets text-mode writable and object-mode readable.
 
 The implementation:
 

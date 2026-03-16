@@ -1,16 +1,14 @@
-All provided streamers use `StreamBase` as their foundation. It is a base class meant to be extended, which provides common facilities used by streamers.
+All provided streamers (`streamArray`, `streamObject`, `streamValues`) are built on `streamBase`. It is a factory that produces configurable token-to-object streamer functions.
 
-`StreamBase` is based on [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform). It operates in [object mode](https://nodejs.org/api/stream.html#stream_object_mode) consuming a token stream produced by a parser or filters, which will be transformed into a stream of partially assembled JavaScript objects.
+`streamBase` operates on token streams produced by a parser or filters. It uses an internal [Assembler](Assembler) to reconstruct JavaScript objects from tokens and supports early rejection via `objectFilter`.
 
 # API
 
-This document describes the user-facing interface only. If you want to build your own filter, feel free to inspect the code to gain more insights.
+This document describes the user-facing interface only. If you want to build your own streamer, inspect the source code for more insights.
 
-Internally `StreamBase` uses [Assembler](Assembler) to assemble objects and to keep track of a current state.
+## Options
 
-## `constructor(options)`
-
-`options` is an optional object described in details in [node.js' Stream documentation](http://nodejs.org/api/stream.html). The following optional custom properties are recognized:
+All streamer factories accept an options object with the following properties:
 
 - `objectFilter` is an optional function.
   - If specified, it is used to inspect incomplete objects as they are being assembled.
@@ -91,7 +89,9 @@ Now an object can be discarded before being fully assembled. It can save some CP
 
 ## Combined streamer for arrays and objects
 
-[Stefan です](https://github.com/stefandesu) needed to make a dynamic decision on what kind of container is used for streaming: an array or a dictionary object (see [Issue #81](https://github.com/uhop/stream-json/issues/81)). Arrays should be streamed element by element, while dictionary objects should be passed as a whole. `stream-json` provides two separate streamers: [StreamArray](./StreamArray) and [StreamObject](./StreamObject), but they do not provide the exact functionality and user should choose them statically. He ended up writing his own custom streamer (see [the comment](https://github.com/uhop/stream-json/issues/81#issuecomment-704081921)) included here for convenience (slightly reworked to add exports):
+[Stefan です](https://github.com/stefandesu) needed to make a dynamic decision on what kind of container is used for streaming: an array or a dictionary object (see [Issue #81](https://github.com/uhop/stream-json/issues/81)). Arrays should be streamed element by element, while dictionary objects should be passed as a whole. `stream-json` provides two separate streamers: [StreamArray](./StreamArray) and [StreamObject](./StreamObject), but they do not provide the exact functionality and the user should choose them statically. He ended up writing his own custom streamer (see [the comment](https://github.com/uhop/stream-json/issues/81#issuecomment-704081921)) included here for convenience (slightly reworked to add exports).
+
+> **Note:** This example uses the v1 class-based API. In v2, `streamBase` is a function factory — see the source code for how the built-in streamers use it.
 
 ```js
 const streamBase = require('stream-json/streamers/stream-base.js');

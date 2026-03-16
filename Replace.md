@@ -1,6 +1,6 @@
-`Replace` is a token item filter based on [FilterBase](FilterBase). It replaces objects from a stream passing the rest as is. Its filter is not called for subobjects of replaced objects. In certain conditions, it can replace items with nothing effectively ignoring values.
+`Replace` is a token item filter based on [FilterBase](FilterBase). It replaces matching subobjects in a stream, passing the rest through unchanged. Its filter is not called for subobjects of replaced objects.
 
-There is a helper filter [Ignore](Ignore), which is used to remove values completely. It is based on `Replace`.
+Use [Ignore](Ignore) to remove values entirely instead of replacing them.
 
 # Introduction
 
@@ -39,18 +39,17 @@ const pipeline = chain([
 pipeline.on('data', data => console.log(data));
 ```
 
-Like before but we want to remove all `meta` properties (make sure that a filter gets packed keys, and don't forget to allow empty replacements):
+Like before but we want to remove all `meta` properties entirely — use [Ignore](Ignore) for this:
 
 ```js
-const {replace} = require('stream-json/filters/replace.js');
+const {ignore} = require('stream-json/filters/ignore.js');
 const {parser} = require('stream-json/parser.js');
 const {streamArray} = require('stream-json/streamers/stream-array.js');
 
 const pipeline = chain([
   fs.createReadStream('sample.json'),
   parser(), // packs keys by default, otherwise {packKeys: true}
-  replace({filter: /\bmeta\b/i, replacement: [], allowEmptyReplacement: true}),
-  // better: ignore({filter: /\bmeta\b/i}),
+  ignore({filter: /\bmeta\b/i}),
   streamArray()
 ]);
 
@@ -59,22 +58,16 @@ pipeline.on('data', data => console.log(data));
 
 # API
 
-`Replace` has no special API. Based on `FilterBase` it uses the full set of options:
+`replace` uses the full set of [FilterBase](FilterBase) options plus:
 
-- `filter`
-  - If it returns a truthy value, the current object is removed completely with all its possible subobjects and replaced with an array of tokens.
-  - It is called only for the following tokens: `startObject`, `startArray`, `startString`, `startNumber`, `stringValue`, `numberValue`, `nullValue`, `trueValue`, `falseValue`.
+- `filter` — selects which subobjects to replace.
+  - Called only for checkable tokens: `startObject`, `startArray`, `startString`, `startNumber`, `stringValue`, `numberValue`, `nullValue`, `trueValue`, `falseValue`.
 - `pathSeparator`
 - `once`
-- `replacement`
-- `allowEmptyReplacement`
-  - This options is required in order to remove objects.
-  - The upstream should produce packed keys (`keyValue` tokens) for it to work.
-- Streaming options:
-  - `streamValues`
-  - `streamKeys`
+- `replacement` — tokens to substitute (function, token array, or object). Default: `[{name: 'nullValue', value: null}]`.
+- Streaming options: `streamValues`, `streamKeys`.
 
-See their definitions in [FilterBase](FilterBase).
+See [FilterBase](FilterBase) for full definitions.
 
 ## Static methods and properties
 
@@ -92,23 +85,23 @@ const fs = require('fs');
 const pipeline = chain([
   fs.createReadStream('sample.json'),
   parser(), // packs keys by default
-  replace({filter: /\bmeta\b/}, replace: [], allowEmptyReplacement: true)
+  replace({filter: /\bmeta\b/, replacement: [{name: 'nullValue', value: null}]})
 ]);
 
 let metaCounter = 0;
 pipeline.on('data', data => data.name === 'keyValue' && data.value === 'meta' && ++metaCounter);
-pipeline.on('end', console.log(`Found ${metaCounter} objects. Should be 0.`));
+pipeline.on('end', () => console.log(`Found ${metaCounter} objects. Should be 0.`));
 ```
 
 ### `withParser()`
 
 `withParser()` takes one argument:
 
-- `options` is an object described in [Parser's options](Parser#constructoroptions). It is used to initialize **both** streams (a `Parser` instance and a stream returned by `make()`).
+- `options` — combined [Parser](Parser) and filter options. Passed to both the parser and `replace()`.
 
-It returns a stream produced by [stream-chain](https://www.npmjs.com/package/stream-chain), which wraps the pipeline. The most important utility of `withParser()` is that it correctly sets object modes of the returned stream: object mode for the [Readable](https://nodejs.org/api/stream.html#stream_readable_streams) part and text mode for the [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) part.
+Returns a Duplex stream (text-mode writable, object-mode readable) wrapping a `parser() + replace()` pipeline via [stream-chain](https://www.npmjs.com/package/stream-chain).
 
-This static method is created using [withParser()](<withParser()>) utility. It simplifies a case when a stream should be immediately preceded by a parser.
+Built with the [withParser()](<withParser()>) utility.
 
 ```js
 const {replace} = require('stream-json/filters/replace.js');
@@ -118,5 +111,5 @@ const pipeline = fs.createReadStream('sample.json').pipe(replace.withParserAsStr
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
-pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
+pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```

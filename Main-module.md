@@ -10,12 +10,12 @@ const pipeline = fs.createReadStream('sample.json').pipe(makeParser());
 
 let objectCounter = 0;
 pipeline.on('startObject', () => ++objectCounter);
-pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
+pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
 
 # API
 
-The returned factory function takes one optional argument: [options](Parser#constructoroptions), and returns a `Duplex` parser stream decorated with `emit()`.
+The returned factory function takes one optional argument: [options](Parser#options), and returns a `Duplex` parser stream decorated with `emit()`.
 
 ```js
 const make = options => emit(parser.asStream(options));

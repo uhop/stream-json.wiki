@@ -12,7 +12,7 @@ emit(pipeline);
 
 let objectCounter = 0;
 pipeline.on('startObject', () => ++objectCounter);
-pipeline.on('end', console.log(`Found ${objectCounter} objects.`));
+pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
 
 # API

@@ -1,4 +1,4 @@
-`Ignore` is a token item filter based on [Replace](Replace), which is used to remove values completely.
+`Ignore` removes matching subobjects from a token stream entirely. It is a convenience wrapper around [Replace](Replace) with an empty replacement.
 
 # Introduction
 
@@ -17,27 +17,13 @@ const pipeline = chain([
 pipeline.on('data', data => console.log(data));
 ```
 
-In order to use this filter make sure that a filter gets packed keys.
+The upstream must produce packed keys (`keyValue` tokens) for this filter to work.
 
 # API
 
-This is a helper class based on `Replace`. See [Replace](Replace) for more details.
+`ignore` is built on `replace` with an empty replacement. See [Replace](Replace) for details.
 
-The whole implementation is very simple:
-
-```js
-class Ignore extends Replace {
-  constructor(options) {
-    super(options);
-    this._replacement = Replace.arrayReplacement([]);
-    this._allowEmptyReplacement = true;
-  }
-}
-```
-
-Effectively it is `Replace` with a `replacement` set to `[]`, and `allowEmptyReplacement` is set to `true`.
-
-The following options are used:
+Options:
 
 - `filter`
   - If it returns a truthy value, the current object is removed completely with all its possible subobjects.
@@ -47,7 +33,8 @@ The following options are used:
 
 ## Static methods and properties
 
-It uses the same set of static methods and properties as [Replace](Replace). The differences:
+Same as [Replace](Replace):
 
-- It uses `Ignore` as a class for all instances.
-- Its factory function is called `ignore()` instead of `replace()`.
+- `ignore(options)` — factory function returning a filter for use in `chain()`.
+- `ignore.withParser(options)` — creates a `parser() + ignore()` pipeline.
+- `ignore.withParserAsStream(options)` — same, wrapped as a Duplex stream.

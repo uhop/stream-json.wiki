@@ -1,4 +1,4 @@
-`Emitter` is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream operating in [object mode](https://nodejs.org/api/stream.html#stream_object_mode). It consumes a token stream and emits tokens as events on itself. Essentially it is an object version of [emit()](<emit()>).
+`Emitter` is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream operating in [object mode](https://nodejs.org/api/stream.html#stream_object_mode). It consumes a token stream and emits tokens as events on itself. It is a Writable stream alternative to [emit()](<emit()>).
 
 # Introduction
 

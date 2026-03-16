@@ -79,7 +79,7 @@ While [Parser](Parser) streams values just fine, sometimes we need a value itsel
 Sometimes, when we have values, we don't need them to be streamed. Suppressing them can reduce traffic. `Parser` can be told to suppress streaming values using `streamXXX` options, which work only when packing corresponding values:
 
 ```js
-const parser1 = new Parser();
+const p1 = parser();
 // streams values like that:
 // {name: 'startString'}
 // {name: 'stringChunk', value: 'a'} // zero or more chunks
@@ -89,14 +89,14 @@ const parser1 = new Parser();
 
 // In reality, it is unlikely to have chunks one character worth.
 
-const parser2 = new Parser({packValues: false});
+const p2 = parser({packValues: false});
 // streams values like that:
 // {name: 'startString'}
 // {name: 'stringChunk', value: 'a'} // zero or more chunks
 // {name: 'stringChunk', value: 'b'}
 // {name: 'endString'}
 
-const parser3 = new Parser({streamValues: false});
+const p3 = parser({streamValues: false});
 // streams values like that:
 // {name: 'stringValue', value: 'ab'}
 ```
@@ -111,13 +111,9 @@ The [main module](Main-module) returns a function, which creates a parser decora
 const makeParser = require('stream-json');
 makeParser().pipe(someFilter); // token events are not used
 
-// better #1
-const {Parser} = require('stream-json');
-new Parser().pipe(someFilter);
-
-// better #2
+// better: use parser() directly without the emit() decoration
 const {parser} = require('stream-json');
-parser().pipe(someFilter);
+parser.asStream().pipe(someFilter);
 ```
 
 ### JSONL AKA NDJSON
@@ -126,12 +122,12 @@ _(Since 1.6.0)_ If you deal with a strict JSONL (or NDJSON) format, and convert 
 
 ```js
 const makeParser = require('stream-json');
-const {streamValues} = require('stream-json/streamers/StreamValues');
+const {streamValues} = require('stream-json/streamers/stream-values.js');
 chain([makeParser({jsonStreaming: true}), streamValues(), someConsumer]);
 
 // more efficient
-const {parser: jsonlParser} = require('stream-json/jsonl/Parser');
-chain([jsonlParser(), someConsumer]);
+const JsonlParser = require('stream-json/jsonl/parser.js');
+chain([JsonlParser.make(), someConsumer]);
 ```
 
 ## Filters
@@ -150,14 +146,14 @@ A common use case is to select just one item from a stream. Frequently after sel
 The former case is 100% controlled by a user, while the latter case can include a streaming part:
 
 ```js
-const replace1 = new Replace();
+const r1 = replace();
 // can generate keys like that:
 // {name: 'startKey'}
 // {name: 'stringChunk', value: 'a'}
 // {name: 'endKey'}
 // {name: 'keyValue', value: 'a'}
 
-const replace2 = new Replace({streamKeys: false});
+const r2 = replace({streamKeys: false});
 // can generate keys like that:
 // {name: 'keyValue', value: 'a'}
 ```
@@ -177,10 +173,10 @@ The following things should be considered:
 // variant #1
 chain([
   sourceStream,
-  new StreamArray({
+  streamArray({
     objectFilter: asm => {
       const value = asm.current;
-      if (value && value.hasProperty('important')) {
+      if (value && value.hasOwnProperty('important')) {
         return value.important;
       }
       // return undefined; // we are undecided yet
@@ -191,7 +187,7 @@ chain([
 // variant #2
 chain([
   sourceStream,
-  new StreamArray(),
+  streamArray(),
   data => {
     const value = data.value;
     return value && value.important;
@@ -215,17 +211,15 @@ A chain object is an instance of [Duplex](https://nodejs.org/api/stream.html#str
 
 ```js
 // variant #1
-const pipeline = StreamArray.withParser();
+const pipeline = streamArray.withParserAsStream();
 fs.createReadStream('sample.json').pipe(pipeline);
 pipeline.on('end', () => console.log('done!'));
 
 // variant #2: more verbose, yet slightly more efficient
-const pipeline = StreamArray.withParser();
+const pipeline = streamArray.withParserAsStream();
 fs.createReadStream('sample.json').pipe(pipeline.input);
 pipeline.output.on('end', () => console.log('done!'));
 ```
-
-As you can see, a chain object looks like a `Source` of 0.x on steroids and can be used as such.
 
 ## `Assembler`
 
@@ -247,7 +241,7 @@ Both [Emitter](Emitter) and [emit()](<emit()>) are helpers. If they are proved t
 
 ```js
 // variant #1
-const emitter = new Emitter();
+const emitter = Emitter.make();
 sourceStream.pipe(emitter);
 emitter.on('startObject', () => console.log('object!'));
 

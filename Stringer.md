@@ -21,7 +21,7 @@ chain([
   parser(),
   pick({filter: 'data'}),
   stringer(),
-  zlib.Gzip(),
+  zlib.createGzip(),
   fs.createWriteStream('edited.json.gz')
 ]);
 ```
@@ -37,7 +37,7 @@ chain([
 - `useValues` serves as the initial value for selecting packed or streamed values of strings, numbers, and keys.
 - `useKeyValues` specifies, if we need to use packed keys or streamed ones.
 - `useStringValues` specifies, if we need to use packed strings or streamed ones.
-- `useNumbersValues` specifies, if we need to use packed numbers or streamed ones.
+- `useNumberValues` specifies, if we need to use packed numbers or streamed ones.
 - `makeArray` _(since 1.4.0)_ forces all incoming JSON objects to be wrapped in an array.
   - If no input, an empty array will be produced.
 
