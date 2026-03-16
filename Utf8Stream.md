@@ -1,6 +1,17 @@
-_(Since 1.7.0)_ This utility is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) text-to-text stream. It reads text as chunks of `Buffer` and transforms it into `utf8` text respecting multibyte boundaries. In the case of chunks of `string`, it serves as a pass-through.
+> **Deprecated.** Use [`fixUtf8Stream`](https://github.com/uhop/stream-chain/wiki/fixUtf8Stream) from `stream-chain` instead. This class will be removed in a future major version.
+>
+> ```js
+> // Before (deprecated)
+> const Utf8Stream = require('stream-json/utils/utf8-stream.js');
+> const pipeline = fs.createReadStream('data.txt').pipe(new Utf8Stream());
+>
+> // After
+> const {chain} = require('stream-chain');
+> const fixUtf8Stream = require('stream-chain/utils/fixUtf8Stream.js');
+> const pipeline = chain([fs.createReadStream('data.txt'), fixUtf8Stream()]);
+> ```
 
-This class can be used as a base class for `Transform` streams dealing with text as input. [Parser](Parser) and [jsonl/Parser](jsonl-Parser) are based on it. [Verifier](Verifier) borrows the technique.
+_(Since 1.7.0)_ This utility is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) text-to-text stream. It reads text as chunks of `Buffer` and transforms it into `utf8` text respecting multibyte boundaries. In the case of chunks of `string`, it serves as a pass-through.
 
 Internally this class uses [String Decoder](https://nodejs.org/api/string_decoder.html) to do its magic.
 
