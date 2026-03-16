@@ -25,7 +25,7 @@ The whole implementation of `Emitter` is very simple:
 ```js
 class Emitter extends Writable {
   constructor(options) {
-    super(Object.assign({}, options, {objectMode: true}));
+    super({...options, objectMode: true});
   }
   _write(chunk, encoding, callback) {
     this.emit(chunk.name, chunk.value);
