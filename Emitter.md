@@ -1,4 +1,4 @@
-`Emitter` is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream operating in [object mode](https://nodejs.org/api/stream.html#stream_object_mode). It consumes a token stream and emits tokens as events on itself. Essentially it is an object version of [emit()](emit()).
+`Emitter` is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream operating in [object mode](https://nodejs.org/api/stream.html#stream_object_mode). It consumes a token stream and emits tokens as events on itself. Essentially it is an object version of [emit()](<emit()>).
 
 # Introduction
 
@@ -7,11 +7,7 @@ const Emitter = require('stream-json/Emitter');
 
 const emitter = new Emitter();
 
-chain([
-  fs.createReadStream('data.json'),
-  parser(),
-  emitter
-]);
+chain([fs.createReadStream('data.json'), parser(), emitter]);
 
 let counter = 0;
 emitter.on('startObject', () => ++counter);
@@ -49,17 +45,13 @@ class Emitter extends Writable {
 `make()` and `emitter()` are two aliases of the factory function. It takes options described above, and return a new instance of `Emitter`. `emitter()` helps to reduce a boilerplate when creating data processing pipelines:
 
 ```js
-const {chain}  = require('stream-chain');
+const {chain} = require('stream-chain');
 const {parser} = require('stream-json/Parser');
 const {emitter} = require('stream-json/Emitter');
 
 const fs = require('fs');
 
-const pipeline = chain([
-  fs.createReadStream('sample.json'),
-  parser(),
-  emitter()
-]);
+const pipeline = chain([fs.createReadStream('sample.json'), parser(), emitter()]);
 
 let objectCounter = 0;
 pipeline.output.on('startObject', () => ++objectCounter);

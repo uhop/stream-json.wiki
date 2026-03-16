@@ -5,16 +5,12 @@
 ```js
 const Asm = require('stream-json/Assembler');
 const {parser} = require('stream-json');
-const {chain}  = require('stream-chain');
+const {chain} = require('stream-chain');
 
-const fs   = require('fs');
+const fs = require('fs');
 const zlib = require('zlib');
 
-const pipeline = chain([
-  fs.createReadStream('data.json.gz'),
-  zlib.createGunzip(),
-  parser()
-]);
+const pipeline = chain([fs.createReadStream('data.json.gz'), zlib.createGunzip(), parser()]);
 
 const asm = Asm.connectTo(pipeline);
 asm.on('done', asm => console.log(asm.current));
@@ -28,10 +24,10 @@ asm.on('done', asm => console.log(asm.current));
 
 `Assembler` supports the following options:
 
-* *(since 1.5.0)* `reviver` is an optional function, which takes two parameters and returns a value.
-  * See [JSON.parse()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse) for more details.
-* *(since 1.7.3)* `numberAsString` is an optional boolean value. If it is truthy, all numbers are not parsed and returned as strings. Otherwise, they are parsed with `parseFloat()` as per the standard. Default: `false`.
-  * This is a provision to handle large numbers, like `BigInt`. They can be resurrected using the `reviver` described above.
+- _(since 1.5.0)_ `reviver` is an optional function, which takes two parameters and returns a value.
+  - See [JSON.parse()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse) for more details.
+- _(since 1.7.3)_ `numberAsString` is an optional boolean value. If it is truthy, all numbers are not parsed and returned as strings. Otherwise, they are parsed with `parseFloat()` as per the standard. Default: `false`.
+  - This is a provision to handle large numbers, like `BigInt`. They can be resurrected using the `reviver` described above.
 
 ## Public properties
 

@@ -1,4 +1,4 @@
-*(Since 1.7.0)* This utility is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) text-to-text stream. It reads text as chunks of `Buffer` and transforms it into `utf8` text respecting multibyte boundaries. In the case of chunks of `string`, it serves as a pass-through.
+_(Since 1.7.0)_ This utility is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) text-to-text stream. It reads text as chunks of `Buffer` and transforms it into `utf8` text respecting multibyte boundaries. In the case of chunks of `string`, it serves as a pass-through.
 
 This class can be used as a base class for `Transform` streams dealing with text as input. [Parser](Parser) and [jsonl/Parser](jsonl-Parser) are based on it. [Verifier](Verifier) borrows the technique.
 
@@ -28,11 +28,11 @@ The module returns the constructor of `Utf8Stream`. Being a `Transform` stream i
 
 The constructor defines the following instance variables:
 
-* `this._buffer` is a string variable, which keeps the current input. The initial value: `''`.
+- `this._buffer` is a string variable, which keeps the current input. The initial value: `''`.
 
 ## `_processBuffer(callback)`
 
-This method is called from [_transform()](https://nodejs.org/api/stream.html#stream_transform_transform_chunk_encoding_callback) when new data has arrived. It can inspect `this._buffer` and should clear it after it was processed. By default, `this._buffer` value is pushed downstream.
+This method is called from [\_transform()](https://nodejs.org/api/stream.html#stream_transform_transform_chunk_encoding_callback) when new data has arrived. It can inspect `this._buffer` and should clear it after it was processed. By default, `this._buffer` value is pushed downstream.
 
 `callback` is the same argument that was passed in `_transform()` with the same semantics. It should be called according to the documentation: with an error value in case of some error, and with `null` otherwise.
 
@@ -44,7 +44,7 @@ This method can populate `this._buffer` with the rest of input data. It is meant
 
 ## `_flush(callback)`
 
-This is a documented method of the `Transform` implementation: [_flush()](https://nodejs.org/api/stream.html#stream_transform_flush_callback). In this class it is defined like that:
+This is a documented method of the `Transform` implementation: [\_flush()](https://nodejs.org/api/stream.html#stream_transform_flush_callback). In this class it is defined like that:
 
 ```js
 _flush(callback) {

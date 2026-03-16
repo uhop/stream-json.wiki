@@ -39,15 +39,15 @@ Effectively it is `Replace` with a `replacement` set to `[]`, and `allowEmptyRep
 
 The following options are used:
 
-* `filter`
-  * If it returns a truthy value, the current object is removed completely with all its possible subobjects.
-  * It is called only for the following tokens: `startObject`, `startArray`, `startString`, `startNumber`, `stringValue`, `numberValue`, `nullValue`, `trueValue`, `falseValue`.
-* `pathSeparator`
-* `once`
+- `filter`
+  - If it returns a truthy value, the current object is removed completely with all its possible subobjects.
+  - It is called only for the following tokens: `startObject`, `startArray`, `startString`, `startNumber`, `stringValue`, `numberValue`, `nullValue`, `trueValue`, `falseValue`.
+- `pathSeparator`
+- `once`
 
 ## Static methods and properties
 
 It uses the same set of static methods and properties as [Replace](Replace). The differences:
 
-* It uses `Ignore` as a class for all instances.
-* Its factory function is called `ignore()` instead of `replace()`.
+- It uses `Ignore` as a class for all instances.
+- Its factory function is called `ignore()` instead of `replace()`.

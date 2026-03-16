@@ -16,31 +16,28 @@ As every streamer, it assumes that individual objects can fit in memory, but the
 
 # Introduction
 
-The prelude: 
+The prelude:
 
 ```js
 const StreamValues = require('stream-json/streamers/StreamValues');
 const fs = require('fs');
 ```
 
-Take a JSON streaming pipeline and pipe it into the parser: 
+Take a JSON streaming pipeline and pipe it into the parser:
 
 ```js
-const pipeline = fs.createReadStream('sample.json')
-  .pipe(StreamValues.withParser());
+const pipeline = fs.createReadStream('sample.json').pipe(StreamValues.withParser());
 
 pipeline.on('data', data => console.log(data));
 ```
 
-Alternatively, first create the streaming pipeline and then pipe JSON messages into it: 
+Alternatively, first create the streaming pipeline and then pipe JSON messages into it:
 
 ```js
 const q = StreamValues.withParser();
-q.on('data', (data) => console.log(data));
+q.on('data', data => console.log(data));
 fs.createReadStream('sample_a.json').pipe(q);
 ```
-
-
 
 # API
 
@@ -53,17 +50,13 @@ Being based on [StreamBase](StreamBase), `StreamValues` has no special API.
 `make()` and `streamValues()` are two aliases of the factory function. It takes options described above, and return a new instance of `StreamValues`. `streamValues()` helps to reduce a boilerplate when creating data processing pipelines:
 
 ```js
-const {chain}  = require('stream-chain');
+const {chain} = require('stream-chain');
 const {parser} = require('stream-json');
 const {streamValues} = require('stream-json/streamers/StreamValues');
 
 const fs = require('fs');
 
-const pipeline = chain([
-  fs.createReadStream('sample.json'),
-  parser(),
-  streamValues()
-]);
+const pipeline = chain([fs.createReadStream('sample.json'), parser(), streamValues()]);
 
 let objectCounter = 0;
 pipeline.on('data', () => ++objectCounter);
@@ -78,19 +71,18 @@ Constructor property of `make()` (and `streamValues()`) is set to `StreamValues`
 
 `withParser()` takes one argument:
 
-* `options` is an object described in [Parser's options](Parser#constructoroptions). It is used to initialize **both** streams (a `Parser` instance and a stream returned by `make()`).
-  * `jsonStreaming` is always set to `true` because otherwise, it doesn't make sense to stream just one object.
+- `options` is an object described in [Parser's options](Parser#constructoroptions). It is used to initialize **both** streams (a `Parser` instance and a stream returned by `make()`).
+  - `jsonStreaming` is always set to `true` because otherwise, it doesn't make sense to stream just one object.
 
 It returns a stream produced by [stream-chain](https://www.npmjs.com/package/stream-chain), which wraps the pipeline. The most important utility of `withParser()` is that it correctly sets object modes of the returned stream: object mode for the [Readable](https://nodejs.org/api/stream.html#stream_readable_streams) part and text mode for the [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) part.
 
-This static method is created using [withParser()](withParser()) utility. It simplifies a case when a stream should be immediately preceded by a parser.
+This static method is created using [withParser()](<withParser()>) utility. It simplifies a case when a stream should be immediately preceded by a parser.
 
 ```js
 const StreamValues = require('stream-json/streamers/StreamValues');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.json')
-  .pipe(StreamValues.withParser());
+const pipeline = fs.createReadStream('sample.json').pipe(StreamValues.withParser());
 
 let objectCounter = 0;
 pipeline.on('data', () => ++objectCounter);

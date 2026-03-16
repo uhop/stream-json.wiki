@@ -47,11 +47,7 @@ const processSection = (source, sectionName) =>
   ]);
 
 const main = () => {
-  const parsed = chain([
-    fs.createReadStream('./data-99.json', {encoding: 'utf8'}),
-    parser(),
-    pick({filter: 'results'})
-  ]);
+  const parsed = chain([fs.createReadStream('./data-99.json', {encoding: 'utf8'}), parser(), pick({filter: 'results'})]);
 
   // process different parts in parallel
   processSection(parsed, 'data');
@@ -88,13 +84,13 @@ The idea is to separate a stream into substreams and combine them accordingly.
 
 In this particular example we have 4 substreams:
 
-* The main one reads from a file, parses it, and picks the part we need.
-  * Optionally it can clean up data more using `ignore()`, `replace()`, more `pick()`, and so on.
-  * It may have more custom steps or streamers like `streamArray()`.
-  * The idea is that it produces a stream in a format that can be processed directly by other substreams.
-* 3 processing substreams to continue processing different parts of the stream produced by the main substream.
-  * In this particular case they pick a relevant subobject and process it.
-  * The processing can do anything. In the example, we print data and save it in a separate file.
+- The main one reads from a file, parses it, and picks the part we need.
+  - Optionally it can clean up data more using `ignore()`, `replace()`, more `pick()`, and so on.
+  - It may have more custom steps or streamers like `streamArray()`.
+  - The idea is that it produces a stream in a format that can be processed directly by other substreams.
+- 3 processing substreams to continue processing different parts of the stream produced by the main substream.
+  - In this particular case they pick a relevant subobject and process it.
+  - The processing can do anything. In the example, we print data and save it in a separate file.
 
 The important part here is that to split a stream we don't need to do anything special. We just connect our processing substreams in parallel to the main substream.
 

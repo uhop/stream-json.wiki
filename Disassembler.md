@@ -10,18 +10,12 @@ const {pick} = require('stream-json/filters/Pick');
 const {ignore} = require('stream-json/filters/Ignore');
 const {streamValues} = require('stream-json/streamers/StreamValues');
 
-const pipeline = chain([
-  readObjectFromDatabase(),
-  disassembler(),
-  pick({filter: 'content'}),
-  ignore({filter: /\b_/}),
-  streamValues()
-]);
+const pipeline = chain([readObjectFromDatabase(), disassembler(), pick({filter: 'content'}), ignore({filter: /\b_/}), streamValues()]);
 ```
 
 In this example, we read objects from a database, convert them to a stream of tokens, pick only values of top-level property `content`, remove all properties that start with `_` (underscore), and assemble them back into a stream of objects.
 
-*(Since 1.5.0)* `Disassembler` supports logic defined by [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify): skipping non-JSON properties or replacing them with `null` when appropriate, supporting `toJSON()` method, and `replacer`.
+_(Since 1.5.0)_ `Disassembler` supports logic defined by [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify): skipping non-JSON properties or replacing them with `null` when appropriate, supporting `toJSON()` method, and `replacer`.
 
 # API
 
@@ -33,10 +27,10 @@ As `Parser` it supports all [packing](Parser#packing-options) and [streaming](Pa
 
 Additionally, it supports the following options:
 
-* *(since 1.5.0)* `replacer` can be one of two optional objects:
-  * It can be a function, which takes two parameters and returns a value.
-  * It can be an array of strings or numbers to define a whitelist for object properties.
-  * See [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) for more details.
+- _(since 1.5.0)_ `replacer` can be one of two optional objects:
+  - It can be a function, which takes two parameters and returns a value.
+  - It can be an array of strings or numbers to define a whitelist for object properties.
+  - See [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) for more details.
 
 ## Static methods and properties
 

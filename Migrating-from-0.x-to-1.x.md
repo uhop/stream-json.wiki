@@ -10,8 +10,8 @@ The streams produced by `Parser` 1.x and `Combo` 0.x are identical, so existing 
 
 One difference is how packing is turned on:
 
-* `Combo` 0.x does not pack any values by default. If you want packing, it should be enabled explicitly, e.g., `{packKeys: true}`.
-* `Parser` 1.x packs values by default. If you don't want it, it should be disabled explicitly, e.g., `{packKeys: false}`, or even `{packValues: false}`.
+- `Combo` 0.x does not pack any values by default. If you want packing, it should be enabled explicitly, e.g., `{packKeys: true}`.
+- `Parser` 1.x packs values by default. If you don't want it, it should be disabled explicitly, e.g., `{packKeys: false}`, or even `{packValues: false}`.
 
 # Filtering
 
@@ -39,8 +39,10 @@ const objectFilter = asm => {
       return false;
     }
     switch (asm.current.a) {
-      case 'accept': return true;
-      case 'reject': return false;
+      case 'accept':
+        return true;
+      case 'reject':
+        return false;
     }
   }
 };
@@ -81,7 +83,7 @@ Both versions of `Emitter` are logically identical.
 There is no component directly corresponding to `FilterObjects` 0.x. It can be easily done with [stream-chain](https://www.npmjs.com/package/stream-chain):
 
 ```js
-// We filter out all even items 
+// We filter out all even items
 
 // 0.x:
 fs.createReadStream('sample.json')
@@ -91,17 +93,12 @@ fs.createReadStream('sample.json')
 
 // 1.x
 const chain = require('stream-chain');
-chain([
-  fs.createReadStream('sample.json'),
-  new Parser(),
-  new StreamArray(),
-  data => data.key % 2
-]);
+chain([fs.createReadStream('sample.json'), new Parser(), new StreamArray(), data => data.key % 2]);
 ```
 
 ## `Source`
 
-There is no component directly corresponding to `Source` 0.x. It can be easily done with [stream-chain](https://www.npmjs.com/package/stream-chain) and [emit()](emit()):
+There is no component directly corresponding to `Source` 0.x. It can be easily done with [stream-chain](https://www.npmjs.com/package/stream-chain) and [emit()](<emit()>):
 
 ```js
 // 0.x
@@ -115,13 +112,9 @@ source.on('end', () => console.log(`We have ${counter} objects.`));
 
 // 1.x
 const chain = require('stream-chain');
-const emit  = require('stream-json/itils/emit');
+const emit = require('stream-json/itils/emit');
 
-const pipeline = emit(chain([
-  fs.createReadStream('sample.json'),
-  parserStream,
-  filterStream
-]));
+const pipeline = emit(chain([fs.createReadStream('sample.json'), parserStream, filterStream]));
 
 let counter = 0;
 pipeline.on('startObject', () => ++counter);

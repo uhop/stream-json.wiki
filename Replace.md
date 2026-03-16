@@ -14,11 +14,7 @@ const fs = require('fs');
 // {total: 123456789, meta: {...}, data: [...]}
 // we want to replace all 'meta' properties with 'null'
 
-const pipeline = chain([
-  fs.createReadStream('sample.json'),
-  Replace.withParser({filter: /\bmeta\b/i}),
-  streamArray()
-]);
+const pipeline = chain([fs.createReadStream('sample.json'), Replace.withParser({filter: /\bmeta\b/i}), streamArray()]);
 
 pipeline.on('data', data => console.log(data));
 ```
@@ -33,12 +29,10 @@ const {streamArray} = require('stream-json/streamers/StreamArray');
 const pipeline = chain([
   fs.createReadStream('sample.json'),
   parser(),
-  replace({filter: /\bmeta\b/i, replacement: [
-    {name: 'startNumber'},
-    {name: 'numberChunk', value: '0'},
-    {name: 'endNumber'},
-    {name: 'numberValue', value: '0'}
-  ]}),
+  replace({
+    filter: /\bmeta\b/i,
+    replacement: [{name: 'startNumber'}, {name: 'numberChunk', value: '0'}, {name: 'endNumber'}, {name: 'numberValue', value: '0'}]
+  }),
   streamArray()
 ]);
 
@@ -67,18 +61,18 @@ pipeline.on('data', data => console.log(data));
 
 `Replace` has no special API. Based on `FilterBase` it uses the full set of options:
 
-* `filter`
-  * If it returns a truthy value, the current object is removed completely with all its possible subobjects and replaced with an array of tokens.
-  * It is called only for the following tokens: `startObject`, `startArray`, `startString`, `startNumber`, `stringValue`, `numberValue`, `nullValue`, `trueValue`, `falseValue`.
-* `pathSeparator`
-* `once`
-* `replacement`
-* `allowEmptyReplacement`
-  * This options is required in order to remove objects.
-  * The upstream should produce packed keys (`keyValue` tokens) for it to work.
-* Streaming options:
-  * `streamValues`
-  * `streamKeys`
+- `filter`
+  - If it returns a truthy value, the current object is removed completely with all its possible subobjects and replaced with an array of tokens.
+  - It is called only for the following tokens: `startObject`, `startArray`, `startString`, `startNumber`, `stringValue`, `numberValue`, `nullValue`, `trueValue`, `falseValue`.
+- `pathSeparator`
+- `once`
+- `replacement`
+- `allowEmptyReplacement`
+  - This options is required in order to remove objects.
+  - The upstream should produce packed keys (`keyValue` tokens) for it to work.
+- Streaming options:
+  - `streamValues`
+  - `streamKeys`
 
 See their definitions in [FilterBase](FilterBase).
 
@@ -114,18 +108,17 @@ Constructor property of `make()` (and `replace()`) is set to `Replace`. It can b
 
 `withParser()` takes one argument:
 
-* `options` is an object described in [Parser's options](Parser#constructoroptions). It is used to initialize **both** streams (a `Parser` instance and a stream returned by `make()`).
+- `options` is an object described in [Parser's options](Parser#constructoroptions). It is used to initialize **both** streams (a `Parser` instance and a stream returned by `make()`).
 
 It returns a stream produced by [stream-chain](https://www.npmjs.com/package/stream-chain), which wraps the pipeline. The most important utility of `withParser()` is that it correctly sets object modes of the returned stream: object mode for the [Readable](https://nodejs.org/api/stream.html#stream_readable_streams) part and text mode for the [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) part.
 
-This static method is created using [withParser()](withParser()) utility. It simplifies a case when a stream should be immediately preceded by a parser.
+This static method is created using [withParser()](<withParser()>) utility. It simplifies a case when a stream should be immediately preceded by a parser.
 
 ```js
 const Replace = require('stream-json/filters/Replace');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.json')
-  .pipe(Replace.withParser({filter: /\bmeta\b/}));
+const pipeline = fs.createReadStream('sample.json').pipe(Replace.withParser({filter: /\bmeta\b/}));
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);

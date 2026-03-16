@@ -12,17 +12,17 @@ Internally `StreamBase` uses [Assembler](Assembler) to assemble objects and to k
 
 `options` is an optional object described in details in [node.js' Stream documentation](http://nodejs.org/api/stream.html). The following optional custom properties are recognized:
 
-* `objectFilter` is an optional function.
-  * If specified, it is used to inspect incomplete objects as they are being assembled.
-  * It is called in the context of a streamer with one argument: an internal [Assembler](Assembler) instance.
-  * A filter function can return three values:
-    * Truthy. This response means that we should include this object in an output stream. The object will be assembled from an input stream without further checks.
-    * `false`. This response means that we should not output this object. A partially assembled object will be discarded, and the rest of the object will be ignored without further checks.
-    * Anything else (usually `undefined`) signifies that the filter has not enough information to make a decision, the next token should be processed, and the filter will be called again on the same object.
-  * If not specified (the default), all objects are going to be included in an output stream.
-* `includeUndecided` is a flag. It controls how to handle objects, which were not decided one way or another.
-  * If it is truthy, an undecided object (already fully assembled) will be included in the output.
-  * Otherwise (the default), an undecided object will be discarded.
+- `objectFilter` is an optional function.
+  - If specified, it is used to inspect incomplete objects as they are being assembled.
+  - It is called in the context of a streamer with one argument: an internal [Assembler](Assembler) instance.
+  - A filter function can return three values:
+    - Truthy. This response means that we should include this object in an output stream. The object will be assembled from an input stream without further checks.
+    - `false`. This response means that we should not output this object. A partially assembled object will be discarded, and the rest of the object will be ignored without further checks.
+    - Anything else (usually `undefined`) signifies that the filter has not enough information to make a decision, the next token should be processed, and the filter will be called again on the same object.
+  - If not specified (the default), all objects are going to be included in an output stream.
+- `includeUndecided` is a flag. It controls how to handle objects, which were not decided one way or another.
+  - If it is truthy, an undecided object (already fully assembled) will be included in the output.
+  - Otherwise (the default), an undecided object will be discarded.
 
 The same `options` object is passed to [Assembler](./Assembler). See its documentation to understand what properties can be specified.
 
@@ -35,7 +35,7 @@ For example, we want to read in all employee records and select only employees w
 A simple way (preferred in some cases) is to use [stream-chain](https://www.npmjs.com/package/stream-chain) facilities:
 
 ```js
-const {chain}  = require('stream-chain');
+const {chain} = require('stream-chain');
 const {parser} = require('stream-json');
 const {streamArray} = require('stream-json/streamers/StreamArray');
 
@@ -57,7 +57,7 @@ const pipeline = chain([
 Potentially a more efficient way to do the same while assembling objects:
 
 ```js
-const {chain}  = require('stream-chain');
+const {chain} = require('stream-chain');
 const {parser} = require('stream-json');
 const {streamArray} = require('stream-json/streamers/StreamArray');
 
@@ -68,18 +68,20 @@ const pipeline = chain([
   fs.createReadStream('sample.json.gz'),
   zlib.createGunzip(),
   parser(),
-  streamArray({objectFilter: asm => {
-    const value = asm.current; // the value we are working on
-    // the value can be incomplete, check if we have necessary properties
-    if (value && typeof value.department == 'string') {
-      // we have 'department' value and can make the final decision now
-      return value.department === 'accounting';
-      // depending on the return value above we made a final decision:
-      // we accepted or rejected an object,
-      // now it will be speedily assembled or skipped.
+  streamArray({
+    objectFilter: asm => {
+      const value = asm.current; // the value we are working on
+      // the value can be incomplete, check if we have necessary properties
+      if (value && typeof value.department == 'string') {
+        // we have 'department' value and can make the final decision now
+        return value.department === 'accounting';
+        // depending on the return value above we made a final decision:
+        // we accepted or rejected an object,
+        // now it will be speedily assembled or skipped.
+      }
+      // return undefined by default meaning "we are undecided yet"
     }
-    // return undefined by default meaning "we are undecided yet"
-  }})
+  })
 ]);
 ```
 
@@ -92,7 +94,7 @@ Now an object can be discarded before being fully assembled. It can save some CP
 [Stefan です](https://github.com/stefandesu) needed to make a dynamic decision on what kind of container is used for streaming: an array or a dictionary object (see [Issue #81](https://github.com/uhop/stream-json/issues/81)). Arrays should be streamed element by element, while dictionary objects should be passed as a whole. `stream-json` provides two separate streamers: [StreamArray](./StreamArray) and [StreamObject](./StreamObject), but they do not provide the exact functionality and user should choose them statically. He ended up writing his own custom streamer (see [the comment](https://github.com/uhop/stream-json/issues/81#issuecomment-704081921)) included here for convenience (slightly reworked to add exports):
 
 ```js
-const StreamBase = require("stream-json/streamers/StreamBase")
+const StreamBase = require('stream-json/streamers/StreamBase');
 /**
  * Streamer for stream-json that streams objects or arrays.
  * - If it's an object: Only a single value (the full assembled object) will be emitted.
@@ -101,7 +103,6 @@ const StreamBase = require("stream-json/streamers/StreamBase")
  * The code is basically combining StreamArray and StreamObject and adjusted to our needs.
  */
 class StreamArrayOrObject extends StreamBase {
-
   static make(options) {
     return new StreamArrayOrObject(options);
   }
@@ -112,41 +113,41 @@ class StreamArrayOrObject extends StreamBase {
   }
 
   _wait(chunk, _, callback) {
-    if (chunk.name === "startObject") {
-      this._lastKey = null
+    if (chunk.name === 'startObject') {
+      this._lastKey = null;
       // We're assembling the object in this._object
-      this._object = {}
-    } else if (chunk.name === "startArray") {
-      this._counter = 0
+      this._object = {};
+    } else if (chunk.name === 'startArray') {
+      this._counter = 0;
     } else {
-      return callback(new Error("Top-level object should be an array or object."))
+      return callback(new Error('Top-level object should be an array or object.'));
     }
-    this._transform = this._filter
-    return this._transform(chunk, _, callback)
+    this._transform = this._filter;
+    return this._transform(chunk, _, callback);
   }
 
   _push(discard) {
     if (this._object) {
       // Object in this._object
       if (this._lastKey === null) {
-        this._lastKey = this._assembler.key
+        this._lastKey = this._assembler.key;
       } else {
         if (!discard) {
           // Assemble object from keys and values
-          this._object[this._lastKey] = this._assembler.current[this._lastKey]
+          this._object[this._lastKey] = this._assembler.current[this._lastKey];
         }
-        this._assembler.current = {}
-        this._lastKey = null
+        this._assembler.current = {};
+        this._lastKey = null;
       }
     } else {
       // Otherwise we're streaming an array
       if (this._assembler.current.length) {
-        this._counter += 1
+        this._counter += 1;
         if (discard) {
-          this._assembler.current.pop()
+          this._assembler.current.pop();
         } else {
           // Push array values directly
-          this.push(this._assembler.current.pop())
+          this.push(this._assembler.current.pop());
         }
       }
     }
@@ -154,8 +155,8 @@ class StreamArrayOrObject extends StreamBase {
 
   _flush(callback) {
     // Push single object before end of stream
-    this._object && this.push(this._object)
-    callback()
+    this._object && this.push(this._object);
+    callback();
   }
 }
 StreamArrayOrObject.streamArrayOrObject = StreamArrayOrObject.make;

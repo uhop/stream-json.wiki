@@ -11,11 +11,7 @@ const StreamArray = require('stream-json/streamers/StreamArray');
 const {chain} = require('stream-chain');
 const fs = require('fs');
 
-const pipeline = chain([
-  fs.createReadStream('sample.json'),
-  StreamArray.withParser(),
-  new Batch({batchSize: 100})
-]);
+const pipeline = chain([fs.createReadStream('sample.json'), StreamArray.withParser(), new Batch({batchSize: 100})]);
 
 // count all odd values from a huge array
 
@@ -37,7 +33,7 @@ The module returns the constructor of `Batch`. Being a [Transform](https://nodej
 
 `options` is an optional object described in detail in [node.js' Stream documentation](http://nodejs.org/api/stream.html). Additionally, the following custom options are recognized:
 
-* `batchSize` is a positive integer number, which defines how many items should be placed into an array before it is outputted. Default: 1000.
+- `batchSize` is a positive integer number, which defines how many items should be placed into an array before it is outputted. Default: 1000.
 
 ## Static methods and properties
 
@@ -51,11 +47,7 @@ The example above could be rewritten as:
 const {batch} = require('stream-json/utils/Batch');
 // ...
 
-const pipeline = chain([
-  fs.createReadStream('sample.json'),
-  streamArray(),
-  batch({batchSize: 100})
-]);
+const pipeline = chain([fs.createReadStream('sample.json'), streamArray(), batch({batchSize: 100})]);
 // ...
 ```
 

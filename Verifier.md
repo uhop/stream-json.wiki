@@ -1,4 +1,4 @@
-*(Since 1.2.0)* This utility is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream. It is based on [Parser](Parser), but its only purpose is to raise an error with an exact location (offset, line, position) when its input is not a valid JSON. Use it to troubleshoot when [Parser](Parser) fails to parse.
+_(Since 1.2.0)_ This utility is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream. It is based on [Parser](Parser), but its only purpose is to raise an error with an exact location (offset, line, position) when its input is not a valid JSON. Use it to troubleshoot when [Parser](Parser) fails to parse.
 
 # Introduction
 
@@ -32,7 +32,7 @@ The module returns the constructor of `Verifier`. Being a [Writable](https://nod
 
 `options` is an optional object described in details in [node.js' Stream documentation](http://nodejs.org/api/stream.html). Additionally, the following custom flags are recognized, which can be truthy or falsy:
 
-* `jsonStreaming` controls the parsing algorithm. If truthy, a stream of JSON objects is parsed as described in [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) as "Concatenated JSON". Technically it will recognize "Line delimited JSON" as well. Otherwise, it will follow [the JSON standard](http://www.json.org/) assuming a singular value. The default: `false`.
+- `jsonStreaming` controls the parsing algorithm. If truthy, a stream of JSON objects is parsed as described in [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) as "Concatenated JSON". Technically it will recognize "Line delimited JSON" as well. Otherwise, it will follow [the JSON standard](http://www.json.org/) assuming a singular value. The default: `false`.
 
 By default, `Verifier` follows a strict JSON format.
 
@@ -43,15 +43,12 @@ By default, `Verifier` follows a strict JSON format.
 `make()` and `verifier()` are two aliases of the factory function. It takes `options` described above, and return a new instance of `Verifier`. `verifier()` helps to reduce a boilerplate when creating data processing pipelines:
 
 ```js
-const {chain}  = require('stream-chain');
+const {chain} = require('stream-chain');
 const {verifier} = require('stream-json/utils/Verifier');
 
 const fs = require('fs');
 
-const pipeline = chain([
-  fs.createReadStream('sample.json'),
-  verifier()
-]);
+const pipeline = chain([fs.createReadStream('sample.json'), verifier()]);
 
 pipeline.on('error', error => console.log(error));
 ```

@@ -15,8 +15,8 @@ const {chain} = require('stream-chain');
 chain([
   sourceStream,
   // filters
-  data => data.key % 1 !== 0 ? data : null,
-  data => data.value.important ? data : null,
+  data => (data.key % 1 !== 0 ? data : null),
+  data => (data.value.important ? data : null),
   // transforms
   data => data.value.price,
   price => price * taxRate
@@ -48,23 +48,23 @@ The less traffic goes across a pipeline the faster it is. If you use filters, tr
 chain([
   sourceStream,
   // filters
-  data => valid(data) ? data : null,
-  data => data.value.important ? data : null
+  data => (valid(data) ? data : null),
+  data => (data.value.important ? data : null)
 ]);
 
 // better
 chain([
   sourceStream,
   // filters
-  data => data.value.important ? data : null,
-  data => valid(data) ? data : null
+  data => (data.value.important ? data : null),
+  data => (valid(data) ? data : null)
 ]);
 
 // best
 chain([
   sourceStream,
   // filters
-  data => data.value.important && valid(data) ? data : null
+  data => (data.value.important && valid(data) ? data : null)
 ]);
 ```
 
@@ -105,7 +105,7 @@ Some components downstream may have special requirements for a stream. For examp
 
 ### Main module
 
-The [main module](Main-module) returns a function, which creates a parser decorated with [emit()](emit()). Use alternatives, if this functionality is not required:
+The [main module](Main-module) returns a function, which creates a parser decorated with [emit()](<emit()>). Use alternatives, if this functionality is not required:
 
 ```js
 const makeParser = require('stream-json');
@@ -122,23 +122,16 @@ parser().pipe(someFilter);
 
 ### JSONL AKA NDJSON
 
-*(Since 1.6.0)* If you deal with a strict JSONL (or NDJSON) format, and convert token streams to JavaScript objects using streamers, use [jsonl/Parser](jsonl-Parser) to improve performance.
+_(Since 1.6.0)_ If you deal with a strict JSONL (or NDJSON) format, and convert token streams to JavaScript objects using streamers, use [jsonl/Parser](jsonl-Parser) to improve performance.
 
 ```js
-const makeParser     = require('stream-json');
+const makeParser = require('stream-json');
 const {streamValues} = require('stream-json/streamers/StreamValues');
-chain([
-  makeParser({jsonStreaming: true}),
-  streamValues(),
-  someConsumer
-]);
+chain([makeParser({jsonStreaming: true}), streamValues(), someConsumer]);
 
 // more efficient
 const {parser: jsonlParser} = require('stream-json/jsonl/Parser');
-chain([
-  jsonlParser(),
-  someConsumer
-]);
+chain([jsonlParser(), someConsumer]);
 ```
 
 ## Filters
@@ -149,8 +142,8 @@ A common use case is to select just one item from a stream. Frequently after sel
 
 [Replace](Replace) can generate substreams by itself:
 
-* A replacement substream provided by a user.
-* Property keys can be generated on a replacement.
+- A replacement substream provided by a user.
+- Property keys can be generated on a replacement.
 
 [Ignore](Ignore) is based on `Replace`.
 
@@ -177,20 +170,22 @@ All streamers support `objectFilter` to control if incoming objects are assemble
 
 The following things should be considered:
 
-* If a property required to make a filtering decision usually comes last, the whole object will be selected before we can render a decision. In this case, it is unlikely to gain any performance benefit.
-* `objectFilter` function will be called on every update of an object being assembled. If a filtering function is relatively expensive, it could be more beneficial to filter a stream after assembling an object.
+- If a property required to make a filtering decision usually comes last, the whole object will be selected before we can render a decision. In this case, it is unlikely to gain any performance benefit.
+- `objectFilter` function will be called on every update of an object being assembled. If a filtering function is relatively expensive, it could be more beneficial to filter a stream after assembling an object.
 
 ```js
 // variant #1
 chain([
   sourceStream,
-  new StreamArray({objectFilter: asm => {
-    const value = asm.current;
-    if (value && value.hasProperty('important')) {
-      return value.important;
+  new StreamArray({
+    objectFilter: asm => {
+      const value = asm.current;
+      if (value && value.hasProperty('important')) {
+        return value.important;
+      }
+      // return undefined; // we are undecided yet
     }
-    // return undefined; // we are undecided yet
-  }})
+  })
 ]);
 
 // variant #2
@@ -214,7 +209,7 @@ Analyze your data stream, or even benchmark it, in order to decide on the most o
 
 ## `withParser()`
 
-[withParser()](withParser()) and static methods of streaming components with the same name return a chain object by [stream-chain](https://www.npmjs.com/package/stream-chain).
+[withParser()](<withParser()>) and static methods of streaming components with the same name return a chain object by [stream-chain](https://www.npmjs.com/package/stream-chain).
 
 A chain object is an instance of [Duplex](https://nodejs.org/api/stream.html#stream_class_stream_duplex), which wraps a pipeline adding an extra level of indirection. This overhead can be easily avoided:
 
@@ -237,7 +232,7 @@ As you can see, a chain object looks like a `Source` of 0.x on steroids and can 
 While [Assembler](Assembler) comes with `consume(data)`, it is easy to do it yourself without calling a function. The common pattern for `Assembler`-like objects is simple:
 
 ```js
-data => asm[data.name] && asm[data.name](data.value)
+data => asm[data.name] && asm[data.name](data.value);
 ```
 
 Consider it, when creating your own components incorporating `Assembler` or similar objects.
@@ -248,7 +243,7 @@ Consider it, when creating your own components incorporating `Assembler` or simi
 
 ## `Emitter` and `emit()`
 
-Both [Emitter](Emitter) and [emit()](emit()) are helpers. If they are proved to be a bottleneck, we can easily avoid to use them:
+Both [Emitter](Emitter) and [emit()](<emit()>) are helpers. If they are proved to be a bottleneck, we can easily avoid to use them:
 
 ```js
 // variant #1
