@@ -9,8 +9,8 @@ _(Since 1.6.0)_ `jsonl/Stringer` is a [Transform](https://nodejs.org/api/stream.
 # Introduction
 
 ```js
-const JsonlStringer = require('stream-json/jsonl/stringer.js');
-const JsonlParser = require('stream-json/jsonl/parser.js');
+const jsonlStringer = require('stream-json/jsonl/stringer.js');
+const jsonlParser = require('stream-json/jsonl/parser.js');
 const {chain} = require('stream-chain');
 
 const fs = require('fs');
@@ -19,10 +19,10 @@ const zlib = require('zlib');
 chain([
   fs.createReadStream('data.jsonl.gz'),
   zlib.createGunzip(),
-  JsonlParser.make(),
+  jsonlParser(),
   // select only active values
   data => (data.value.active ? data.value : null),
-  JsonlStringer.make(),
+  jsonlStringer(),
   zlib.createGzip(),
   fs.createWriteStream('edited.jsonl.gz')
 ]);
@@ -44,18 +44,22 @@ chain([
 
 ## Static methods and properties
 
-### `stringer(options)` and `make(options)`
+### `jsonlStringer.stringer(options)`
 
-`make()` and `stringer()` are two aliases of the factory function. It takes options described above, and return a new instance of `jsonl/Stringer`. `stringer()` helps to reduce a boilerplate when creating data processing pipelines:
+Alias of the factory function.
+
+### `jsonlStringer.asStream(options)`
+
+Same as `jsonlStringer(options)` — since `jsonlStringer` already returns a stream, this is an identity alias for API consistency.
 
 ```js
-const JsonlStringer = require('stream-json/jsonl/stringer.js');
-const JsonlParser = require('stream-json/jsonl/parser.js');
+const jsonlStringer = require('stream-json/jsonl/stringer.js');
+const jsonlParser = require('stream-json/jsonl/parser.js');
 const {chain} = require('stream-chain');
 
 const fs = require('fs');
 
-const pipeline = chain([fs.createReadStream('sample.jsonl'), JsonlParser.make(), data => data.value, JsonlStringer.make()]);
+const pipeline = chain([fs.createReadStream('sample.jsonl'), jsonlParser.asStream(), data => data.value, jsonlStringer()]);
 ```
 
 The code above roundtrips data from `sample.jsonl`.

@@ -5,14 +5,14 @@ _(Since 1.2.0)_ This utility is a [Writable](https://nodejs.org/api/stream.html#
 The simple example (streaming from a file):
 
 ```js
-const Verifier = require('stream-json/utils/verifier.js');
-const verifier = Verifier.make();
+const verifier = require('stream-json/utils/verifier.js');
 
 const fs = require('fs');
 
-verifier.on('error', error => console.log(error));
+const stream = verifier.asStream();
+stream.on('error', error => console.log(error));
 
-fs.createReadStream('sample.json').pipe(verifier);
+fs.createReadStream('sample.json').pipe(stream);
 ```
 
 ## Backgrounder
@@ -26,7 +26,7 @@ Yet the non-conformant JSON files can happen in the wild. This utility exists fo
 
 # API
 
-The module returns the constructor of `Verifier`. Being a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream `Verifier` doesn't have any special interfaces. The only thing required is to configure it during construction.
+The module returns a factory function. `verifier.asStream()` returns a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream. `verifier()` returns a composable function for use in `chain()`.
 
 ## `constructor(options)`
 
@@ -38,18 +38,21 @@ By default, `Verifier` follows a strict JSON format.
 
 ## Static methods and properties
 
-### `verifier(options)` and `make(options)`
+### `verifier.verifier(options)`
 
-`make()` and `verifier()` are two aliases of the factory function. It takes `options` described above, and return a new instance of `Verifier`. `verifier()` helps to reduce a boilerplate when creating data processing pipelines:
+Alias of the factory function.
+
+### `verifier.asStream(options)`
+
+Returns a `Writable` stream suitable for `.pipe()` usage:
 
 ```js
 const {chain} = require('stream-chain');
-const Verifier = require('stream-json/utils/verifier.js');
+const verifier = require('stream-json/utils/verifier.js');
 
 const fs = require('fs');
 
-const pipeline = chain([fs.createReadStream('sample.json'), Verifier.make()]);
+const pipeline = chain([fs.createReadStream('sample.json'), verifier.asStream()]);
 
 pipeline.on('error', error => console.log(error));
 ```
-

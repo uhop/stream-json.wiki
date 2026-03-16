@@ -28,11 +28,11 @@ Just like `StreamValues` it produces a stream of objects like that:
 The simple example (streaming from a file):
 
 ```js
-const JsonlParser = require('stream-json/jsonl/parser.js');
+const jsonlParser = require('stream-json/jsonl/parser.js');
 
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.jsonl').pipe(JsonlParser.make());
+const pipeline = fs.createReadStream('sample.jsonl').pipe(jsonlParser.asStream());
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
@@ -42,10 +42,10 @@ pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 The alternative example:
 
 ```js
-const JsonlParser = require('stream-json/jsonl/parser.js');
+const jsonlParser = require('stream-json/jsonl/parser.js');
 const fs = require('fs');
 
-const pipeline = fs.createReadStream('sample.jsonl').pipe(JsonlParser.make());
+const pipeline = fs.createReadStream('sample.jsonl').pipe(jsonlParser.asStream());
 
 let objectCounter = 0;
 pipeline.on('data', data => ++objectCounter);
@@ -60,11 +60,7 @@ const {streamValues} = require('stream-json/streamers/stream-values.js');
 const {chain} = require('stream-chain');
 const fs = require('fs');
 
-const pipeline = chain([
-  fs.createReadStream('sample.jsonl'),
-  parser({jsonStreaming: true}),
-  streamValues()
-]);
+const pipeline = chain([fs.createReadStream('sample.jsonl'), parser({jsonStreaming: true}), streamValues()]);
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
@@ -95,20 +91,23 @@ In many real cases, while files are huge, individual data items can fit in memor
 
 ## Static methods and properties
 
-### `parser(options)` and `make(options)`
+### `jsonlParser.parser(options)`
 
-`make()` and `parser()` are two aliases of the factory function. It takes `options` described above, and returns a new instance of `jsonl/Parser`. `parser()` helps to reduce a boilerplate when creating data processing pipelines:
+Alias of the factory function.
+
+### `jsonlParser.asStream(options)`
+
+Returns a `Duplex` stream suitable for `.pipe()` usage:
 
 ```js
 const {chain} = require('stream-chain');
-const JsonlParser = require('stream-json/jsonl/parser.js');
+const jsonlParser = require('stream-json/jsonl/parser.js');
 
 const fs = require('fs');
 
-const pipeline = chain([fs.createReadStream('sample.jsonl'), JsonlParser.make()]);
+const pipeline = chain([fs.createReadStream('sample.jsonl'), jsonlParser.asStream()]);
 
 let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
 pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
-

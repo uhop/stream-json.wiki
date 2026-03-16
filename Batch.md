@@ -5,13 +5,13 @@ This utility is a [Transform](https://nodejs.org/api/stream.html#stream_class_st
 Example:
 
 ```js
-const Batch = require('stream-json/utils/batch.js');
+const batch = require('stream-json/utils/batch.js');
 
 const {streamArray} = require('stream-json/streamers/stream-array.js');
 const {chain} = require('stream-chain');
 const fs = require('fs');
 
-const pipeline = chain([fs.createReadStream('sample.json'), streamArray.withParser(), Batch.make({batchSize: 100})]);
+const pipeline = chain([fs.createReadStream('sample.json'), streamArray.withParser(), batch({batchSize: 100})]);
 
 // count all odd values from a huge array
 
@@ -27,7 +27,7 @@ pipeline.on('end', () => console.log('Odd numbers:', oddCounter));
 
 # API
 
-The module returns the constructor of `Batch`. Being a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream `Batch` doesn't have any special interfaces. The only thing required is to configure it during construction.
+The module returns a factory function. `batch()` returns a composable function for use in `chain()`. `batch.asStream()` returns a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream for `.pipe()` usage.
 
 ## `constructor(options)`
 
@@ -37,14 +37,18 @@ The module returns the constructor of `Batch`. Being a [Transform](https://nodej
 
 ## Static methods and properties
 
-### `batch(options)` and `make(options)`
+### `batch.batch(options)`
 
-`make()` and `batch()` are two aliases of the factory function. They take options described above and return a new `Batch` instance:
+Alias of the factory function.
+
+### `batch.asStream(options)`
+
+Returns a `Transform` stream suitable for `.pipe()` usage.
 
 ```js
-const Batch = require('stream-json/utils/batch.js');
+const batch = require('stream-json/utils/batch.js');
 // ...
 
-const pipeline = chain([fs.createReadStream('sample.json'), streamArray(), Batch.batch({batchSize: 100})]);
+const pipeline = chain([fs.createReadStream('sample.json'), streamArray(), batch({batchSize: 100})]);
 // ...
 ```

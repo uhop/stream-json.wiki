@@ -3,15 +3,15 @@
 # Introduction
 
 ```js
-const Emitter = require('stream-json/emitter.js');
+const emitter = require('stream-json/emitter.js');
 
-const emitter = Emitter.make();
+const e = emitter();
 
-chain([fs.createReadStream('data.json'), parser(), emitter]);
+chain([fs.createReadStream('data.json'), parser(), e]);
 
 let counter = 0;
-emitter.on('startObject', () => ++counter);
-emitter.on('finish', () => console.log(counter, 'objects'));
+e.on('startObject', () => ++counter);
+e.on('finish', () => console.log(counter, 'objects'));
 ```
 
 # API
@@ -23,35 +23,43 @@ emitter.on('finish', () => console.log(counter, 'objects'));
 The whole implementation of `Emitter` is very simple:
 
 ```js
-class Emitter extends Writable {
-  constructor(options) {
-    super({...options, objectMode: true});
-  }
-  _write(chunk, encoding, callback) {
-    this.emit(chunk.name, chunk.value);
-    callback(null);
-  }
-}
+const emitter = options => {
+  const stream = new Writable({
+    ...options,
+    objectMode: true,
+    write(chunk, _, callback) {
+      stream.emit(chunk.name, chunk.value);
+      callback(null);
+    }
+  });
+  return stream;
+};
 ```
 
-## `constructor(options)`
+## `emitter(options)`
 
-`options` is an optional object described in details in [node.js' Stream documentation](http://nodejs.org/api/stream.html). It is passed directly to its parent. No custom options are used.
+`options` is an optional object described in details in [node.js' Stream documentation](http://nodejs.org/api/stream.html). It is passed to the `Writable` constructor. No custom options are used.
+
+Returns a new `Writable` stream.
 
 ## Static methods and properties
 
-### `emitter(options)` and `make(options)`
+### `emitter.emitter(options)`
 
-`make()` and `emitter()` are two aliases of the factory function. They take options described above and return a new `Emitter` instance:
+Alias of the factory function.
+
+### `emitter.asStream(options)`
+
+Same as `emitter(options)` — since `emitter` already returns a stream, this is an identity alias for API consistency.
 
 ```js
 const {chain} = require('stream-chain');
 const {parser} = require('stream-json/parser.js');
-const Emitter = require('stream-json/emitter.js');
+const emitter = require('stream-json/emitter.js');
 
 const fs = require('fs');
 
-const e = Emitter.make();
+const e = emitter();
 const pipeline = chain([fs.createReadStream('sample.json'), parser(), e]);
 
 let objectCounter = 0;

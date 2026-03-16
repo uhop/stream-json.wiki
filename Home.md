@@ -58,13 +58,16 @@ For invalid JSON input, use [Verifier](Verifier) to pinpoint the exact error pos
 Filters edit a token stream on the fly:
 
 - [Pick](Pick) — selects matching subobjects, ignoring the rest.
+
   ```js
   const {pick} = require('stream-json/filters/pick.js');
   const picked = pipeline.pipe(pick({filter: 'data'}));
   ```
+
   If `pick` selects more than one subobject, follow it with `streamValues()`.
 
 - [Replace](Replace) — substitutes matching subobjects (default: `null`).
+
   ```js
   const {replace} = require('stream-json/filters/replace.js');
   const replaced = pipeline.pipe(replace({filter: /^\d+\.extra\b/}));
@@ -135,14 +138,14 @@ Streamers go after the parser and optional filters.
 - [Stringer](Stringer) — converts a token stream back into JSON text.
 
   ```js
-  const Stringer = require('stream-json/stringer.js');
+  const stringer = require('stream-json/stringer.js');
 
   chain([
     fs.createReadStream('data.json.gz'),
     zlib.createGunzip(),
     parser(),
     pick({filter: 'data'}),
-    Stringer.stringer(),
+    stringer(),
     zlib.createGzip(),
     fs.createWriteStream('edited.json.gz')
   ]);
@@ -151,9 +154,9 @@ Streamers go after the parser and optional filters.
 - [Emitter](Emitter) — re-emits tokens as named events.
 
   ```js
-  const Emitter = require('stream-json/emitter.js');
+  const emitter = require('stream-json/emitter.js');
 
-  const e = Emitter.make();
+  const e = emitter();
 
   chain([fs.createReadStream('data.json'), parser(), e]);
 
@@ -196,8 +199,8 @@ Efficient [JSONL](http://jsonlines.org/) support:
 - [jsonl/Stringer](jsonl-Stringer) — serializes objects to JSONL text.
 
   ```js
-  const JsonlStringer = require('stream-json/jsonl/stringer.js');
-  const JsonlParser = require('stream-json/jsonl/parser.js');
+  const jsonlStringer = require('stream-json/jsonl/stringer.js');
+  const jsonlParser = require('stream-json/jsonl/parser.js');
   const {chain} = require('stream-chain');
 
   const fs = require('fs');
@@ -206,9 +209,9 @@ Efficient [JSONL](http://jsonlines.org/) support:
   const pipeline = chain([
     fs.createReadStream('sample1.jsonl.br'),
     zlib.createBrotliDecompress(),
-    JsonlParser.make(),
+    jsonlParser(),
     data => data.value,
-    JsonlStringer.make(),
+    jsonlStringer(),
     zlib.createBrotliCompress(),
     fs.createWriteStream('sample2.jsonl.br')
   ]);

@@ -126,8 +126,8 @@ const {streamValues} = require('stream-json/streamers/stream-values.js');
 chain([makeParser({jsonStreaming: true}), streamValues(), someConsumer]);
 
 // more efficient
-const JsonlParser = require('stream-json/jsonl/parser.js');
-chain([JsonlParser.make(), someConsumer]);
+const jsonlParser = require('stream-json/jsonl/parser.js');
+chain([jsonlParser(), someConsumer]);
 ```
 
 ## Filters
@@ -241,9 +241,10 @@ Both [Emitter](Emitter) and [emit()](<emit()>) are helpers. If they are proved t
 
 ```js
 // variant #1
-const emitter = Emitter.make();
-sourceStream.pipe(emitter);
-emitter.on('startObject', () => console.log('object!'));
+const emitter = require('stream-json/emitter.js');
+const e = emitter();
+sourceStream.pipe(e);
+e.on('startObject', () => console.log('object!'));
 
 // variant #2
 emit(sourceStream);

@@ -62,17 +62,21 @@ Examples:
 
 ## Static methods and properties
 
-### `stringer(options)` and `make(options)`
+### `stringer.stringer(options)`
 
-`make()` and `stringer()` are two aliases of the factory function. They take options described above and return a new `Stringer` instance:
+Alias of the factory function.
+
+### `stringer.asStream(options)`
+
+Returns a `Duplex` stream suitable for `.pipe()` usage.
 
 ```js
-const Stringer = require('stream-json/stringer.js');
+const stringer = require('stream-json/stringer.js');
 const {chain} = require('stream-chain');
 const {parser} = require('stream-json');
 const {pick} = require('stream-json/filters/pick.js');
 
 const fs = require('fs');
 
-const pipeline = chain([fs.createReadStream('sample.json'), parser(), pick({filter: 'data'}), Stringer.stringer()]);
+const pipeline = chain([fs.createReadStream('sample.json'), parser(), pick({filter: 'data'}), stringer()]);
 ```

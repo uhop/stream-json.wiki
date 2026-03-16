@@ -76,8 +76,8 @@ See [FilterBase](FilterBase) for full definitions.
 `replace()` is the factory function. It takes options described above and returns a filter function for use in `chain()`:
 
 ```js
-const {chain}   = require('stream-chain');
-const {parser}  = require('stream-json/parser.js');
+const {chain} = require('stream-chain');
+const {parser} = require('stream-json/parser.js');
 const {replace} = require('stream-json/filters/replace.js');
 
 const fs = require('fs');
