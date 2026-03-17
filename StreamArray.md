@@ -31,7 +31,7 @@ Being based on [StreamBase](StreamBase), `StreamArray` has no special API.
 
 ## Static methods and properties
 
-### `streamArray(options)` and `make(options)`
+### `streamArray(options)`
 
 `streamArray()` is the factory function. It takes options described above and returns a function for use in `chain()`:
 
@@ -48,6 +48,10 @@ let objectCounter = 0;
 pipeline.on('data', () => ++objectCounter);
 pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
+
+### `streamArray.asStream(options)`
+
+Returns a `Duplex` stream (object-mode both sides) wrapping `streamArray()` for `.pipe()` usage.
 
 ### `withParser()`
 

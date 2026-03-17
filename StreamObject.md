@@ -31,7 +31,7 @@ Being based on [StreamBase](StreamBase), `StreamObject` has no special API.
 
 ## Static methods and properties
 
-### `streamObject(options)` and `make(options)`
+### `streamObject(options)`
 
 `streamObject()` is the factory function. It takes options described above and returns a function for use in `chain()`:
 
@@ -48,6 +48,10 @@ let objectCounter = 0;
 pipeline.on('data', () => ++objectCounter);
 pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
+
+### `streamObject.asStream(options)`
+
+Returns a `Duplex` stream (object-mode both sides) wrapping `streamObject()` for `.pipe()` usage.
 
 ### `withParser()`
 

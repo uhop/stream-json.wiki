@@ -36,5 +36,6 @@ Options:
 Same as [Replace](Replace):
 
 - `ignore(options)` — factory function returning a filter for use in `chain()`.
+- `ignore.asStream(options)` — returns a `Duplex` stream (object-mode both sides) for `.pipe()` usage.
 - `ignore.withParser(options)` — creates a `parser() + ignore()` pipeline.
 - `ignore.withParserAsStream(options)` — same, wrapped as a Duplex stream.

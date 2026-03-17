@@ -68,6 +68,20 @@ pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
 pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
 
+### `pick.asStream(options)`
+
+Returns a `Duplex` stream (object-mode both sides) wrapping `pick()` for `.pipe()` usage:
+
+```js
+const {pick} = require('stream-json/filters/pick.js');
+const {parser} = require('stream-json/parser.js');
+
+const pipeline = fs
+  .createReadStream('sample.json')
+  .pipe(parser.asStream())
+  .pipe(pick.asStream({filter: 'data'}));
+```
+
 ### `withParser()`
 
 `withParser()` takes one argument:

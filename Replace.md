@@ -93,6 +93,10 @@ pipeline.on('data', data => data.name === 'keyValue' && data.value === 'meta' &&
 pipeline.on('end', () => console.log(`Found ${metaCounter} objects. Should be 0.`));
 ```
 
+### `replace.asStream(options)`
+
+Returns a `Duplex` stream (object-mode both sides) wrapping `replace()` for `.pipe()` usage.
+
 ### `withParser()`
 
 `withParser()` takes one argument:

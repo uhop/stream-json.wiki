@@ -52,6 +52,10 @@ pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
 pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
 
+### `filter.asStream(options)`
+
+Returns a `Duplex` stream (object-mode both sides) wrapping `filter()` for `.pipe()` usage.
+
 ### `withParser()`
 
 `withParser()` takes one argument:
