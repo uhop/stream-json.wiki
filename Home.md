@@ -221,6 +221,7 @@ Efficient [JSONL](http://jsonlines.org/) support:
 
 - [FAQ](FAQ) — frequently asked questions and tips.
 - [Performance](Performance) — tuning considerations.
+- [Migrating from 1.x to 2.x](Migrating-from-1.x-to-2.x).
 - [Migrating from 0.x to 1.x](Migrating-from-0.x-to-1.x).
 
 # Credits

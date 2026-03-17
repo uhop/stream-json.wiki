@@ -1,8 +1,8 @@
-_(Since 1.6.0)_ This is a convenience component for parsing large [JSONL](http://jsonlines.org/) (AKA [NDJSON](http://ndjson.org/)) files. It is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream, which consumes text and produces a stream of JavaScript objects. It is always the first in a pipe chain being directly fed with text from a file, a socket, the standard input, or any other text stream.
+_(Since 1.6.0)_ This is a convenience component for parsing large [JSONL](http://jsonlines.org/) (AKA [NDJSON](http://ndjson.org/)) files. It consumes text and produces a stream of JavaScript objects. It is always the first in a pipe chain being directly fed with text from a file, a socket, the standard input, or any other text stream.
 
-Its `Writable` part operates in a buffer/text mode, while its `Readable` part operates in an [objectMode](http://nodejs.org/api/stream.html#stream_object_mode).
+> **Tip:** If you don't need `errorIndicator` or `checkErrors`, consider using [`stream-chain/jsonl/parser`](https://github.com/uhop/stream-chain/wiki/jsonl-parser) directly — it produces the same `{key, value}` output with a simpler API (`reviver` and `ignoreErrors` options).
 
-Functionally, `json/Parser` replaces a combination of [Parser](Parser) with `jsonStreaming` set to `true`, which immediately follows by [StreamValues](StreamValues). The only reason for its existence is improved performance.
+Functionally, `jsonl/Parser` replaces a combination of [Parser](Parser) with `jsonStreaming` set to `true`, which immediately follows by [StreamValues](StreamValues). The only reason for its existence is improved performance.
 
 Just like `StreamValues` it produces a stream of objects like that:
 

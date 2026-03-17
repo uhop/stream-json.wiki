@@ -1,5 +1,7 @@
 _(Since 1.6.0)_ `jsonl/Stringer` is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It consumes a stream of JavaScript objects and converts it to a [JSONL](http://jsonlines.org/) (AKA [NDJSON](http://ndjson.org/)) file. It is very useful when you want to edit a stream with filters and custom code, and save it back to a file.
 
+> **Tip:** This module delegates to [`stream-chain/jsonl/stringerStream`](https://github.com/uhop/stream-chain/wiki/jsonl-stringerStream). You can use it directly for the same result, plus additional options (`prefix`, `suffix`, `space`, `emptyValue`).
+
 `jsonl/Stringer` has three major differences with [Stringer](Stringer):
 
 - It consumes a stream of JavaScript objects, while `Stringer` consumes a stream of raw tokens.

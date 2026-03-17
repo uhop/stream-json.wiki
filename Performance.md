@@ -118,16 +118,22 @@ parser.asStream().pipe(someFilter);
 
 ### JSONL AKA NDJSON
 
-_(Since 1.6.0)_ If you deal with a strict JSONL (or NDJSON) format, and convert token streams to JavaScript objects using streamers, use [jsonl/Parser](jsonl-Parser) to improve performance.
+_(Since 1.6.0)_ If you deal with a strict JSONL (or NDJSON) format, and convert token streams to JavaScript objects using streamers, use a dedicated JSONL parser to improve performance.
+
+For simple cases, use `stream-chain/jsonl/parser` directly. Use `stream-json/jsonl/parser` only when you need `errorIndicator` or `checkErrors`.
 
 ```js
 const makeParser = require('stream-json');
 const {streamValues} = require('stream-json/streamers/stream-values.js');
 chain([makeParser({jsonStreaming: true}), streamValues(), someConsumer]);
 
-// more efficient
-const jsonlParser = require('stream-json/jsonl/parser.js');
+// more efficient — stream-chain (recommended)
+const jsonlParser = require('stream-chain/jsonl/parser.js');
 chain([jsonlParser(), someConsumer]);
+
+// stream-json — when you need errorIndicator/checkErrors
+const sjJsonlParser = require('stream-json/jsonl/parser.js');
+chain([sjJsonlParser({errorIndicator: null}), someConsumer]);
 ```
 
 ## Filters
