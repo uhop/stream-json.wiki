@@ -26,8 +26,9 @@ Used internally by all streamers (via `StreamBase`) and available for direct use
 
 `Assembler` supports the following options:
 
-- _(since 1.5.0)_ `reviver` is an optional function, which takes two parameters and returns a value.
-  - See [JSON.parse()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse) for more details.
+- _(since 1.5.0)_ `reviver` is an optional function compatible with the [`JSON.parse()` reviver](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse): `reviver(key, value)`.
+  - `this` is the containing object (for root values it is `{'': value}`). After all properties are revived, the root value itself is passed to the reviver with key `''`.
+  - **Note:** unlike `JSON.parse`, `this` is a _partially_ assembled object containing only the properties seen so far, not the fully assembled result. This is intentional for streaming performance.
 - _(since 1.7.3)_ `numberAsString` is an optional boolean value. If it is truthy, all numbers are not parsed and returned as strings. Otherwise, they are parsed with `parseFloat()` as per the standard. Default: `false`.
   - This is a provision to handle large numbers, like `BigInt`. They can be resurrected using the `reviver` described above.
 
