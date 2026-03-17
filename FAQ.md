@@ -58,6 +58,39 @@ import {pick} from 'stream-json/filters/pick.js';
 chain([source, parser(), pick({filter: 'data'}), streamValues()]);
 ```
 
+# How do I parse a large JSON array?
+
+The most common use case: read a huge JSON file containing an array of objects and process each one with minimal memory.
+
+```js
+const fs = require('node:fs');
+const chain = require('stream-chain');
+const streamArray = require('stream-json/streamers/stream-array.js');
+
+const pipeline = chain([fs.createReadStream('large-file.json'), streamArray.withParser()]);
+
+pipeline.on('data', ({key, value}) => {
+  // key is the array index, value is the parsed object
+  console.log(key, value);
+});
+
+pipeline.on('end', () => console.log('done'));
+```
+
+`streamArray.withParser()` combines a JSON parser with [StreamArray](StreamArray) in one step. Each array element is emitted as `{key, value}` without keeping the whole array in memory.
+
+For `async`/`await`, Node.js streams are async-iterable:
+
+```js
+const pipeline = chain([fs.createReadStream('large-file.json'), streamArray.withParser()]);
+
+for await (const {key, value} of pipeline) {
+  console.log(key, value);
+}
+```
+
+See [Recipe: streaming basics](Recipe:-streaming-basics) for more shapes (objects, JSONL) and tips.
+
 # How can I improve performance?
 
 There is a special document for that: [Performance](Performance).
