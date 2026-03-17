@@ -207,6 +207,15 @@ Streamers go after the parser and optional filters.
   const pipeline = streamArray.withParserAsStream();
   ```
 
+- [FlexAssembler](FlexAssembler) — like Assembler but with custom containers (Map, Set, etc.) at specific paths.
+
+  ```js
+  const FlexAssembler = require('stream-json/utils/flex-assembler.js');
+  const asm = FlexAssembler.connectTo(pipeline, {
+    objectRules: [{filter: () => true, create: () => new Map(), add: (m, k, v) => m.set(k, v)}]
+  });
+  ```
+
 - [Batch](Batch) — groups items into arrays of a configurable size.
 - [Verifier](Verifier) — validates JSON text; errors include offset, line, and position.
 - [Utf8Stream](Utf8Stream) — sanitizes multibyte UTF-8 input split across chunk boundaries.
