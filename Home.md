@@ -237,6 +237,25 @@ Efficient [JSONL](http://jsonlines.org/) support:
   ]);
   ```
 
+## JSONC
+
+[JSONC](https://jsonc.org/) (JSON with Comments) support:
+
+- [jsonc/Parser](jsonc-Parser) — streaming JSONC parser with comment and whitespace tokens.
+- [jsonc/Stringer](jsonc-Stringer) — converts JSONC token streams back to text.
+
+  ```js
+  const {parser: jsoncParser} = require('stream-json/jsonc/parser.js');
+  const {stringer: jsoncStringer} = require('stream-json/jsonc/stringer.js');
+  const {chain} = require('stream-chain');
+
+  const fs = require('fs');
+
+  const pipeline = chain([fs.createReadStream('settings.jsonc'), jsoncParser(), jsoncStringer()]);
+  ```
+
+All existing filters, streamers, and utilities are compatible with the JSONC parser — they ignore tokens they don't recognize.
+
 ## Advanced use
 
 - [Recipes](Recipes) — streaming basics, splitting objects, and more.
