@@ -34,7 +34,7 @@ See their definitions in [FilterBase](FilterBase).
 
 ## Static methods and properties
 
-### `filter(options)` and `make(options)`
+### `filter(options)`
 
 `filter()` is the factory function. It takes options described above and returns a filter function for use in `chain()`:
 

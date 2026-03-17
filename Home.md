@@ -81,31 +81,31 @@ Filters edit a token stream on the fly:
 
   ```js
   const {pick} = require('stream-json/filters/pick.js');
-  const picked = pipeline.pipe(pick({filter: 'data'}));
+  chain([source, parser(), pick({filter: 'data'})]);
   ```
 
   If `pick` selects more than one subobject, follow it with `streamValues()`.
 
-- [Replace](Replace) — substitutes matching subobjects (default: `null`).
+- [Replace](Replace) — substitutes matching subobjects.
 
   ```js
   const {replace} = require('stream-json/filters/replace.js');
-  const replaced = pipeline.pipe(replace({filter: /^\d+\.extra\b/}));
+  chain([source, parser(), replace({filter: /^\d+\.extra\b/})]);
   ```
 
-  - [Ignore](Ignore) — removes subobjects entirely (a `replace` variant).
+  - [Ignore](Ignore) — removes subobjects entirely.
     ```js
     const {ignore} = require('stream-json/filters/ignore.js');
-    const ignored = pipeline.pipe(ignore({filter: /^\d+\.extra\b/}));
+    chain([source, parser(), ignore({filter: /^\d+\.extra\b/})]);
     ```
 
 - [Filter](Filter) — filters subobjects while preserving the original JSON shape.
   ```js
   const {filter} = require('stream-json/filters/filter.js');
-  const filtered = pipeline.pipe(filter({filter: /^data\b/}));
+  chain([source, parser(), filter({filter: /^data\b/})]);
   ```
 
-Filters go after the parser and can be chained.
+Filters go after the parser and can be chained. They return functions for use in `chain()` — for `.pipe()` usage, use `.withParserAsStream()`.
 
 ## Streamers
 

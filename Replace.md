@@ -64,14 +64,14 @@ pipeline.on('data', data => console.log(data));
   - Called only for checkable tokens: `startObject`, `startArray`, `startString`, `startNumber`, `stringValue`, `numberValue`, `nullValue`, `trueValue`, `falseValue`.
 - `pathSeparator`
 - `once`
-- `replacement` — tokens to substitute (function, token array, or object). Default: `[{name: 'nullValue', value: null}]`.
+- `replacement` — tokens to substitute (function, token array, or single token object). Default: none (the value is removed, like [Ignore](Ignore)).
 - Streaming options: `streamValues`, `streamKeys`.
 
 See [FilterBase](FilterBase) for full definitions.
 
 ## Static methods and properties
 
-### `replace(options)` and `make(options)`
+### `replace(options)`
 
 `replace()` is the factory function. It takes options described above and returns a filter function for use in `chain()`:
 

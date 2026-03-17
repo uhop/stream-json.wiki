@@ -49,6 +49,6 @@ Returns a `Transform` stream suitable for `.pipe()` usage.
 const batch = require('stream-json/utils/batch.js');
 // ...
 
-const pipeline = chain([fs.createReadStream('sample.json'), streamArray(), batch({batchSize: 100})]);
+const pipeline = chain([fs.createReadStream('sample.json'), streamArray.withParser(), batch({batchSize: 100})]);
 // ...
 ```

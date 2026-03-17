@@ -60,7 +60,7 @@ All filter factories accept an options object with the following properties:
 - `replacement` is what should be used instead of skipped objects. Not all filters use this option. Its value can be one of the following types:
   - Function. The filter is applied using `replacement(stack, chunk)`, where `chunk` is a data item being filtered. The function is called in the context of current filter object. It should return an array of semantically valid data items.
   - Otherwise, it is assumed to be a static array of semantically valid data items.
-  - The default: a `null` data item &mdash; `[{name: 'nullValue', value: null}]`.
+  - The default for `replace`: none (the value is removed). Specify `replacement` explicitly to substitute with a different value.
 - Streaming flags control how delayed keys are replayed. Both are for compatibility with `Parser`. See [Parser's options](Parser#options).
   - `streamValues` is assigned first.
   - `streamKeys` is assigned next. When its effective value is falsy, no `startKey`, `stringChunk`, nor `endKey` are produced. Only `keyValue` is issued.
@@ -74,29 +74,11 @@ All filter factories accept an options object with the following properties:
 When using a string or a regular expression as a filter function, the stack is converted to a path string before the filter can be applied. It should be noted that when a source stream does not produce `keyValue` data items, the stack uses `null` to denote an undefined property key, which is converted to a path string as an empty string:
 
 ```js
-[]
-  .join('.')
-  [
-    // produces: ''
-
-    null
-  ].join('.')
-  [
-    // produces: ''
-
-    (null, null)
-  ].join('.')
-  [
-    // produces: '.'
-
-    (null, 1, null)
-  ].join('.')
-  [
-    // produces: '.1.'
-
-    (1, null, null, null, 2, null)
-  ].join('.');
-// produces: '1....2.'
+[].join('.'); // ''
+[null].join('.'); // ''
+[null, null].join('.'); // '.'
+[null, 1, null].join('.'); // '.1.'
+[1, null, null, null, 2, null].join('.'); // '1....2.'
 ```
 
 Be aware of this behavior when crafting filters.

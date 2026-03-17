@@ -50,7 +50,7 @@ See their definitions in [FilterBase](FilterBase).
 
 ## Static methods and properties
 
-### `pick(options)` and `make(options)`
+### `pick(options)`
 
 `pick()` is the factory function. It takes options described above and returns a filter function for use in `chain()`:
 

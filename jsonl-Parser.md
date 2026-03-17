@@ -35,7 +35,7 @@ const fs = require('fs');
 const pipeline = fs.createReadStream('sample.jsonl').pipe(jsonlParser.asStream());
 
 let objectCounter = 0;
-pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
+pipeline.on('data', () => ++objectCounter);
 pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
 
@@ -63,13 +63,13 @@ const fs = require('fs');
 const pipeline = chain([fs.createReadStream('sample.jsonl'), parser({jsonStreaming: true}), streamValues()]);
 
 let objectCounter = 0;
-pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
+pipeline.on('data', () => ++objectCounter);
 pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
 
 # API
 
-The module returns the constructor of `jsonl/Parser`. Being a stream `jsonl/Parser` doesn't have any special interfaces. The only thing required is to configure it during construction.
+The module returns a factory function. `jsonlParser()` returns a composable function for use in `chain()`. `jsonlParser.asStream()` wraps it as a `Duplex` stream.
 
 In many real cases, while files are huge, individual data items can fit in memory. It is better to work with them as a whole, so they can be inspected. `jsonl/Parser` leverages [JSONL](http://jsonlines.org/) format and returns a stream of JavaScript objects exactly like [StreamValues](./StreamValues).
 
@@ -108,6 +108,6 @@ const fs = require('fs');
 const pipeline = chain([fs.createReadStream('sample.jsonl'), jsonlParser.asStream()]);
 
 let objectCounter = 0;
-pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
+pipeline.on('data', () => ++objectCounter);
 pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```

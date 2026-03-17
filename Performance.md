@@ -1,12 +1,12 @@
-This toolkit is used to process huge files. As such even a millisecond per operation can add up to minutes and hours. For example, a microsecond over 1 billion operations will add ~16.5 minutes. A millisecond over 1 billion operations will add ~11.5 **days**.
+This toolkit processes huge files. Even a microsecond per operation adds up: over 1 billion operations that's ~16.5 minutes. A millisecond per operation adds ~11.5 **days**.
 
-That's why the performance considerations played a major role in the design and implementation of `stream-json`. Below is the list of best practices for users of the toolkit.
+Performance played a major role in the design of `stream-json`. Below are best practices for getting the most out of it.
 
 # Streams
 
 ## Reduce pipeline size
 
-Every chain in a stream-based data processing pipeline introduces a latency. Try to minimize the size of your pipeline. While it is tempting to use a lot of small filters/transforms, try to combine them into one component, if possible (the example use [stream-chain](https://www.npmjs.com/package/stream-chain) for simplicity):
+Every link in a pipeline introduces latency. Combine small filters and transforms into one component where possible (examples use [stream-chain](https://www.npmjs.com/package/stream-chain)):
 
 ```js
 const {chain} = require('stream-chain');
@@ -15,7 +15,7 @@ const {chain} = require('stream-chain');
 chain([
   sourceStream,
   // filters
-  data => (data.key % 1 !== 0 ? data : null),
+  data => (data.key % 2 !== 0 ? data : null),
   data => (data.value.important ? data : null),
   // transforms
   data => data.value.price,
@@ -26,7 +26,7 @@ chain([
 chain([
   sourceStream,
   data => {
-    if (data.key % 1 !== 0 && data.value.important) {
+    if (data.key % 2 !== 0 && data.value.important) {
       return data.value.price * taxRate;
     }
     return null; // ignore
@@ -34,11 +34,11 @@ chain([
 ]);
 ```
 
-In general, boundaries between streams are relatively expensive, and should be used when stream components generate a varying number of items &mdash; this way we can take advantage of the stream's ability to handle a back-pressure correctly. Otherwise, simple function calls are more efficient.
+Stream boundaries are relatively expensive. Use them when components produce a varying number of items &mdash; this takes advantage of built-in backpressure handling. Otherwise, plain function calls are more efficient.
 
 ## Reduce traffic
 
-The less traffic goes across a pipeline the faster it is. If you use filters, try to remove as many items as possible as early as possible by arranging filters properly:
+Less traffic means faster pipelines. Arrange filters to remove items as early as possible:
 
 ```js
 // let's assume that we have a small number of important objects,
@@ -68,15 +68,31 @@ chain([
 ]);
 ```
 
-The filters should be arranged to minimize the expense of filtering. The same goes for transforms.
+Put cheap, high-rejection filters first. The same goes for transforms.
+
+## Stream components
+
+`stream-json` 2.x uses [stream-chain](https://www.npmjs.com/package/stream-chain) under the hood.
+It provides a way to create pipelines of streams. While `chain()` can consume different types of
+components, in order of efficiency they are:
+
+1. Functions (the most efficient)
+2. Asynchronous functions
+3. Generator functions
+4. Async generator functions
+5. Node streams
+6. Web streams (least efficient)
+
+The list is current as of Node 25. For other runtimes or versions >25, the efficiency may vary.
+If the speed is very critical, consider testing different approaches.
 
 # Individual components of `stream-json`
 
 ## `Parser`
 
-While [Parser](Parser) streams values just fine, sometimes we need a value itself. `Parser` can pack values and send out `xxxValue` itself. No need to do it in your custom code, unless it provides some discernable benefits.
+[Parser](Parser) streams values by default, but sometimes only the final value is needed. `Parser` can pack values and emit `xxxValue` tokens directly. No need to replicate this in custom code unless it offers measurable benefits.
 
-Sometimes, when we have values, we don't need them to be streamed. Suppressing them can reduce traffic. `Parser` can be told to suppress streaming values using `streamXXX` options, which work only when packing corresponding values:
+When packed values are sufficient, suppress streaming chunks to reduce traffic. Use `streamXXX` options (effective only when packing the corresponding values):
 
 ```js
 const p1 = parser();
@@ -101,11 +117,11 @@ const p3 = parser({streamValues: false});
 // {name: 'stringValue', value: 'ab'}
 ```
 
-Some components downstream may have special requirements for a stream. For example, filters may want to have key values present. `Replace` may have additional requirements described below. `Stringer` by default uses value chunks but can be switched to use values as described below.
+Downstream components may require specific token types. For example, filters require packed key values. `Replace` has additional requirements described below. `Stringer` defaults to value chunks but can use packed values instead (see below).
 
 ### Main module
 
-The [main module](Main-module) returns a function, which creates a parser decorated with [emit()](<emit()>). Use alternatives, if this functionality is not required:
+The [main module](Main-module) creates a parser decorated with [emit()](<emit()>). If token events are not needed, use `parser()` directly:
 
 ```js
 const makeParser = require('stream-json');
@@ -138,7 +154,7 @@ chain([sjJsonlParser({errorIndicator: null}), someConsumer]);
 
 ## Filters
 
-A common use case is to select just one item from a stream. Frequently after selecting no other items can be matched, yet a filter is applied to them. It is an especially common case for filters specified by a string for the direct match. One way to eliminate this inefficiency is to set `{once: true}` in options of a filter.
+A common case is selecting a single item from a stream. After the match, no further items can match, yet the filter continues to process them. This is especially common with string filters doing a direct match. Set `{once: true}` to stop filtering after the first match.
 
 ### `Replace` and `Ignore`
 
@@ -149,7 +165,7 @@ A common use case is to select just one item from a stream. Frequently after sel
 
 [Ignore](Ignore) is based on `Replace`.
 
-The former case is 100% controlled by a user, while the latter case can include a streaming part:
+The replacement itself is fully controlled by the user, while generated keys can include a streaming part:
 
 ```js
 const r1 = replace();
@@ -164,16 +180,14 @@ const r2 = replace({streamKeys: false});
 // {name: 'keyValue', value: 'a'}
 ```
 
-Usually, we select the same style of values across the whole pipeline.
+Usually the same value style should be used across the entire pipeline.
 
 ## Streamers
 
-All streamers support `objectFilter` to control if incoming objects are assembled into JavaScript objects, or discarded without assembling. Depending on many factors, it can be more efficient to filter streams at this level.
+All streamers support `objectFilter` to discard objects during assembly rather than after. This can be more efficient, but consider:
 
-The following things should be considered:
-
-- If a property required to make a filtering decision usually comes last, the whole object will be selected before we can render a decision. In this case, it is unlikely to gain any performance benefit.
-- `objectFilter` function will be called on every update of an object being assembled. If a filtering function is relatively expensive, it could be more beneficial to filter a stream after assembling an object.
+- If the property needed for the decision usually comes last, the whole object is assembled before the decision can be made &mdash; no benefit.
+- `objectFilter` is called on every update during assembly. If the function is expensive, it may be cheaper to filter after assembly.
 
 ```js
 // variant #1
@@ -201,49 +215,46 @@ chain([
 ]);
 ```
 
-Analyze your data stream, or even benchmark it, in order to decide on the most optimal way to filter the stream.
+Analyze or benchmark your data stream to decide the most efficient filtering strategy.
 
 ## Utilities
 
-## `Utf8Stream`
+### `Utf8Stream`
 
-[Utf8Stream](Utf8Stream) provides an additional value only if it reads from binary buffers. If its input is string data, it is essentially a pass-through and it can be excluded from a pipeline.
+[Utf8Stream](Utf8Stream) (deprecated) is only useful when reading binary buffers. If the input is already string data, it is a no-op and can be removed from the pipeline.
 
-## `withParser()`
+### `withParser()`
 
-[withParser()](<withParser()>) and static methods of streaming components with the same name return a chain object by [stream-chain](https://www.npmjs.com/package/stream-chain).
-
-A chain object is an instance of [Duplex](https://nodejs.org/api/stream.html#stream_class_stream_duplex), which wraps a pipeline adding an extra level of indirection. This overhead can be easily avoided:
+[withParser()](<withParser()>) returns a functional pipeline for use inside `chain()`. The `withParserAsStream()` variant wraps it in a [Duplex](https://nodejs.org/api/stream.html#stream_class_stream_duplex) stream for `.pipe()`. Using the functional form inside `chain()` avoids the extra stream boundary:
 
 ```js
-// variant #1
+// wraps in a Duplex — adds a stream boundary
 const pipeline = streamArray.withParserAsStream();
 fs.createReadStream('sample.json').pipe(pipeline);
 pipeline.on('end', () => console.log('done!'));
 
-// variant #2: more verbose, yet slightly more efficient
-const pipeline = streamArray.withParserAsStream();
-fs.createReadStream('sample.json').pipe(pipeline.input);
-pipeline.output.on('end', () => console.log('done!'));
+// more efficient: functional form inside chain()
+const pipeline = chain([fs.createReadStream('sample.json'), streamArray.withParser()]);
+pipeline.on('end', () => console.log('done!'));
 ```
 
-## `Assembler`
+### `Assembler`
 
-While [Assembler](Assembler) comes with `consume(data)`, it is easy to do it yourself without calling a function. The common pattern for `Assembler`-like objects is simple:
+[Assembler](Assembler) provides `consume(data)`, but you can dispatch directly without the function-call overhead:
 
 ```js
 data => asm[data.name] && asm[data.name](data.value);
 ```
 
-Consider it, when creating your own components incorporating `Assembler` or similar objects.
+Consider this when building custom components around `Assembler`.
 
-## `Stringer`
+### `Stringer`
 
-[Stringer](Stringer) uses value chunks (`stringChunk` and `numberChunk`) to produces its output. If streaming of values was disabled in a pipeline with `{streamValues: false}` or some other means, it will break `Stringer`. In this case, it should be switched to use packed values. It can be done with the following options: `useValues`, `useKeyValues`, `useStringValues`, and `useNumberValues`. Always make sure that a constructed pipeline is consistent.
+[Stringer](Stringer) uses value chunks (`stringChunk` and `numberChunk`) to produce its output. If streaming was disabled upstream with `{streamValues: false}`, `Stringer` will break. Switch it to packed values with: `useValues`, `useKeyValues`, `useStringValues`, or `useNumberValues`. Always ensure the pipeline is consistent.
 
-## `Emitter` and `emit()`
+### `Emitter` and `emit()`
 
-Both [Emitter](Emitter) and [emit()](<emit()>) are helpers. If they are proved to be a bottleneck, we can easily avoid to use them:
+Both [Emitter](Emitter) and [emit()](<emit()>) are convenience helpers. If they prove to be a bottleneck, they are easy to bypass:
 
 ```js
 // variant #1

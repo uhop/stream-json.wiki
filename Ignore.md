@@ -1,4 +1,4 @@
-`Ignore` removes matching subobjects from a token stream entirely. It is a convenience wrapper around [Replace](Replace) with an empty replacement.
+`Ignore` removes matching subobjects from a token stream entirely. It is built on [FilterBase](FilterBase) and rejects matched values without emitting any replacement tokens.
 
 # Introduction
 
@@ -21,7 +21,7 @@ The upstream must produce packed keys (`keyValue` tokens) for this filter to wor
 
 # API
 
-`ignore` is built on `replace` with an empty replacement. See [Replace](Replace) for details.
+`ignore` is built on [FilterBase](FilterBase). See [Replace](Replace) for the closely related filter that substitutes values instead of removing them.
 
 Options:
 
