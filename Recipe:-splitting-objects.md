@@ -32,9 +32,9 @@ const fs = require('fs');
 const {chain} = require('stream-chain');
 
 const {parser} = require('stream-json');
-const {pick} = require('stream-json/filters/Pick');
-const {streamValues} = require('stream-json/streamers/StreamValues');
-const {stringer} = require('stream-json/jsonl/Stringer');
+const {pick} = require('stream-json/filters/pick.js');
+const {streamValues} = require('stream-json/streamers/stream-values.js');
+const jsonlStringer = require('stream-json/jsonl/stringer.js');
 
 const processSection = (source, sectionName) =>
   chain([
@@ -42,7 +42,7 @@ const processSection = (source, sectionName) =>
     pick({filter: new RegExp('\\b' + sectionName + '\\b')}),
     streamValues(),
     data => (console.log(sectionName.toUpperCase() + ':', data), data.value)
-    // , stringer(),
+    // , jsonlStringer(),
     // fs.createWriteStream(`data-99-${sectionName}-sample.jsonl`)
   ]);
 

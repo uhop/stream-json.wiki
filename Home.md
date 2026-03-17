@@ -34,6 +34,26 @@ Companion projects:
 - [stream-csv-as-json](https://www.npmjs.com/package/stream-csv-as-json) — streams CSV files in a `stream-json`-compatible format.
 - [stream-join](https://www.npmjs.com/package/stream-join) — merges side channels for complex pipeline topologies.
 
+# Usage
+
+Both CommonJS `require()` and ESM `import` are supported. Always include the `.js` extension in paths — see [FAQ](FAQ) for details.
+
+```js
+// CommonJS
+const {parser} = require('stream-json/parser.js');
+const {pick} = require('stream-json/filters/pick.js');
+const {streamArray} = require('stream-json/streamers/stream-array.js');
+const {chain} = require('stream-chain');
+```
+
+```js
+// ESM
+import {parser} from 'stream-json/parser.js';
+import {pick} from 'stream-json/filters/pick.js';
+import {streamArray} from 'stream-json/streamers/stream-array.js';
+import chain from 'stream-chain';
+```
+
 # Documentation
 
 Overview and cheat sheet. Click component names for detailed API docs and examples.
