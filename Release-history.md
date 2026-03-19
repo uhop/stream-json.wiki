@@ -1,6 +1,6 @@
 | Version | Notes                                                                                                                                                |
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2.0.0   | functional rewrite using stream-chain 3.4.x. See [Migrating from 1.x to 2.x](Migrating-from-1.x-to-2.x).                                             |
+| 2.0.0   | functional rewrite using stream-chain 3.4.x. New: JSONC parser/stringer, FlexAssembler. See [Migrating from 1.x to 2.x](Migrating-from-1.x-to-2.x).  |
 | 1.9.1   | fixed a race condition in disassembler implementation. Thx, [Noam Okman](https://github.com/noamokman).                                              |
 | 1.9.0   | fixed a slight deviation from the JSON standard. Thx [Peter Burns](https://github.com/rictic).                                                       |
 | 1.8.0   | added an option to indicate/ignore JSONL errors. Thx, [AK](https://github.com/ak--47).                                                               |
