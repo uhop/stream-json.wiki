@@ -1,0 +1,55 @@
+This utility is a JSONC counterpart of the standard [Verifier](Verifier). Its only purpose is to raise an error with an exact location (offset, line, position) when its input is not valid JSONC. It accepts single-line (`//`) and multi-line (`/* */`) comments and trailing commas in arrays and objects.
+
+Use it to troubleshoot when [jsonc/Parser](jsonc-Parser) fails to parse.
+
+# Introduction
+
+The simple example (streaming from a file):
+
+```js
+const jsoncVerifier = require('stream-json/jsonc/verifier.js');
+
+const fs = require('fs');
+
+const stream = jsoncVerifier.asStream();
+stream.on('error', error => console.log(error));
+
+fs.createReadStream('settings.jsonc').pipe(stream);
+```
+
+# API
+
+The module returns a factory function. `jsoncVerifier.asStream()` returns a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream. `jsoncVerifier()` returns a composable function for use in `chain()`.
+
+## `constructor(options)`
+
+`options` is an optional object described in details in [node.js' Stream documentation](http://nodejs.org/api/stream.html). Additionally, the following custom flags are recognized, which can be truthy or falsy:
+
+- `jsonStreaming` controls the parsing algorithm. If truthy, a stream of JSON objects is parsed as described in [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) as "Concatenated JSON". Technically it will recognize "Line delimited JSON" as well. Otherwise, it will follow [the JSON standard](http://www.json.org/) assuming a singular value (extended with JSONC features). The default: `false`.
+
+By default, the JSONC Verifier follows a strict JSONC format: standard JSON extended with comments and trailing commas.
+
+## Static methods and properties
+
+### `jsoncVerifier.verifier(options)`
+
+Alias of the factory function.
+
+### `jsoncVerifier.jsoncVerifier(options)`
+
+Alias of the factory function.
+
+### `jsoncVerifier.asStream(options)`
+
+Returns a `Writable` stream suitable for `.pipe()` usage:
+
+```js
+const {chain} = require('stream-chain');
+const jsoncVerifier = require('stream-json/jsonc/verifier.js');
+
+const fs = require('fs');
+
+const pipeline = chain([fs.createReadStream('settings.jsonc'), jsoncVerifier.asStream()]);
+
+pipeline.on('error', error => console.log(error));
+```

@@ -252,6 +252,7 @@ Efficient [JSONL](http://jsonlines.org/) support:
 
 - [jsonc/Parser](jsonc-Parser) — streaming JSONC parser with comment and whitespace tokens.
 - [jsonc/Stringer](jsonc-Stringer) — converts JSONC token streams back to text.
+- [jsonc/Verifier](jsonc-Verifier) — validates JSONC text; errors include offset, line, and position.
 
   ```js
   const {parser: jsoncParser} = require('stream-json/jsonc/parser.js');
