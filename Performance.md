@@ -1,5 +1,7 @@
 This toolkit processes huge files. Even a microsecond per operation adds up: over 1 billion operations that's ~16.5 minutes. A millisecond per operation adds ~11.5 **days**.
 
+For quantitative comparisons between components, see [Benchmarks](Benchmarks).
+
 Performance played a major role in the design of `stream-json`. Below are best practices for getting the most out of it.
 
 # Streams
