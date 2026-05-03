@@ -1,21 +1,80 @@
-This page covers migrating from `stream-json` 1.x to 2.x. The main theme is a shift from class-based modules to **functional factories** built on [stream-chain](https://www.npmjs.com/package/stream-chain) 3.4.x. All `require()` paths are unchanged — only usage patterns differ.
+This page covers migrating from `stream-json` 1.x to 2.x. The main theme is a shift from class-based modules to **functional factories** built on [stream-chain](https://www.npmjs.com/package/stream-chain) 3.4.x. Source files were also renamed PascalCase → kebab-case in 2.0 to normalize the layout — see [Import paths](#import-paths) below for the full mapping. Update any `require()` / `import` path that referenced a PascalCase file in 1.x.
 
 If you feel that some fine points are missing or covered incorrectly, please suggest an edit.
 
 # Overview of changes
 
-| Area         | 1.x                                   | 2.x                                                    |
-| ------------ | ------------------------------------- | ------------------------------------------------------ |
-| Module style | Class-based (`new Stringer(options)`) | Functional factories (`stringer(options)`)             |
-| `.make()`    | Available on all rewritten modules    | **Removed** — use factory directly or `.asStream()`    |
-| `instanceof` | `stream instanceof Stringer`          | Not available for rewritten modules                    |
-| `Utf8Stream` | Active                                | **Deprecated** — use `fixUtf8Stream` from stream-chain |
-| stream-chain | 3.x                                   | 3.4.x required                                         |
-| TypeScript   | Bundled `.d.ts`                       | Updated to function+namespace pattern                  |
+| Area         | 1.x                                                | 2.x                                                    |
+| ------------ | -------------------------------------------------- | ------------------------------------------------------ |
+| Module style | Class-based (`new Stringer(options)`)              | Functional factories (`stringer(options)`)             |
+| File names   | PascalCase (`StreamArray.js`, `Stringer.js`, …)    | kebab-case (`stream-array.js`, `stringer.js`, …)       |
+| `.make()`    | Available on all rewritten modules                 | **Removed** — use factory directly or `.asStream()`    |
+| `instanceof` | `stream instanceof Stringer`                       | Not available for rewritten modules                    |
+| `Utf8Stream` | Active                                             | **Deprecated** — use `fixUtf8Stream` from stream-chain |
+| stream-chain | 3.x                                                | 3.4.x required                                         |
+| TypeScript   | Bundled `.d.ts`                                    | Updated to function+namespace pattern                  |
+
+# Import paths
+
+Every PascalCase source file was renamed to kebab-case in 2.0. The user-facing `stream-json/...` path is the same shape — only the file name's casing changed. For each rewritten module the default-export identity also changed from a PascalCase class to a camelCase factory function (with the notable exception of `Assembler`, which kept its class shape — see the table below).
+
+| 1.x path / default export                                  | 2.x path / default export                              |
+| ---------------------------------------------------------- | ------------------------------------------------------ |
+| `stream-json/Parser.js` / `Parser` (class)                 | `stream-json/parser.js` / `parser` (function)          |
+| `stream-json/Assembler.js` / `Assembler` (class)           | `stream-json/assembler.js` / `Assembler` (class, kept) |
+| `stream-json/Disassembler.js` / `Disassembler` (class)     | `stream-json/disassembler.js` / `disassembler` (function) |
+| `stream-json/Stringer.js` / `Stringer` (class)             | `stream-json/stringer.js` / `stringer` (function)      |
+| `stream-json/Emitter.js` / `Emitter` (class)               | `stream-json/emitter.js` / `emitter` (function)        |
+| `stream-json/filters/Filter.js` / `Filter`                 | `stream-json/filters/filter.js` / `filter`             |
+| `stream-json/filters/Pick.js` / `Pick`                     | `stream-json/filters/pick.js` / `pick`                 |
+| `stream-json/filters/Replace.js` / `Replace`               | `stream-json/filters/replace.js` / `replace`           |
+| `stream-json/filters/Ignore.js` / `Ignore`                 | `stream-json/filters/ignore.js` / `ignore`             |
+| `stream-json/filters/FilterBase.js` / `FilterBase`         | `stream-json/filters/filter-base.js` / `filterBase`    |
+| `stream-json/streamers/StreamArray.js` / `StreamArray`     | `stream-json/streamers/stream-array.js` / `streamArray` |
+| `stream-json/streamers/StreamObject.js` / `StreamObject`   | `stream-json/streamers/stream-object.js` / `streamObject` |
+| `stream-json/streamers/StreamValues.js` / `StreamValues`   | `stream-json/streamers/stream-values.js` / `streamValues` |
+| `stream-json/streamers/StreamBase.js` / `StreamBase`       | `stream-json/streamers/stream-base.js` / `streamBase`  |
+| `stream-json/jsonl/Parser.js` / `JsonlParser`              | `stream-json/jsonl/parser.js` / `jsonlParser`          |
+| `stream-json/jsonl/Stringer.js` / `JsonlStringer`          | `stream-json/jsonl/stringer.js` / `jsonlStringer`      |
+| `stream-json/utils/Batch.js` / `Batch` (class)             | `stream-json/utils/batch.js` / `batch` (function)      |
+| `stream-json/utils/Verifier.js` / `Verifier` (class)       | `stream-json/utils/verifier.js` / `verifier` (function) |
+| `stream-json/utils/Utf8Stream.js` / `Utf8Stream`           | `stream-json/utils/utf8-stream.js` / `Utf8Stream` (deprecated — see below) |
+| `stream-json/utils/withParser.js` / `withParser`           | `stream-json/utils/with-parser.js` / `withParser`      |
+| `stream-json/utils/emit.js` / `emit` *(unchanged)*         | `stream-json/utils/emit.js` / `emit`                   |
+
+## CommonJS
+
+CJS consumers update three things together: the path (kebab-case), the binding name (camelCase, conventionally), and any `.make()` call sites (see [`.make()` removed](#make-removed) below). The default-export identity changed from class to function for most modules.
+
+```js
+// 1.x
+const StreamArray = require('stream-json/streamers/StreamArray.js');
+chain([source, parser(), StreamArray.make()]);
+
+// 2.x
+const streamArray = require('stream-json/streamers/stream-array.js');
+chain([source, parser(), streamArray()]);
+```
+
+## ESM
+
+ESM consumers see the default-export change directly, since `import X from '…'` of a CJS module gives you `module.exports`. The named-import form is the cleanest 2.x shape because the named export matches the camelCase factory:
+
+```js
+// 1.x
+import StreamArray from 'stream-json/streamers/StreamArray.js';
+import parser from 'stream-json';
+
+// 2.x
+import {streamArray} from 'stream-json/streamers/stream-array.js';
+import {parser} from 'stream-json';
+```
+
+Default-import form also works in 2.x (`import streamArray from 'stream-json/streamers/stream-array.js'`) but you'll typically rename the binding from `StreamArray` → `streamArray` anyway, so the named-import form is less surprising.
 
 # What didn't change
 
-These modules were already functional in late 1.x and are **unchanged** in 2.x:
+These modules' **runtime behavior** is unchanged in 2.x — they were already functional factories in late 1.x. (Their **import paths** still changed per [Import paths](#import-paths) above; only the call shape stayed the same.)
 
 - [Parser](Parser) — `parser()`, `parser.asStream()`
 - [Assembler](Assembler) — still a class (`new Assembler()`, `Assembler.connectTo()`)
@@ -32,7 +91,7 @@ All rewritten modules no longer have `.make()`. Replace with the factory functio
 
 ```js
 // 1.x
-const Stringer = require('stream-json/stringer.js');
+const Stringer = require('stream-json/Stringer.js');
 const stream = Stringer.make(options);
 
 // 2.x — for .pipe() usage
@@ -82,7 +141,7 @@ if (stream instanceof Stringer) { ... }
 
 ```js
 // 1.x
-const Stringer = require('stream-json/stringer.js');
+const Stringer = require('stream-json/Stringer.js');
 chain([source, parser(), pick({filter: 'data'}), Stringer.make()]);
 // or: source.pipe(parser.asStream()).pipe(Stringer.make());
 
@@ -107,7 +166,7 @@ All options (`useValues`, `useKeyValues`, `useStringValues`, `useNumberValues`, 
 
 ```js
 // 1.x
-const Emitter = require('stream-json/emitter.js');
+const Emitter = require('stream-json/Emitter.js');
 const e = Emitter.make();
 chain([source, parser(), e]);
 e.on('startObject', () => console.log('object!'));
@@ -131,7 +190,7 @@ e.on('startObject', () => console.log('object!'));
 
 ```js
 // 1.x
-const Batch = require('stream-json/utils/batch.js');
+const Batch = require('stream-json/utils/Batch.js');
 chain([source, streamArray.withParser(), Batch.make({batchSize: 100})]);
 
 // 2.x
@@ -154,7 +213,7 @@ The `_batchSize` property is still available on streams returned by `batch.asStr
 
 ```js
 // 1.x
-const Verifier = require('stream-json/utils/verifier.js');
+const Verifier = require('stream-json/utils/Verifier.js');
 const v = Verifier.make();
 v.on('error', err => console.log(err));
 fs.createReadStream('data.json').pipe(v);
@@ -183,7 +242,7 @@ Error objects still have `offset`, `line`, and `pos` properties.
 
 ```js
 // 1.x
-const JsonlParser = require('stream-json/jsonl/parser.js');
+const JsonlParser = require('stream-json/jsonl/Parser.js');
 fs.createReadStream('data.jsonl').pipe(JsonlParser.make());
 
 // 2.x — stream-chain (recommended for simple cases)
@@ -221,7 +280,7 @@ If you only need `reviver` and optionally `ignoreErrors`, use `stream-chain` dir
 
 ```js
 // 1.x
-const JsonlStringer = require('stream-json/jsonl/stringer.js');
+const JsonlStringer = require('stream-json/jsonl/Stringer.js');
 chain([source, JsonlParser.make(), data => data.value, JsonlStringer.make()]);
 
 // 2.x — stream-chain (recommended)
@@ -249,7 +308,7 @@ The `stream-chain` version supports additional options: `prefix`, `suffix`, `spa
 
 ```js
 // 1.x
-const Utf8Stream = require('stream-json/utils/utf8-stream.js');
+const Utf8Stream = require('stream-json/utils/Utf8Stream.js');
 source.pipe(new Utf8Stream());
 
 // 2.x
@@ -263,7 +322,7 @@ The module still works but emits a `DeprecationWarning` once per process. It wil
 # Quick-reference cheat sheet
 
 ```js
-// 2.x imports — all require() paths unchanged, just use the result differently
+// 2.x imports — file names are kebab-case (was PascalCase in 1.x); see Import paths above
 const stringer = require('stream-json/stringer.js');
 const emitter = require('stream-json/emitter.js');
 const batch = require('stream-json/utils/batch.js');
