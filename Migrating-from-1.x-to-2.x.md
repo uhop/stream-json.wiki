@@ -4,43 +4,43 @@ If you feel that some fine points are missing or covered incorrectly, please sug
 
 # Overview of changes
 
-| Area         | 1.x                                                | 2.x                                                    |
-| ------------ | -------------------------------------------------- | ------------------------------------------------------ |
-| Module style | Class-based (`new Stringer(options)`)              | Functional factories (`stringer(options)`)             |
-| File names   | PascalCase (`StreamArray.js`, `Stringer.js`, …)    | kebab-case (`stream-array.js`, `stringer.js`, …)       |
-| `.make()`    | Available on all rewritten modules                 | **Removed** — use factory directly or `.asStream()`    |
-| `instanceof` | `stream instanceof Stringer`                       | Not available for rewritten modules                    |
-| `Utf8Stream` | Active                                             | **Deprecated** — use `fixUtf8Stream` from stream-chain |
-| stream-chain | 3.x                                                | 3.4.x required                                         |
-| TypeScript   | Bundled `.d.ts`                                    | Updated to function+namespace pattern                  |
+| Area         | 1.x                                             | 2.x                                                    |
+| ------------ | ----------------------------------------------- | ------------------------------------------------------ |
+| Module style | Class-based (`new Stringer(options)`)           | Functional factories (`stringer(options)`)             |
+| File names   | PascalCase (`StreamArray.js`, `Stringer.js`, …) | kebab-case (`stream-array.js`, `stringer.js`, …)       |
+| `.make()`    | Available on all rewritten modules              | **Removed** — use factory directly or `.asStream()`    |
+| `instanceof` | `stream instanceof Stringer`                    | Not available for rewritten modules                    |
+| `Utf8Stream` | Active                                          | **Deprecated** — use `fixUtf8Stream` from stream-chain |
+| stream-chain | 3.x                                             | 3.4.x required                                         |
+| TypeScript   | Bundled `.d.ts`                                 | Updated to function+namespace pattern                  |
 
 # Import paths
 
 Every PascalCase source file was renamed to kebab-case in 2.0. The user-facing `stream-json/...` path is the same shape — only the file name's casing changed. For each rewritten module the default-export identity also changed from a PascalCase class to a camelCase factory function (with the notable exception of `Assembler`, which kept its class shape — see the table below).
 
-| 1.x path / default export                                  | 2.x path / default export                              |
-| ---------------------------------------------------------- | ------------------------------------------------------ |
-| `stream-json/Parser.js` / `Parser` (class)                 | `stream-json/parser.js` / `parser` (function)          |
-| `stream-json/Assembler.js` / `Assembler` (class)           | `stream-json/assembler.js` / `Assembler` (class, kept) |
-| `stream-json/Disassembler.js` / `Disassembler` (class)     | `stream-json/disassembler.js` / `disassembler` (function) |
-| `stream-json/Stringer.js` / `Stringer` (class)             | `stream-json/stringer.js` / `stringer` (function)      |
-| `stream-json/Emitter.js` / `Emitter` (class)               | `stream-json/emitter.js` / `emitter` (function)        |
-| `stream-json/filters/Filter.js` / `Filter`                 | `stream-json/filters/filter.js` / `filter`             |
-| `stream-json/filters/Pick.js` / `Pick`                     | `stream-json/filters/pick.js` / `pick`                 |
-| `stream-json/filters/Replace.js` / `Replace`               | `stream-json/filters/replace.js` / `replace`           |
-| `stream-json/filters/Ignore.js` / `Ignore`                 | `stream-json/filters/ignore.js` / `ignore`             |
-| `stream-json/filters/FilterBase.js` / `FilterBase`         | `stream-json/filters/filter-base.js` / `filterBase`    |
-| `stream-json/streamers/StreamArray.js` / `StreamArray`     | `stream-json/streamers/stream-array.js` / `streamArray` |
-| `stream-json/streamers/StreamObject.js` / `StreamObject`   | `stream-json/streamers/stream-object.js` / `streamObject` |
-| `stream-json/streamers/StreamValues.js` / `StreamValues`   | `stream-json/streamers/stream-values.js` / `streamValues` |
-| `stream-json/streamers/StreamBase.js` / `StreamBase`       | `stream-json/streamers/stream-base.js` / `streamBase`  |
-| `stream-json/jsonl/Parser.js` / `JsonlParser`              | `stream-json/jsonl/parser.js` / `jsonlParser`          |
-| `stream-json/jsonl/Stringer.js` / `JsonlStringer`          | `stream-json/jsonl/stringer.js` / `jsonlStringer`      |
-| `stream-json/utils/Batch.js` / `Batch` (class)             | `stream-json/utils/batch.js` / `batch` (function)      |
-| `stream-json/utils/Verifier.js` / `Verifier` (class)       | `stream-json/utils/verifier.js` / `verifier` (function) |
-| `stream-json/utils/Utf8Stream.js` / `Utf8Stream`           | `stream-json/utils/utf8-stream.js` / `Utf8Stream` (deprecated — see below) |
-| `stream-json/utils/withParser.js` / `withParser`           | `stream-json/utils/with-parser.js` / `withParser`      |
-| `stream-json/utils/emit.js` / `emit` *(unchanged)*         | `stream-json/utils/emit.js` / `emit`                   |
+| 1.x path / default export                                | 2.x path / default export                                                  |
+| -------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `stream-json/Parser.js` / `Parser` (class)               | `stream-json/parser.js` / `parser` (function)                              |
+| `stream-json/Assembler.js` / `Assembler` (class)         | `stream-json/assembler.js` / `Assembler` (class, kept)                     |
+| `stream-json/Disassembler.js` / `Disassembler` (class)   | `stream-json/disassembler.js` / `disassembler` (function)                  |
+| `stream-json/Stringer.js` / `Stringer` (class)           | `stream-json/stringer.js` / `stringer` (function)                          |
+| `stream-json/Emitter.js` / `Emitter` (class)             | `stream-json/emitter.js` / `emitter` (function)                            |
+| `stream-json/filters/Filter.js` / `Filter`               | `stream-json/filters/filter.js` / `filter`                                 |
+| `stream-json/filters/Pick.js` / `Pick`                   | `stream-json/filters/pick.js` / `pick`                                     |
+| `stream-json/filters/Replace.js` / `Replace`             | `stream-json/filters/replace.js` / `replace`                               |
+| `stream-json/filters/Ignore.js` / `Ignore`               | `stream-json/filters/ignore.js` / `ignore`                                 |
+| `stream-json/filters/FilterBase.js` / `FilterBase`       | `stream-json/filters/filter-base.js` / `filterBase`                        |
+| `stream-json/streamers/StreamArray.js` / `StreamArray`   | `stream-json/streamers/stream-array.js` / `streamArray`                    |
+| `stream-json/streamers/StreamObject.js` / `StreamObject` | `stream-json/streamers/stream-object.js` / `streamObject`                  |
+| `stream-json/streamers/StreamValues.js` / `StreamValues` | `stream-json/streamers/stream-values.js` / `streamValues`                  |
+| `stream-json/streamers/StreamBase.js` / `StreamBase`     | `stream-json/streamers/stream-base.js` / `streamBase`                      |
+| `stream-json/jsonl/Parser.js` / `JsonlParser`            | `stream-json/jsonl/parser.js` / `jsonlParser`                              |
+| `stream-json/jsonl/Stringer.js` / `JsonlStringer`        | `stream-json/jsonl/stringer.js` / `jsonlStringer`                          |
+| `stream-json/utils/Batch.js` / `Batch` (class)           | `stream-json/utils/batch.js` / `batch` (function)                          |
+| `stream-json/utils/Verifier.js` / `Verifier` (class)     | `stream-json/utils/verifier.js` / `verifier` (function)                    |
+| `stream-json/utils/Utf8Stream.js` / `Utf8Stream`         | `stream-json/utils/utf8-stream.js` / `Utf8Stream` (deprecated — see below) |
+| `stream-json/utils/withParser.js` / `withParser`         | `stream-json/utils/with-parser.js` / `withParser`                          |
+| `stream-json/utils/emit.js` / `emit` _(unchanged)_       | `stream-json/utils/emit.js` / `emit`                                       |
 
 ## CommonJS
 

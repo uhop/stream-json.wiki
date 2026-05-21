@@ -6,8 +6,8 @@
 
 [npm-img]: https://img.shields.io/npm/v/stream-json.svg
 [npm-url]: https://npmjs.org/package/stream-json
-[node-ci-img]: https://github.com/uhop/stream-json/workflows/Node.js%20CI/badge.svg?branch=master
-[node-ci-url]: https://github.com/uhop/stream-json/actions?query=workflow%3A%22Node.js+CI%22
+[node-ci-img]: https://github.com/uhop/stream-json/actions/workflows/tests.yml/badge.svg
+[node-ci-url]: https://github.com/uhop/stream-json/actions/workflows/tests.yml
 [snyk-img]: https://snyk.io/test/github/uhop/stream-json/badge.svg?targetFile=package.json
 [snyk-url]: https://snyk.io/test/github/uhop/stream-json?targetFile=package.json
 
