@@ -218,7 +218,6 @@ Streamers go after the parser and optional filters.
 
 - [Batch](Batch) — groups items into arrays of a configurable size.
 - [Verifier](Verifier) — validates JSON text; errors include offset, line, and position.
-- [Utf8Stream](Utf8Stream) — sanitizes multibyte UTF-8 input split across chunk boundaries.
 
 ## JSONL
 

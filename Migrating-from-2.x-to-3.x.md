@@ -63,6 +63,25 @@ const {parser} = make; // or const parser = make.parser;
 import {parser} from 'stream-json';
 ```
 
+## `Utf8Stream` removed
+
+The deprecated `Utf8Stream` class (`stream-json/utils/utf8-stream.js`) is gone in 3.0. Use `fixUtf8Stream` from `stream-chain` instead:
+
+```js
+// 2.x
+import Utf8Stream from 'stream-json/utils/utf8-stream.js';
+const fixer = new Utf8Stream();
+
+// 3.x
+import fixUtf8Stream from 'stream-chain/utils/fixUtf8Stream.js';
+const fixer = fixUtf8Stream(); // a flushable, compose via chain([..., fixUtf8Stream(), ...])
+// or wrap as a stream:
+import {asStream} from 'stream-chain';
+const stream = asStream(fixUtf8Stream());
+```
+
+In practice you rarely need this directly — the parser, verifier, and JSONL parser all compose `fixUtf8Stream` internally on the input side, so multi-byte UTF-8 splits across chunks are handled transparently.
+
 ## What didn't change
 
 - The factory pattern for every module (`parser()`, `pick()`, `streamArray()`, `verifier()`, etc.).
