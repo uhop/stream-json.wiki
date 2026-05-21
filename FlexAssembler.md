@@ -3,26 +3,26 @@
 # Introduction
 
 ```js
-const {chain} = require('stream-chain');
-const {parser} = require('stream-json/parser.js');
-const FlexAssembler = require('stream-json/utils/flex-assembler.js');
+import chain from 'stream-chain';
+import {parser} from 'stream-json/parser.js';
+import FlexAssembler from 'stream-json/utils/flex-assembler.js';
 
-const fs = require('fs');
-const zlib = require('zlib');
+import fs from 'node:fs';
+import zlib from 'node:zlib';
 
 const pipeline = chain([fs.createReadStream('data.json.gz'), zlib.createGunzip(), parser()]);
 
-const asm = FlexAssembler.connectTo(pipeline, {
-  objectRules: [{filter: () => true, create: () => new Map(), add: (m, k, v) => m.set(k, v)}]
+FlexAssembler.connectTo(pipeline, {
+  objectRules: [{filter: () => true, create: () => new Map(), add: (m, k, v) => m.set(k, v)}],
+  onDone: asm => console.log(asm.current) // Map
 });
-asm.on('done', asm => console.log(asm.current)); // Map
 ```
 
 # API
 
-`FlexAssembler` is **not** a stream. It is an [EventEmitter](https://nodejs.org/api/events.html#events_class_eventemitter) that interprets a token stream and reconstructs JavaScript objects using custom containers where rules match.
+`FlexAssembler` is **not** a stream. It is a plain class that interprets a token stream and reconstructs JavaScript objects using custom containers where rules match. In 3.x it no longer extends `EventEmitter` — see [Migrating from 2.x to 3.x](Migrating-from-2.x-to-3.x). Per-value completions are surfaced via the `onDone(asm)` callback option (or `asm.onDone(fn)` after construction).
 
-Same API surface as [Assembler](Assembler): `connectTo`, `tapChain`, `consume`, `dropToLevel`, `depth`, `path`, `done` event, etc.
+Same API surface as [Assembler](Assembler): `connectTo`, `tapChain`, `consume`, `dropToLevel`, `depth`, `path`, `onDone`, etc.
 
 ## `constructor(options)`
 
@@ -33,6 +33,7 @@ Same API surface as [Assembler](Assembler): `connectTo`, `tapChain`, `consume`, 
 - `pathSeparator` — separator for string and RegExp filters. Default: `'.'`.
 - `reviver` — optional reviver function, same as [Assembler](Assembler). Composes with custom containers: the reviver transforms each value before the adder places it.
 - `numberAsString` — if truthy, numbers are kept as strings. Default: `false`.
+- _(since 3.0)_ `onDone` — optional function called as `onDone(asm)` each time a top-level value is fully assembled. Replaces the 2.x `'done'` event.
 
 ## Rules
 
@@ -115,7 +116,11 @@ Feeds a single token. Returns the instance for chaining.
 
 ### `connectTo(stream)`
 
-Attaches to a token stream. Emits `'done'` when a value is assembled. Returns the instance.
+Attaches to a token stream. Fires the configured `onDone(asm)` callback when a value is assembled. Returns the instance.
+
+### `onDone(fn)`
+
+Sets or clears the per-value callback. Pass `null` to clear. Returns the instance for chaining.
 
 ### `dropToLevel(level)`
 
@@ -132,7 +137,7 @@ Creates a `FlexAssembler`, connects it, and returns it.
 Factory function exported as a named export.
 
 ```js
-const {flexAssembler} = require('stream-json/utils/flex-assembler.js');
+import {flexAssembler} from 'stream-json/utils/flex-assembler.js';
 const asm = flexAssembler({...});
 ```
 
@@ -141,9 +146,9 @@ const asm = flexAssembler({...});
 A function for use in `chain()`:
 
 ```js
-const {flexAssembler} = require('stream-json/utils/flex-assembler.js');
-const {parser} = require('stream-json/parser.js');
-const {chain} = require('stream-chain');
+import {flexAssembler} from 'stream-json/utils/flex-assembler.js';
+import {parser} from 'stream-json/parser.js';
+import chain from 'stream-chain';
 
 const asm = flexAssembler({
   objectRules: [{filter: () => true, create: () => new Map(), add: (m, k, v) => m.set(k, v)}]

@@ -3,22 +3,21 @@
 # Introduction
 
 ```js
-const {chain} = require('stream-chain');
-const {parser} = require('stream-json/parser.js');
-const Assembler = require('stream-json/assembler.js');
+import chain from 'stream-chain';
+import {parser} from 'stream-json/parser.js';
+import Assembler from 'stream-json/assembler.js';
 
-const fs = require('fs');
-const zlib = require('zlib');
+import fs from 'node:fs';
+import zlib from 'node:zlib';
 
 const pipeline = chain([fs.createReadStream('data.json.gz'), zlib.createGunzip(), parser()]);
 
-const asm = Assembler.connectTo(pipeline);
-asm.on('done', asm => console.log(asm.current));
+Assembler.connectTo(pipeline, {onDone: asm => console.log(asm.current)});
 ```
 
 # API
 
-`Assembler` is **not** a stream. It is an [EventEmitter](https://nodejs.org/api/events.html#events_class_eventemitter) that interprets a token stream and reconstructs JavaScript objects.
+`Assembler` is **not** a stream. It is a plain class that interprets a token stream and reconstructs JavaScript objects. In 3.x it no longer extends `EventEmitter` — see [Migrating from 2.x to 3.x](Migrating-from-2.x-to-3.x). Per-value completions are surfaced via the `onDone(asm)` callback option (or `asm.onDone(fn)` after construction).
 
 Used internally by all streamers (via `StreamBase`) and available for direct use.
 
@@ -31,6 +30,7 @@ Used internally by all streamers (via `StreamBase`) and available for direct use
   - **Note:** unlike `JSON.parse`, `this` is a _partially_ assembled object containing only the properties seen so far, not the fully assembled result. This is intentional for streaming performance.
 - _(since 1.7.3)_ `numberAsString` is an optional boolean value. If it is truthy, all numbers are not parsed and returned as strings. Otherwise, they are parsed with `parseFloat()` as per the standard. Default: `false`.
   - This is a provision to handle large numbers, like `BigInt`. They can be resurrected using the `reviver` described above.
+- _(since 3.0)_ `onDone` is an optional function called as `onDone(asm)` each time a top-level value is fully assembled. Replaces the 2.x `'done'` event.
 
 ## Public properties
 
@@ -50,13 +50,13 @@ Essentially, when a new object comes in the current values of `current` and `key
 
 ### `done`
 
-It is a boolean flag. It indicates that a current object is fully assembled. When this flag flips to `true` an event called `done` is issued as well.
+A boolean flag. It indicates that the current object is fully assembled. When this flag flips to `true`, the `onDone(asm)` callback fires (if one was configured).
 
 In the case of a stream of multiple JSON objects, `done` can be flipped to `true` multiple times.
 
 ### `get depth()`
 
-This getter returns a current object depth. It is 0 for top-level objects.
+This getter returns the current object depth. It is 0 for top-level objects.
 
 For example, for `[{a: 1}]` when assembling `1`, the depth will be 2.
 
@@ -85,12 +85,20 @@ This fragment relies on the fact that `Assembler` provides methods named as toke
 
 ### `connectTo(stream)`
 
-This method attaches to a token stream to run `consume()` cycle on `data` event. Additionally, after consuming a token, if `done` property is `true`, `done` event is emitted with the `Assembler` instance as a payload. It returns the instance for possible chaining.
+This method attaches to a token stream to run `consume()` cycle on `data` event. Additionally, after consuming a token, if `done` property is `true`, the configured `onDone(asm)` callback fires. It returns the instance for possible chaining.
 
 ```js
-const asm = new Asm();
+const asm = new Assembler({onDone: asm => console.log(asm.current)});
 asm.connectTo(pipeline);
-asm.on('done', asm => console.log(asm.current));
+```
+
+### `onDone(fn)`
+
+Sets or clears the per-value callback. Pass `null` to clear. Returns the instance for chaining.
+
+```js
+const asm = Assembler.connectTo(pipeline);
+asm.onDone(asm => console.log(asm.current));
 ```
 
 ### `dropToLevel(level)`
@@ -112,8 +120,7 @@ asm[chunk.name] && asm[chunk.name](chunk.value);
 This static method creates an `Assembler` instance, connects it to a token stream, and returns the instance.
 
 ```js
-const asm = Asm.connectTo(pipeline);
-asm.on('done', asm => console.log(asm.current));
+Assembler.connectTo(pipeline, {onDone: asm => console.log(asm.current)});
 ```
 
 The whole implementation is very simple:

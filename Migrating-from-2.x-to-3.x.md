@@ -6,14 +6,65 @@ The runtime APIs, factory shapes, token vocabulary, and per-module export struct
 
 ## What changed
 
-| Area                 | 2.x                                  | 3.x                                                        |
-| -------------------- | ------------------------------------ | ---------------------------------------------------------- |
-| Module type          | `"type": "commonjs"`                 | `"type": "module"`                                         |
-| Minimum Node         | `>=14` (de facto)                    | `>=22`                                                     |
-| `stream-chain`       | `^3.6.0`                             | `^4.0.0`                                                   |
-| Consumer access      | `require()` and `import`             | `import` only                                              |
-| Test files (in repo) | `.mjs` / `.mts`                      | `.js` / `.ts`                                              |
-| Main default export  | `make()` (parser + `emit()` bundled) | `parserStream()` (alias of `parser.asStream`; no `emit()`) |
+| Area                 | 2.x                                    | 3.x                                                            |
+| -------------------- | -------------------------------------- | -------------------------------------------------------------- |
+| Module type          | `"type": "commonjs"`                   | `"type": "module"`                                             |
+| Minimum Node         | `>=14` (de facto)                      | `>=22`                                                         |
+| `stream-chain`       | `^3.6.0`                               | `^4.0.0`                                                       |
+| Consumer access      | `require()` and `import`               | `import` only                                                  |
+| Test files (in repo) | `.mjs` / `.mts`                        | `.js` / `.ts`                                                  |
+| Main default export  | `make()` (parser + `emit()` bundled)   | `parserStream()` (alias of `parser.asStream`; no `emit()`)     |
+| Source layout        | Flat `src/`                            | Tri-tree `src/core/` + `src/` (Node) + `src/web/` (Web)        |
+| `Assembler` shape    | `extends EventEmitter`, `'done'` event | Plain class with `onDone` callback option                      |
+| Web Streams entry    | (not available)                        | `stream-json/web` + `parser.asWebStream()` on every Node entry |
+
+## Tri-tree source layout
+
+3.x mirrors `stream-chain` v4's `core/` + `node/` + `web/` split:
+
+- **`stream-json/parser.js`** (Node) — the parser factory with both `.asStream` (Node `Duplex`) and `.asWebStream` (Web `{readable, writable}` pair) attached. Same path you used in 2.x, same API plus the new Web adapter.
+- **`stream-json/web/parser.js`** (Web) — the parser factory with only `.asWebStream`. Importing from `stream-json/web/*` walks no Node-stream code; safe for browser bundles.
+- **`stream-json/core/parser.js`** (pure) — the bare factory, no stream adapters. For consumers composing their own pipelines via `stream-chain/core` or building custom adapters.
+
+```js
+// Node CLI / Bun / Deno — full surface
+import {parser} from 'stream-json/parser.js';
+parser.asStream(); // Node Duplex
+parser.asWebStream(); // Web pair
+
+// Browser-leaning bundle — only Web adapter walked
+import {parser} from 'stream-json/web/parser.js';
+parser.asWebStream(); // Web pair
+
+// Headline short-form (new in 3.0)
+import parserWebStream from 'stream-json/web'; // = parser.asWebStream
+```
+
+Every portable component (parser, disassembler, stringer, filters/`*`, streamers/`*`, batch, verifier, with-parser, jsonl/parser, jsonc/`*`) ships in all three trees with the same naming. `emitter` (extends `Writable`), `utils/emit` (uses `.on`/`.emit`), and `jsonl/stringer` (returns a Node `Transform`) are intrinsically Node-only — no `web/` mirror, no `core/` (they live where they always did, under `src/`).
+
+## `Assembler` / `FlexAssembler` — `EventEmitter` removed, `onDone` callback
+
+The 2.x assembler classes extended `EventEmitter` and emitted a `'done'` event each time a top-level value was fully assembled. 3.0 drops the `EventEmitter` base — both classes are now plain JavaScript classes — and replaces the event with an `onDone(asm)` callback configured via the constructor option (or `asm.onDone(fn)` to set/clear later).
+
+```js
+// 2.x
+import Assembler from 'stream-json/assembler.js';
+const asm = Assembler.connectTo(pipeline);
+asm.on('done', a => results.push(a.current));
+
+// 3.x
+import Assembler from 'stream-json/assembler.js';
+const results = [];
+Assembler.connectTo(pipeline, {onDone: a => results.push(a.current)});
+
+// Or set the callback later:
+const asm = Assembler.connectTo(pipeline);
+asm.onDone(a => results.push(a.current));
+```
+
+The internal `streamBase` (used by `streamArray`, `streamObject`, `streamValues`) never used the event — it inspected `asm.current` / `asm.depth` directly via `tapChain`. So 99% of streaming use cases are unaffected. Only direct `connectTo` + `.on('done', …)` consumers need to migrate.
+
+Other `EventEmitter` API (`.once`, `.removeListener`, `.emit`, etc.) is also gone; if you depended on it, wrap the assembler in your own emitter or use the `onDone` callback to dispatch.
 
 ## Main entry: `make()` removed → `parserStream`
 
