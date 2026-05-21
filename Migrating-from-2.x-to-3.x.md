@@ -6,13 +6,62 @@ The runtime APIs, factory shapes, token vocabulary, and per-module export struct
 
 ## What changed
 
-| Area                 | 2.x                      | 3.x                |
-| -------------------- | ------------------------ | ------------------ |
-| Module type          | `"type": "commonjs"`     | `"type": "module"` |
-| Minimum Node         | `>=14` (de facto)        | `>=22`             |
-| `stream-chain`       | `^3.6.0`                 | `^4.0.0`           |
-| Consumer access      | `require()` and `import` | `import` only      |
-| Test files (in repo) | `.mjs` / `.mts`          | `.js` / `.ts`      |
+| Area                 | 2.x                                  | 3.x                                                        |
+| -------------------- | ------------------------------------ | ---------------------------------------------------------- |
+| Module type          | `"type": "commonjs"`                 | `"type": "module"`                                         |
+| Minimum Node         | `>=14` (de facto)                    | `>=22`                                                     |
+| `stream-chain`       | `^3.6.0`                             | `^4.0.0`                                                   |
+| Consumer access      | `require()` and `import`             | `import` only                                              |
+| Test files (in repo) | `.mjs` / `.mts`                      | `.js` / `.ts`                                              |
+| Main default export  | `make()` (parser + `emit()` bundled) | `parserStream()` (alias of `parser.asStream`; no `emit()`) |
+
+## Main entry: `make()` removed → `parserStream`
+
+The 2.x default export of `stream-json` was `make()`, a 1.x→2.x bridge that returned a parser as a Duplex stream **with `emit()` already applied** so consumers could write `stream.on('startObject', …)` directly.
+
+In 3.x:
+
+- The default export is renamed to **`parserStream`** — an honest alias for `parser.asStream(options)`.
+- The bundled `emit()` decoration is **dropped**. The returned stream is a plain Duplex with `{name, value}` token data, no synthesized `startObject` / `keyValue` / etc. events.
+
+```js
+// 2.x
+import make from 'stream-json';
+const stream = make();
+stream.on('startObject', () => {
+  /* fires — emit() was bundled */
+});
+
+// 3.x
+import parserStream from 'stream-json';
+const stream = parserStream();
+// stream.on('data', ({name, value}) => ...) works as it always did,
+// but stream.on('startObject', ...) NO LONGER fires.
+```
+
+**If you need the SAX-style named events**, wrap the stream with `emit()` yourself — it's a one-line composition that used to be implicit:
+
+```js
+// 3.x — restore the old behavior explicitly
+import parserStream from 'stream-json';
+import emit from 'stream-json/utils/emit.js';
+
+const stream = emit(parserStream());
+stream.on('startObject', () => {
+  /* fires */
+});
+```
+
+`make.parser` (the attached 1.x-compat reference) is also gone. Use the named export instead:
+
+```js
+// 2.x
+import make from 'stream-json';
+const {parser} = make; // or const parser = make.parser;
+
+// 3.x
+import {parser} from 'stream-json';
+```
 
 ## What didn't change
 
@@ -35,7 +84,7 @@ const make = require('stream-json');
 const {parser} = require('stream-json');
 
 // 3.x (ESM)
-import make from 'stream-json';
+import parserStream from 'stream-json'; // renamed from make; see "Main entry" above
 import {parser} from 'stream-json';
 ```
 
