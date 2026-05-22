@@ -40,7 +40,9 @@ parser.asWebStream(); // Web pair
 import parserWebStream from 'stream-json/web'; // = parser.asWebStream
 ```
 
-Every portable component (parser, disassembler, stringer, filters/`*`, streamers/`*`, batch, verifier, with-parser, jsonl/parser, jsonc/`*`) ships in all three trees with the same naming. `emitter` (extends `Writable`), `utils/emit` (uses `.on`/`.emit`), and `jsonl/stringer` (returns a Node `Transform`) are intrinsically Node-only — no `web/` mirror, no `core/` (they live where they always did, under `src/`).
+Every portable component (parser, disassembler, stringer, filters/`*`, streamers/`*`, batch, verifier, with-parser, jsonl/parser, jsonl/stringer, jsonc/`*`) ships in both Node (`src/`) and Web (`src/web/`) trees with the same naming. `emitter` (extends `Writable`) and `utils/emit` (uses `.on`/`.emit` on streams) are intrinsically Node-only — both depend on Node's `EventEmitter` contract, which Web Streams doesn't model. They live where they always did, under `src/`, with no `web/` mirror.
+
+`jsonl/stringer` is a slim wrapper — the Node side delegates to `stream-chain/jsonl/stringerStream` (a Node `Transform`) and the Web side delegates to `stream-chain/jsonl/stringerWebStream` (a `TransformStream`). There is no shared `core/jsonl/stringer.js` since the JSONL stringer maps directly onto a substrate stream rather than a pure flushable factory.
 
 ## `Assembler` / `FlexAssembler` — `EventEmitter` removed, `onDone` callback
 
