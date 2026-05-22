@@ -85,12 +85,52 @@ This fragment relies on the fact that `Assembler` provides methods named as toke
 
 ### `connectTo(stream)`
 
-This method attaches to a token stream to run `consume()` cycle on `data` event. Additionally, after consuming a token, if `done` property is `true`, the configured `onDone(asm)` callback fires. It returns the instance for possible chaining.
+This method attaches to a token stream and runs the `consume()` cycle per token. After consuming a token, if `done` is `true`, the configured `onDone(asm)` callback fires. Returns the instance for chaining.
+
+`connectTo` is substrate-aware: pass either a Node [Readable](https://nodejs.org/api/stream.html#class-streamreadable) or a Web [ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream). The method detects which one by feature-probing `typeof stream.getReader === 'function'` and either pumps via `getReader()` (Web) or attaches a `'data'` listener (Node). Same `onDone` semantics on both substrates.
 
 ```js
+// Node
 const asm = new Assembler({onDone: asm => console.log(asm.current)});
-asm.connectTo(pipeline);
+asm.connectTo(nodePipeline);
+
+// Web
+const {readable, writable} = parser.asWebStream();
+sourceReadable.pipeTo(writable);
+Assembler.connectTo(readable, {onDone: asm => console.log(asm.current)});
 ```
+
+On the Web branch, `connectTo` returns `this` immediately while the async pump runs in the background. Drive completion via the `onDone` callback rather than the return value.
+
+#### Zero-allocation alternative for hot paths
+
+For high-throughput streams, `connectTo` carries an async closure per call. The `consume(chunk)` method already accepts one token at a time, so a manual `for await` loop is strictly cheaper and exposes errors directly:
+
+```js
+import Assembler from 'stream-json/assembler.js';
+import {parser} from 'stream-json/web/parser.js';
+
+const {readable, writable} = parser.asWebStream();
+sourceReadable.pipeTo(writable);
+
+const asm = new Assembler();
+const results = [];
+for await (const tok of readable) {
+  asm.consume(tok);
+  if (asm.done) results.push(asm.current);
+}
+```
+
+The same form works on Node since Node Readables are async-iterables — replace `parser.asWebStream()` with `parser.asStream()` and use the Node pipeline directly:
+
+```js
+for await (const tok of nodePipeline) {
+  asm.consume(tok);
+  if (asm.done) results.push(asm.current);
+}
+```
+
+Use `connectTo` for one-shot wiring ergonomics; use the `for await` form for tight inner loops.
 
 ### `onDone(fn)`
 

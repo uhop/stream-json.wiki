@@ -118,6 +118,8 @@ Feeds a single token. Returns the instance for chaining.
 
 Attaches to a token stream. Fires the configured `onDone(asm)` callback when a value is assembled. Returns the instance.
 
+`connectTo` is substrate-aware — accepts either a Node [Readable](https://nodejs.org/api/stream.html#class-streamreadable) or a Web [ReadableStream](https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream). Detection is by feature-probing `typeof stream.getReader === 'function'`; the Web branch pumps via `getReader()`, the Node branch attaches a `'data'` listener. See [Assembler](Assembler#connecttostream) for the equivalent Web example and the zero-allocation `for await` alternative (same `consume(chunk)` API).
+
 ### `onDone(fn)`
 
 Sets or clears the per-value callback. Pass `null` to clear. Returns the instance for chaining.
