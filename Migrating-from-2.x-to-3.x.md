@@ -40,7 +40,7 @@ parser.asWebStream(); // Web pair
 import parserWebStream from 'stream-json/web'; // = parser.asWebStream
 ```
 
-Every portable component (parser, disassembler, stringer, filters/`*`, streamers/`*`, batch, verifier, with-parser, jsonl/parser, jsonl/stringer, jsonc/`*`) ships in both Node (`src/`) and Web (`src/web/`) trees with the same naming. `emitter` (extends `Writable`) and `utils/emit` (uses `.on`/`.emit` on streams) are intrinsically Node-only — both depend on Node's `EventEmitter` contract, which Web Streams doesn't model. They live where they always did, under `src/`, with no `web/` mirror.
+Every portable component (parser, disassembler, stringer, filters/`*`, streamers/`*`, batch, verifier, with-parser, jsonl/parser, jsonl/stringer, jsonc/`*`, emitter, utils/emit) ships in both Node (`src/`) and Web (`src/web/`) trees. The two SAX-event helpers — `emitter` and `utils/emit` — keep substrate-specific subscribe shapes: on Node they use the `EventEmitter` interface (`.on(name, fn)`); on Web they use an `EventTarget` (`.addEventListener(name, ev => ev.detail)`). Same model — token name as event name, token value as payload — different runtime APIs.
 
 `jsonl/stringer` is a slim wrapper — the Node side delegates to `stream-chain/jsonl/stringerStream` (a Node `Transform`) and the Web side delegates to `stream-chain/jsonl/stringerWebStream` (a `TransformStream`). There is no shared `core/jsonl/stringer.js` since the JSONL stringer maps directly onto a substrate stream rather than a pure flushable factory.
 
@@ -141,7 +141,7 @@ In practice you rarely need this directly — the parser, verifier, and JSONL pa
 - `.asStream(options)`, `.withParser(options)`, `.withParserAsStream(options)` static methods.
 - The token protocol — `{name, value}` shapes, the token vocabulary, and assembler semantics.
 - TypeScript namespace types like `parser.Token`, `parser.ParserOptions`, `streamArray.StreamArrayItem` continue to work; they are now also re-exported as top-level type names for ESM-style imports.
-- `Assembler` and `FlexAssembler` are still classes; `Assembler.connectTo(stream, options)` works as before.
+- `Assembler` and `FlexAssembler` are still classes; `Assembler.connectTo(stream, options)` works as before — and now also accepts a Web `ReadableStream` in addition to a Node `Readable` (substrate is detected automatically).
 - Module paths under `stream-json/...` are unchanged.
 
 ## Migration: `require()` → `import`
