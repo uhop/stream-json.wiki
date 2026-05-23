@@ -97,3 +97,21 @@ To get a token stream identical to the standard parser (minus trailing comma tol
 ```js
 const pipeline = chain([source, jsoncParser({streamWhitespace: false, streamComments: false})]);
 ```
+
+# Web Streams
+
+`jsoncParser` ships in two substrate-specific entries with the same factory shape:
+
+- **Node** — `stream-json/jsonc/parser.js`. Has `asStream` (Node Duplex) and `asWebStream` (Web `{readable, writable}` pair).
+- **Web** — `stream-json/web/jsonc/parser.js`. Has `asWebStream` only. Pulls in no Node-stream imports.
+
+Both factories return the same flushable, so `chain` on either substrate auto-wraps it.
+
+```js
+// Web
+import {chain} from 'stream-chain/web';
+import {parser as jsoncParser} from 'stream-json/web/jsonc/parser.js';
+
+const pipeline = chain([source, jsoncParser()]);
+for await (const tok of pipeline.readable) console.log(tok);
+```

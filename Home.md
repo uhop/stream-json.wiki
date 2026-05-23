@@ -128,15 +128,14 @@ Streamers go after the parser and optional filters.
 
 ## Essentials
 
-- [Assembler](Assembler) — reconstructs JavaScript objects from a token stream (EventEmitter, not a stream).
+- [Assembler](Assembler) — reconstructs JavaScript objects from a token stream (plain class, not a stream).
 
   ```js
   const Assembler = require('stream-json/assembler.js');
 
   const pipeline = chain([fs.createReadStream('data.json.gz'), zlib.createGunzip(), parser()]);
 
-  const asm = Assembler.connectTo(pipeline);
-  asm.on('done', asm => console.log(asm.current));
+  Assembler.connectTo(pipeline, {onDone: asm => console.log(asm.current)});
   ```
 
 - [Disassembler](Disassembler) — converts JavaScript objects into a token stream.

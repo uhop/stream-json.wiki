@@ -33,4 +33,23 @@ const withParser = (fn, options) => gen(parser(options), fn(options));
 const asStream = (fn, options) => makeStream(withParser(fn, options), {writableObjectMode: false, readableObjectMode: true});
 ```
 
-`withParser()` returns a generator function for use in `chain()`. `withParser.asStream()` wraps it as a `Duplex` stream.
+`withParser()` returns a generator function for use in `chain()`. `withParser.asStream()` wraps it as a `Duplex` stream. `withParser.asWebStream()` wraps it as a Web `{readable, writable}` pair.
+
+# Web Streams
+
+`withParser` ships in two substrate-specific entries:
+
+- **Node** — `stream-json/utils/with-parser.js`. Has `asStream` and `asWebStream`.
+- **Web** — `stream-json/web/utils/with-parser.js`. Has `asWebStream` only. Pulls in no Node-stream imports.
+
+```js
+// Web
+import withParser from 'stream-json/web/utils/with-parser.js';
+import {pick} from 'stream-json/web/filters/pick.js';
+
+const {readable, writable} = withParser.asWebStream(pick, {filter: 'data'});
+sourceReadable.pipeTo(writable);
+for await (const tok of readable) console.log(tok);
+```
+
+Most components also expose `withParser`, `withParserAsStream`, and `withParserAsWebStream` directly on the factory — see the per-component pages for shortcuts.

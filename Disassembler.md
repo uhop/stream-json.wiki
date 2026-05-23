@@ -55,6 +55,25 @@ const pipeline = chain([
 ]);
 ```
 
+# Web Streams
+
+`disassembler` ships in two substrate-specific entries with the same factory shape:
+
+- **Node** — `stream-json/disassembler.js`. Has `asStream` (Node Duplex) and `asWebStream` (Web `{readable, writable}` pair).
+- **Web** — `stream-json/web/disassembler.js`. Has `asWebStream` only. Pulls in no Node-stream imports.
+
+Both factories return the same generator pipeline, so `chain` on either substrate auto-wraps it. Use `chain` from `stream-chain` on Node and from `stream-chain/web` on Web.
+
+```js
+// Web
+import {chain} from 'stream-chain/web';
+import {disassembler} from 'stream-json/web/disassembler.js';
+import {stringer} from 'stream-json/web/stringer.js';
+
+const pipeline = chain([objectSource, disassembler(), stringer()]);
+for await (const chunk of pipeline.readable) console.log(chunk);
+```
+
 # Notes
 
 `Disassembler` cannot accept top-level `null` due to restrictions of Node's stream system.

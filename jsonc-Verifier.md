@@ -53,3 +53,26 @@ const pipeline = chain([fs.createReadStream('settings.jsonc'), jsoncVerifier.asS
 
 pipeline.on('error', error => console.log(error));
 ```
+
+# Web Streams
+
+`jsoncVerifier` ships in two substrate-specific entries with the same factory shape:
+
+- **Node** — `stream-json/jsonc/verifier.js`. Has `asStream` (Node Duplex) and `asWebStream` (Web `{readable, writable}` pair).
+- **Web** — `stream-json/web/jsonc/verifier.js`. Has `asWebStream` only. Pulls in no Node-stream imports.
+
+```js
+// Web
+import {chain} from 'stream-chain/web';
+import jsoncVerifier from 'stream-json/web/jsonc/verifier.js';
+
+const pipeline = chain([source, jsoncVerifier()]);
+try {
+  for await (const _ of pipeline.readable) {
+    // No output; just drain the readable.
+  }
+  console.log('Valid JSONC');
+} catch (err) {
+  console.error(`Invalid at line ${err.line}, pos ${err.pos}: ${err.message}`);
+}
+```

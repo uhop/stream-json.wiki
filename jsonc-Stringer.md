@@ -85,3 +85,24 @@ pipeline.on('data', chunk => (result += chunk));
 pipeline.on('end', () => console.log(result));
 // Comments and whitespace are preserved in the output
 ```
+
+# Web Streams
+
+`jsoncStringer` ships in two substrate-specific entries with the same factory shape:
+
+- **Node** — `stream-json/jsonc/stringer.js`. Has `asStream` (Node Duplex) and `asWebStream` (Web `{readable, writable}` pair).
+- **Web** — `stream-json/web/jsonc/stringer.js`. Has `asWebStream` only. Pulls in no Node-stream imports.
+
+Both factories return the same flushable, so `chain` on either substrate auto-wraps it.
+
+```js
+// Web
+import {chain} from 'stream-chain/web';
+import {parser as jsoncParser} from 'stream-json/web/jsonc/parser.js';
+import {stringer as jsoncStringer} from 'stream-json/web/jsonc/stringer.js';
+
+const pipeline = chain([source, jsoncParser(), jsoncStringer()]);
+let result = '';
+for await (const chunk of pipeline.readable) result += chunk;
+console.log(result);
+```

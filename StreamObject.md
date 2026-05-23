@@ -73,3 +73,30 @@ let objectCounter = 0;
 pipeline.on('data', () => ++objectCounter);
 pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
+
+# Web Streams
+
+`streamObject` ships in two substrate-specific entries with the same factory shape:
+
+- **Node** — `stream-json/streamers/stream-object.js`. Has `asStream`, `asWebStream`, `withParser`, `withParserAsStream`, `withParserAsWebStream`.
+- **Web** — `stream-json/web/streamers/stream-object.js`. Has `asWebStream`, `withParser`, `withParserAsWebStream`. Pulls in no Node-stream imports.
+
+Both factories return the same flushable, so `chain` on either substrate auto-wraps it. Use `chain` from `stream-chain` on Node and from `stream-chain/web` on Web.
+
+```js
+// Web
+import {chain} from 'stream-chain/web';
+import {parser} from 'stream-json/web/parser.js';
+import {streamObject} from 'stream-json/web/streamers/stream-object.js';
+
+const pipeline = chain([source, parser(), streamObject()]);
+for await (const {key, value} of pipeline.readable) console.log(key, value);
+```
+
+Or the parser-included shortcut:
+
+```js
+const {readable, writable} = streamObject.withParserAsWebStream();
+sourceReadable.pipeTo(writable);
+for await (const item of readable) console.log(item);
+```

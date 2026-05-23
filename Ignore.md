@@ -39,3 +39,23 @@ Same as [Replace](Replace):
 - `ignore.asStream(options)` — returns a `Duplex` stream (object-mode both sides) for `.pipe()` usage.
 - `ignore.withParser(options)` — creates a `parser() + ignore()` pipeline.
 - `ignore.withParserAsStream(options)` — same, wrapped as a Duplex stream.
+
+# Web Streams
+
+`ignore` ships in two substrate-specific entries with the same factory shape:
+
+- **Node** — `stream-json/filters/ignore.js`. Has `asStream`, `asWebStream`, `withParser`, `withParserAsStream`, `withParserAsWebStream`.
+- **Web** — `stream-json/web/filters/ignore.js`. Has `asWebStream`, `withParser`, `withParserAsWebStream`. Pulls in no Node-stream imports.
+
+Both factories return the same flushable, so `chain` on either substrate auto-wraps it. Use `chain` from `stream-chain` on Node and from `stream-chain/web` on Web.
+
+```js
+// Web
+import {chain} from 'stream-chain/web';
+import {parser} from 'stream-json/web/parser.js';
+import {ignore} from 'stream-json/web/filters/ignore.js';
+import {streamArray} from 'stream-json/web/streamers/stream-array.js';
+
+const pipeline = chain([source, parser.asWebStream(), ignore({filter: /\bmeta\b/i}), streamArray()]);
+for await (const item of pipeline.readable) console.log(item);
+```

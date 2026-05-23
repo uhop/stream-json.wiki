@@ -56,3 +56,28 @@ const pipeline = chain([fs.createReadStream('sample.json'), verifier.asStream()]
 
 pipeline.on('error', error => console.log(error));
 ```
+
+# Web Streams
+
+`verifier` ships in two substrate-specific entries with the same factory shape:
+
+- **Node** — `stream-json/utils/verifier.js`. Has `asStream` (Node Duplex) and `asWebStream` (Web `{readable, writable}` pair).
+- **Web** — `stream-json/web/utils/verifier.js`. Has `asWebStream` only. Pulls in no Node-stream imports.
+
+Both factories return the same flushable, so `chain` on either substrate auto-wraps it. Errors propagate via the readable stream — `await` the pipe to surface them.
+
+```js
+// Web
+import {chain} from 'stream-chain/web';
+import verifier from 'stream-json/web/utils/verifier.js';
+
+const pipeline = chain([source, verifier()]);
+try {
+  for await (const _ of pipeline.readable) {
+    // Verifier produces no output; just drain the readable to completion.
+  }
+  console.log('Valid JSON');
+} catch (err) {
+  console.error(`Invalid at line ${err.line}, pos ${err.pos}: ${err.message}`);
+}
+```

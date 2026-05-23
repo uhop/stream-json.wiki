@@ -64,3 +64,18 @@ The same value as the default export — provided as a named mirror so it compos
 ```js
 import {parserStream, parser} from 'stream-json';
 ```
+
+# Web entry
+
+For Web Streams substrate, `stream-json/web` mirrors the main entry. The default export is `parserWebStream`, a shortcut for [`parser.asWebStream(options)`](Parser#web-streams) that returns a `{readable, writable}` pair. The named export `parser` is the underlying [parser](Parser) factory from `stream-json/web/parser.js`.
+
+```js
+import parserWebStream from 'stream-json/web';
+import {parser} from 'stream-json/web';
+
+const {readable, writable} = parserWebStream();
+sourceReadable.pipeTo(writable);
+for await (const tok of readable) console.log(tok);
+```
+
+The Web entry pulls in no Node-stream imports — safe for browser bundles.

@@ -95,6 +95,31 @@ In many real cases, while files are huge, individual data items can fit in memor
 
 Alias of the factory function.
 
+### `jsonlParser.checkedParse(input [, reviver [, errorIndicator]])`
+
+Parses a single JSON line and returns the parsed value, or the `errorIndicator` (or its return value) on a parse failure. Exposed as a named export for direct use:
+
+```js
+import {checkedParse} from 'stream-json/jsonl/parser.js';
+
+const value = checkedParse('{"a":1}');
+// value === {a: 1}
+
+const dropped = checkedParse('{not json', /* reviver */ undefined, /* errorIndicator */ null);
+// dropped === null  (parse error → fallback)
+
+const transformed = checkedParse('{also broken', undefined, (err, input) => `<err:${err.name}>`);
+// transformed === '<err:SyntaxError>'  (function indicator returns its result)
+```
+
+Arguments:
+
+- `input` — the JSON string to parse.
+- `reviver` _(optional)_ — `JSON.parse()` reviver.
+- `errorIndicator` _(optional)_ — fallback on parse error. If a function, it is called as `errorIndicator(error, input, reviver)` and its return value is used; otherwise the value itself is returned. If omitted, parse errors propagate.
+
+This is the same per-line parser used internally by `jsonl/Parser` when `errorIndicator` (or `checkErrors`) is set; the named export lets you reuse it standalone.
+
 ### `jsonlParser.asStream(options)`
 
 Returns a `Duplex` stream suitable for `.pipe()` usage:
@@ -110,4 +135,22 @@ const pipeline = chain([fs.createReadStream('sample.jsonl'), jsonlParser.asStrea
 let objectCounter = 0;
 pipeline.on('data', () => ++objectCounter);
 pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
+```
+
+# Web Streams
+
+`jsonlParser` ships in two substrate-specific entries with the same factory shape:
+
+- **Node** — `stream-json/jsonl/parser.js`. Has `asStream` (Node Duplex) and `asWebStream` (Web `{readable, writable}` pair).
+- **Web** — `stream-json/web/jsonl/parser.js`. Has `asWebStream` only. Pulls in no Node-stream imports.
+
+Both factories return the same generator pipeline, so `chain` on either substrate auto-wraps it.
+
+```js
+// Web
+import {chain} from 'stream-chain/web';
+import jsonlParser from 'stream-json/web/jsonl/parser.js';
+
+const pipeline = chain([source, jsonlParser()]);
+for await (const {key, value} of pipeline.readable) console.log(key, value);
 ```

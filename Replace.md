@@ -117,3 +117,22 @@ let objectCounter = 0;
 pipeline.on('data', data => data.name === 'startObject' && ++objectCounter);
 pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 ```
+
+# Web Streams
+
+`replace` ships in two substrate-specific entries with the same factory shape:
+
+- **Node** — `stream-json/filters/replace.js`. Has `asStream`, `asWebStream`, `withParser`, `withParserAsStream`, `withParserAsWebStream`.
+- **Web** — `stream-json/web/filters/replace.js`. Has `asWebStream`, `withParser`, `withParserAsWebStream`. Pulls in no Node-stream imports.
+
+Both factories return the same flushable, so `chain` on either substrate auto-wraps it. Use `chain` from `stream-chain` on Node and from `stream-chain/web` on Web.
+
+```js
+// Web
+import {chain} from 'stream-chain/web';
+import {parser} from 'stream-json/web/parser.js';
+import {replace} from 'stream-json/web/filters/replace.js';
+
+const pipeline = chain([source, parser.asWebStream(), replace({filter: /\bmeta\b/i, replacement: [{name: 'nullValue', value: null}]})]);
+for await (const tok of pipeline.readable) console.log(tok);
+```

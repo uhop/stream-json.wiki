@@ -65,3 +65,34 @@ const pipeline = chain([fs.createReadStream('sample.jsonl'), jsonlParser.asStrea
 ```
 
 The code above roundtrips data from `sample.jsonl`.
+
+# Web Streams
+
+`jsonlStringer` ships in two substrate-specific entries:
+
+- **Node** — `stream-json/jsonl/stringer.js`. `jsonlStringer()` is itself a `Transform` stream (as before). `jsonlStringer.asWebStream(options)` returns a Web `TransformStream<T, string>` (delegates to `stream-chain/jsonl/stringerWebStream`).
+- **Web** — `stream-json/web/jsonl/stringer.js`. The factory itself returns a Web `TransformStream<T, string>`. Pulls in no Node-stream imports.
+
+The Web variant supports additional options: `separator` (default `'\n'`), `prefix`, `suffix`, `space`, `emptyValue`, plus `strategy` / `writableStrategy` / `readableStrategy` for `QueuingStrategy` configuration.
+
+```js
+// Web
+import jsonlStringer from 'stream-json/web/jsonl/stringer.js';
+
+const ts = jsonlStringer();
+objectSource.pipeTo(ts.writable);
+let result = '';
+for await (const chunk of ts.readable) result += chunk;
+console.log(result);
+```
+
+Or paired with the Web JSONL parser via `chain`:
+
+```js
+import {chain} from 'stream-chain/web';
+import jsonlParser from 'stream-json/web/jsonl/parser.js';
+import jsonlStringer from 'stream-json/web/jsonl/stringer.js';
+
+const pipeline = chain([source, jsonlParser(), ({value}) => value, jsonlStringer()]);
+for await (const chunk of pipeline.readable) console.log(chunk);
+```

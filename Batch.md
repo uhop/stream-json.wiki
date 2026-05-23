@@ -43,7 +43,7 @@ Alias of the factory function.
 
 ### `batch.asStream(options)`
 
-Returns a `Transform` stream suitable for `.pipe()` usage.
+Returns a `Transform` stream suitable for `.pipe()` usage. The returned stream has a `_batchSize` property attached.
 
 ```js
 const batch = require('stream-json/utils/batch.js');
@@ -51,4 +51,28 @@ const batch = require('stream-json/utils/batch.js');
 
 const pipeline = chain([fs.createReadStream('sample.json'), streamArray.withParser(), batch({batchSize: 100})]);
 // ...
+```
+
+### `batch.asWebStream(options)`
+
+Returns a `{readable, writable}` pair suitable for Web Streams. The pair has a `_batchSize` property attached for parity with `asStream`.
+
+# Web Streams
+
+`batch` ships in two substrate-specific entries with the same factory shape:
+
+- **Node** — `stream-json/utils/batch.js`. Has `asStream` (Node Duplex) and `asWebStream` (Web pair). Both attach `_batchSize` to the returned object.
+- **Web** — `stream-json/web/utils/batch.js`. Has `asWebStream` only. Pulls in no Node-stream imports.
+
+Both factories return the same flushable, so `chain` on either substrate auto-wraps it.
+
+```js
+// Web
+import {chain} from 'stream-chain/web';
+import {parser} from 'stream-json/web/parser.js';
+import {streamArray} from 'stream-json/web/streamers/stream-array.js';
+import batch from 'stream-json/web/utils/batch.js';
+
+const pipeline = chain([source, parser(), streamArray(), batch({batchSize: 100})]);
+for await (const arr of pipeline.readable) console.log('Batch size:', arr.length);
 ```

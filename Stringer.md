@@ -80,3 +80,25 @@ const fs = require('fs');
 
 const pipeline = chain([fs.createReadStream('sample.json'), parser(), pick({filter: 'data'}), stringer()]);
 ```
+
+# Web Streams
+
+`stringer` ships in two substrate-specific entries with the same factory shape:
+
+- **Node** — `stream-json/stringer.js`. Has `asStream` (Node Duplex) and `asWebStream` (Web `{readable, writable}` pair).
+- **Web** — `stream-json/web/stringer.js`. Has `asWebStream` only. Pulls in no Node-stream imports.
+
+Both factories return the same flushable, so `chain` on either substrate auto-wraps it. Use `chain` from `stream-chain` on Node and from `stream-chain/web` on Web.
+
+```js
+// Web
+import {chain} from 'stream-chain/web';
+import {parser} from 'stream-json/web/parser.js';
+import {pick} from 'stream-json/web/filters/pick.js';
+import {stringer} from 'stream-json/web/stringer.js';
+
+const pipeline = chain([source, parser(), pick({filter: 'data'}), stringer()]);
+let result = '';
+for await (const chunk of pipeline.readable) result += chunk;
+console.log(result);
+```
