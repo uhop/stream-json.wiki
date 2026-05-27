@@ -19,7 +19,7 @@ fs.createReadStream('settings.jsonc').pipe(stream);
 
 # API
 
-The module returns a factory function. `jsoncVerifier.asStream()` returns a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream. `jsoncVerifier()` returns a composable function for use in `chain()`.
+The module returns a factory function. `jsoncVerifier.asStream()` returns a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream. `jsoncVerifier()` returns a composable function for use in `chain()`. It uses the same `charCodeAt` validator as the standard [Verifier](Verifier), extended for comments and trailing commas. The named export `jsoncVerifier` is the **raw inner validator** (no `fixUtf8Stream()` front); the default/`verifier` is `gen(fixUtf8Stream(), jsoncVerifier())`.
 
 ## `constructor(options)`
 
@@ -33,11 +33,7 @@ By default, the JSONC Verifier follows a strict JSONC format: standard JSON exte
 
 ### `jsoncVerifier.verifier(options)`
 
-Alias of the factory function.
-
-### `jsoncVerifier.jsoncVerifier(options)`
-
-Alias of the factory function.
+Alias of the factory function (the gen pipeline).
 
 ### `jsoncVerifier.asStream(options)`
 

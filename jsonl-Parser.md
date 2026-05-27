@@ -69,7 +69,7 @@ pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 
 # API
 
-The module returns a factory function. `jsonlParser()` returns a composable function for use in `chain()`. `jsonlParser.asStream()` wraps it as a `Duplex` stream.
+The module returns a factory function. `jsonlParser()` returns a composable function for use in `chain()`. `jsonlParser.asStream()` wraps it as a `Duplex` stream. The named export `jsonlParser` is the **raw per-line parser** — the bare parse function without the `fixUtf8Stream()` + line-splitting front; the default/`parser` is `gen(fixUtf8Stream(), lines(), jsonlParser())`.
 
 In many real cases, while files are huge, individual data items can fit in memory. It is better to work with them as a whole, so they can be inspected. `jsonl/Parser` leverages [JSONL](http://jsonlines.org/) format and returns a stream of JavaScript objects exactly like [StreamValues](./StreamValues).
 

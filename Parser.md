@@ -39,6 +39,8 @@ pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 
 The module exports a `parser` factory function. It produces a rigid token stream whose order is strictly defined — it is impossible to get a token out of sequence. All data items (strings, numbers, even object keys) are streamed in chunks and can be of any size.
 
+The named export `jsonParser` is the **raw inner tokenizer** — the bare `flushable()` state machine without the `fixUtf8Stream()` front. `parser` is `gen(fixUtf8Stream(), jsonParser())`; reach for the raw `jsonParser` only to embed the tokenizer in a custom pipeline that handles cross-chunk UTF-8 itself. The same gen/raw split applies to the JSONC parser (`jsoncParser`), the JSONL parser (`jsonlParser`), and the verifiers (`jsonVerifier`/`jsoncVerifier`).
+
 When individual data items fit in memory, the parser can pack them into single tokens for easier inspection.
 
 ## `parser(options)`

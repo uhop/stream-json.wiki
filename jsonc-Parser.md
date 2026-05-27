@@ -31,7 +31,7 @@ In addition to all [standard parser tokens](Parser#token-types), the JSONC parse
 
 ## `jsoncParser(options)`
 
-The factory function. Returns a composable function for use in `chain()`:
+The factory function. Returns a composable function for use in `chain()`. The JSONC parser uses the same `charCodeAt` tokenizer as the standard [Parser](Parser); the named export `jsoncParser` is the **raw inner tokenizer** (no `fixUtf8Stream()` front), and the default/`parser` is `gen(fixUtf8Stream(), jsoncParser())`:
 
 ```js
 const {chain} = require('stream-chain');
