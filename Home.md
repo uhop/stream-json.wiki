@@ -218,6 +218,28 @@ Streamers go after the parser and optional filters.
 - [Batch](Batch) — groups items into arrays of a configurable size.
 - [Verifier](Verifier) — validates JSON text; errors include offset, line, and position.
 
+## File I/O (Node-only)
+
+_(Since 3.3.0)_ File-edge components that turn a file path into a `gen()` source / sink so you don't need to bring in `createReadStream` / `createWriteStream`. JSONC variants live under `stream-json/file/jsonc/*`.
+
+- [parseFile](parseFile) — input-edge stage. `pipe(parseFile(), …)(path)` produces the standard `{name, value}` token stream from a file.
+- [verifyFile](verifyFile) — standalone async validator: `await verifyFile(path)` resolves on valid input, rejects with `{message, line, pos, offset}` on invalid.
+- [stringerToFile](stringerToFile) — output-edge sink stage. `pipe(…, stringerToFile(path))(input)` writes the stringer output straight to disk.
+
+  ```js
+  import {parseFile} from 'stream-json/file/parser.js';
+  import {stringerToFile} from 'stream-json/file/stringer.js';
+  import {pipe} from 'stream-json/utils/pipe.js';
+  import {drain} from 'stream-json/utils/drain.js';
+
+  // file → tokens → file
+  await drain(pipe(parseFile(), stringerToFile('out.json'))('in.json'));
+  ```
+
+  Measured numbers (Intel i3‑10110U, Node 26, 100 KB JSON):
+  - Realistic parse-with-work (counter inside the pipeline; `bench/parse-count.js`): the new code is **~68% faster** than the idiomatic chain with `on('data')` (9.4 ms vs 15.8 ms). gen() and chain() executors are within noise of each other.
+  - Round-trip (`bench/file-roundtrip.js`): the merged path is **~1.6× faster** than the idiomatic chain with `createReadStream` / `createWriteStream`.
+
 ## JSONL
 
 Efficient [JSONL](http://jsonlines.org/) support:
