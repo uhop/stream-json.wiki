@@ -1,6 +1,6 @@
 This is a streaming JSONC (JSON with Comments) parser. It is a fork of the standard [Parser](Parser) with support for single-line (`//`) and multi-line (`/* */`) comments, trailing commas in arrays and objects, and optional whitespace tokens. See the [JSONC specification](https://jsonc.org/).
 
-It produces the same SAX-like token stream as the standard parser, plus two additional token types: `whitespace` and `comment`.
+It produces the same SAX-like token stream as the standard parser, plus the `whitespace` and `comment` token types and an optional `comma` token (see [Options](#options)).
 
 All existing components (filters, streamers, assembler, etc.) are compatible with the JSONC parser — they simply ignore tokens they don't recognize.
 
@@ -19,10 +19,11 @@ pipeline.on('data', token => console.log(token));
 
 In addition to all [standard parser tokens](Parser#token-types), the JSONC parser emits:
 
-| Token name   | Value                             | Meaning                              |
-| ------------ | --------------------------------- | ------------------------------------ |
-| `whitespace` | the whitespace characters         | contiguous whitespace between tokens |
-| `comment`    | full comment including delimiters | `// ...\n` or `/* ... */`            |
+| Token name   | Value                             | Meaning                                                         |
+| ------------ | --------------------------------- | --------------------------------------------------------------- |
+| `whitespace` | the whitespace characters         | contiguous whitespace between tokens                            |
+| `comment`    | full comment including delimiters | `// ...\n` or `/* ... */`                                       |
+| `comma`      | —                                 | a `,` (separator or trailing); emitted only with `streamCommas` |
 
 - `//` comment values include the end-of-line character(s). At EOF without a trailing newline, the value has no EOL.
 - `/* */` comment values include the `/*` and `*/` delimiters.
@@ -56,6 +57,7 @@ Plus JSONC-specific options:
 
 - `streamWhitespace` — emit `whitespace` tokens. Default: `true`. Set to `false` to skip whitespace tokens (behaves like the standard parser for whitespace).
 - `streamComments` — emit `comment` tokens. Default: `true`. Set to `false` to silently consume comments without emitting tokens.
+- `streamCommas` — emit a valueless `comma` token at the position of every comma (separator or trailing). Default: `false`. Turn it on for faithful round-trip editing: it lets the [JSONC Stringer](jsonc-Stringer) reproduce comma placement exactly — including trailing commas — via its `useCommas` option. Off by default because commas are structural: normal processing doesn't need them and the stringer auto-inserts separators.
 
 ## Static methods and properties
 
@@ -78,16 +80,16 @@ pipeline.on('data', token => console.log(token));
 
 ## Trailing commas
 
-The JSONC parser accepts trailing commas in arrays and objects without error:
+The JSONC parser accepts trailing commas in arrays and objects without error. By default they are consumed silently (no token). With `streamCommas`, every comma — separator **and** trailing — is surfaced as a valueless `comma` token at its position, so a parse → stringify round-trip can reproduce it faithfully:
 
 ```js
 const {chain} = require('stream-chain');
 const {parser: jsoncParser} = require('stream-json/jsonc/parser.js');
 const {Readable} = require('node:stream');
 
-const pipeline = chain([Readable.from(['{"a": 1, "b": [2, 3,],}']), jsoncParser()]);
+const pipeline = chain([Readable.from(['{"a": 1, "b": [2, 3,],}']), jsoncParser({streamCommas: true})]);
 
-pipeline.on('data', token => console.log(token.name));
+pipeline.on('data', token => console.log(token.name)); // emits `comma` tokens, including the two trailing ones
 ```
 
 ## Suppressing whitespace and comments

@@ -261,18 +261,7 @@ fs.createReadStream('data.jsonl').pipe(jsonlParser.asStream({errorIndicator: nul
 | `new JsonlParser(options)`        | `jsonlParser.asStream(options)` |
 | _(in chain)_ `JsonlParser.make()` | `jsonlParser()`                 |
 
-**stream-chain vs stream-json JSONL parser:**
-
-| Feature                           | `stream-chain/jsonl/parser` | `stream-json/jsonl/parser` |
-| --------------------------------- | --------------------------- | -------------------------- |
-| `reviver`                         | ✅                          | ✅                         |
-| `ignoreErrors` (boolean)          | ✅                          | —                          |
-| `errorIndicator` (function/value) | —                           | ✅                         |
-| `checkErrors`                     | —                           | ✅                         |
-| `checkedParse()` static           | —                           | ✅                         |
-| Output format                     | `{key, value}`              | `{key, value}`             |
-
-If you only need `reviver` and optionally `ignoreErrors`, use `stream-chain` directly.
+**stream-chain vs stream-json JSONL parser:** as of stream-chain 4.2.1 these are the same parser — `stream-json/jsonl/parser` is a thin re-export of `stream-chain/jsonl/parser`, with an identical feature set (`reviver`, `errorIndicator`, `ignoreErrors`, `checkErrors`) and `{key, value}` output. Use `stream-chain` directly; stream-json's JSONL is deprecated and slated for removal in a future major.
 
 ## jsonl/Stringer
 

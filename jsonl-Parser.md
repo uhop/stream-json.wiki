@@ -1,6 +1,6 @@
 _(Since 1.6.0)_ This is a convenience component for parsing large [JSONL](http://jsonlines.org/) (AKA [NDJSON](http://ndjson.org/)) files. It consumes text and produces a stream of JavaScript objects. It is always the first in a pipe chain being directly fed with text from a file, a socket, the standard input, or any other text stream.
 
-> **⚠️ Deprecated — use [`stream-chain/jsonl/parser`](https://github.com/uhop/stream-chain/wiki/jsonl-parser) instead.** As of stream-chain 4.2.0 this module is a thin re-export of stream-chain's JSONL parser, with the identical `{key, value}` output and the full `reviver` / `errorIndicator` / `checkedParse` API (plus `ignoreErrors`). stream-json is a JSON **token** library; JSONL yields whole objects per line and belongs in stream-chain alongside the other substrate components, so stream-json's JSONL is **slated for removal in a future major version**. Migrate now by importing from `stream-chain` directly. For reading JSONL **files** directly with bounded memory, stream-chain also ships file components — use `parseFile()` from `stream-chain/jsonl/file/parser.js` (an async block reader producing `{key, value}` objects) instead of wiring a file stream into the parser.
+> **⚠️ Deprecated — use [`stream-chain/jsonl/parser`](https://github.com/uhop/stream-chain/wiki/jsonl-parser) instead.** As of stream-chain 4.2.1 this module is a thin re-export of stream-chain's JSONL parser, with the identical `{key, value}` output and the full `reviver` / `errorIndicator` API (plus `ignoreErrors`). stream-json is a JSON **token** library; JSONL yields whole objects per line and belongs in stream-chain alongside the other substrate components, so stream-json's JSONL is **slated for removal in a future major version**. Migrate now by importing from `stream-chain` directly. For reading JSONL **files** directly with bounded memory, stream-chain also ships file components — use `parseFile()` from `stream-chain/jsonl/file/parser.js` (an async block reader producing `{key, value}` objects) instead of wiring a file stream into the parser.
 
 Functionally, `jsonl/Parser` replaces a combination of [Parser](Parser) with `jsonStreaming` set to `true`, which immediately follows by [StreamValues](StreamValues). The only reason for its existence is improved performance.
 
@@ -94,31 +94,6 @@ In many real cases, while files are huge, individual data items can fit in memor
 ### `jsonlParser.parser(options)`
 
 Alias of the factory function.
-
-### `jsonlParser.checkedParse(input [, reviver [, errorIndicator]])`
-
-Parses a single JSON line and returns the parsed value, or the `errorIndicator` (or its return value) on a parse failure. Exposed as a named export for direct use:
-
-```js
-import {checkedParse} from 'stream-json/jsonl/parser.js';
-
-const value = checkedParse('{"a":1}');
-// value === {a: 1}
-
-const dropped = checkedParse('{not json', /* reviver */ undefined, /* errorIndicator */ null);
-// dropped === null  (parse error → fallback)
-
-const transformed = checkedParse('{also broken', undefined, (err, input) => `<err:${err.name}>`);
-// transformed === '<err:SyntaxError>'  (function indicator returns its result)
-```
-
-Arguments:
-
-- `input` — the JSON string to parse.
-- `reviver` _(optional)_ — `JSON.parse()` reviver.
-- `errorIndicator` _(optional)_ — fallback on parse error. If a function, it is called as `errorIndicator(error, input, reviver)` and its return value is used; otherwise the value itself is returned. If omitted, parse errors propagate.
-
-This is the same per-line parser used internally by `jsonl/Parser` when `errorIndicator` (or `checkErrors`) is set; the named export lets you reuse it standalone.
 
 ### `jsonlParser.asStream(options)`
 

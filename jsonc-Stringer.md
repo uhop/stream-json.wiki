@@ -1,6 +1,6 @@
-This is a JSONC stringer that converts a token stream (including `whitespace` and `comment` tokens from the [JSONC Parser](jsonc-Parser)) back into JSONC text.
+This is a JSONC stringer that converts a token stream (including `whitespace`, `comment`, and `comma` tokens from the [JSONC Parser](jsonc-Parser)) back into JSONC text.
 
-Base tokens are handled identically to [Stringer](Stringer). Whitespace and comment tokens are output verbatim.
+Base tokens are handled identically to [Stringer](Stringer). Whitespace and comment tokens are output verbatim; with `useCommas`, `comma` tokens are rendered too.
 
 # Introduction
 
@@ -45,6 +45,10 @@ All standard [Stringer options](Stringer#options) are supported:
 - `useValues`, `useKeyValues`, `useStringValues`, `useNumberValues`
 - `makeArray`
 
+Plus a JSONC-specific option:
+
+- `useCommas` — render streamed `comma` tokens (from the parser's `streamCommas`) as `,` instead of auto-generating separators. Default: `false`. A separator is still auto-inserted before a value when no `comma` token preceded it, so the output stays valid even if a comma was dropped by an upstream transform.
+
 ## Static methods and properties
 
 ### `jsoncStringer.stringer(options)`
@@ -69,7 +73,7 @@ pipeline.on('end', () => console.log(result));
 
 ## Round-tripping
 
-When used with the JSONC parser, the stringer preserves whitespace and comments. Commas and colons are auto-inserted by the stringer, so their exact placement may differ from the original. Trailing commas are normalized away.
+When used with the JSONC parser, the stringer preserves whitespace and comments. By default, commas are auto-inserted by the stringer, so their placement may differ from the original and trailing commas are normalized away. For byte-faithful round-trips — e.g. streaming edits of large JSONC files that don't fit in memory — parse with `streamCommas: true` and stringify with `useCommas: true`; commas (including trailing commas) are then reproduced exactly at their original positions. Colons are always auto-inserted.
 
 ```js
 const {chain} = require('stream-chain');
