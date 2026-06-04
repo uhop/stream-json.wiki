@@ -54,6 +54,12 @@ import {streamArray} from 'stream-json/streamers/stream-array.js';
 import chain from 'stream-chain';
 ```
 
+# Search
+
+🔍 **[Search the wiki](https://github.com/search?q=repo%3Auhop%2Fstream-json&type=wikis)** &mdash; full-text search over every page (titles and body text).
+
+> The link opens GitHub's search with the box already filled in as `repo:uhop/stream-json` and the **Wikis** tab selected. Type your terms _after_ the existing text &mdash; e.g. `repo:uhop/stream-json StreamArray`. **Keep the `repo:uhop/stream-json` part** &mdash; it scopes the search to this wiki; deleting it searches all of GitHub instead. Search is case-insensitive; wrap multi-word phrases in quotes (`"JSON Streaming"`). A GitHub wiki can't host an in-page search box, so this is the native way to search.
+
 # Documentation
 
 Overview and cheat sheet. Click component names for detailed API docs and examples.
