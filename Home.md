@@ -56,9 +56,28 @@ import chain from 'stream-chain';
 
 # Search
 
-🔍 **[Search the wiki](https://github.com/search?q=repo%3Auhop%2Fstream-json&type=wikis)** &mdash; full-text search over every page (titles and body text).
+A GitHub wiki can't host an in-page search box (the page's Content-Security-Policy blocks it), so search lives _beside_ the wiki. Two ways, best first.
 
-> The link opens GitHub's search with the box already filled in as `repo:uhop/stream-json` and the **Wikis** tab selected. Type your terms _after_ the existing text &mdash; e.g. `repo:uhop/stream-json StreamArray`. **Keep the `repo:uhop/stream-json` part** &mdash; it scopes the search to this wiki; deleting it searches all of GitHub instead. Search is case-insensitive; wrap multi-word phrases in quotes (`"JSON Streaming"`). A GitHub wiki can't host an in-page search box, so this is the native way to search.
+## Instant search (save a bookmark &mdash; recommended)
+
+Save this one-time bookmarklet and a real search box is a click away on every page &mdash; with relevance ranking and deep links that scroll to **and highlight** the matching section. It's powered by [wiki-search](https://github.com/uhop/wiki-search): the bookmark is a thin launcher (no data, no tracking) that opens a small search app hosted on its own origin.
+
+**Install it once:**
+
+1. Add any page to your bookmarks (e.g. bookmark this page, or right-click the bookmarks bar &rarr; _Add bookmark…_).
+2. **Edit** that bookmark and replace its **URL/address** with the snippet below. Give it a name like _Search stream-json wiki_.
+
+   ```text
+   javascript:(()%20%3D%3E%20%7B%20const%20APP%20%3D%20'https%3A%2F%2Fuhop.github.io%2Fwiki-search%2Fapp%2F'%3B%20const%20m%20%3D%20location.href.match(%2Fgithub%5C.com%5C%2F(%5B%5E%2F%5D%2B)%5C%2F(%5B%5E%2F%5D%2B)%5C%2Fwiki%2F)%3B%20const%20url%20%3D%20APP%20%2B%20(m%20%3F%20(APP.indexOf('%3F')%20%3C%200%20%3F%20'%3F'%20%3A%20'%26')%20%2B%20'wiki%3D'%20%2B%20m%5B1%5D%20%2B%20'%2F'%20%2B%20m%5B2%5D%20%3A%20'')%3B%20const%20w%20%3D%20window.open(url%2C%20'wiki-search'%2C%20'popup%2Cwidth%3D560%2Cheight%3D720')%3B%20if%20(!w)%20alert('wiki-search%3A%20allow%20pop-ups%20for%20this%20site%2C%20then%20click%20the%20bookmark%20again.')%3B%20%7D)()%3B
+   ```
+
+3. Open any page of **this wiki** and click the bookmark. A small search window pops up, scoped to stream-json. (Allow pop-ups for `github.com` if your browser asks.)
+
+> The bookmark auto-detects whichever GitHub wiki you're viewing, so the same one works on every wiki that ships a wiki-search index. It needs a browser that runs `javascript:` bookmarks (all desktop browsers; most mobile browsers don't).
+
+## No-install fallback &mdash; GitHub search
+
+🔍 **[Search the wiki](https://github.com/search?q=repo%3Auhop%2Fstream-json&type=wikis)** &mdash; opens GitHub's search pre-filled with `repo:uhop/stream-json` on the **Wikis** tab. Type your terms _after_ the existing text (e.g. `repo:uhop/stream-json StreamArray`) and **keep the `repo:uhop/stream-json` part** &mdash; it scopes the search to this wiki; deleting it searches all of GitHub. Case-insensitive; quote multi-word phrases (`"JSON Streaming"`).
 
 # Documentation
 
