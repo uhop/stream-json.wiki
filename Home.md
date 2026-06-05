@@ -56,7 +56,7 @@ import chain from 'stream-chain';
 
 # Search
 
-🔍 **[Search this wiki](https://uhop.github.io/wiki-search/app/?wiki=uhop/stream-json)** &mdash; ranked, deep-linked search via [wiki-search](https://github.com/uhop/wiki-search). Fallback: [GitHub wiki search](https://github.com/search?q=repo%3Auhop%2Fstream-json&type=wikis).
+🔍 **[Search this wiki](https://uhop.github.io/wiki-search/app/?wiki=uhop/stream-json)** &mdash; ranked, deep-linked search via [wiki-search](https://github.com/uhop/wiki-search); [install the bookmarklet](https://uhop.github.io/wiki-search/) to search in place. Fallback: [GitHub wiki search](https://github.com/search?q=repo%3Auhop%2Fstream-json&type=wikis).
 
 # Documentation
 

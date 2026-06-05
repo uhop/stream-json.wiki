@@ -892,7 +892,7 @@
       "title": "Dashboard",
       "heading": "Search",
       "anchor": "search",
-      "text": "🔍 Search the wiki &mdash; full-text search over every page (titles and body text). The link opens GitHub's search with the box already filled in as repo:uhop/stream-json and the Wikis tab selected. Type your terms after the existing text &mdash; e.g. repo:uhop/stream-json StreamArray. Keep the repo:uhop/stream-json part &mdash; it scopes the search to this wiki; deleting it searches all of GitHub instead. Search is case-insensitive; wrap multi-word phrases in quotes (\"JSON Streaming\"). A GitHub wiki can't host an in-page search box, so this is the native way to search."
+      "text": "🔍 Search this wiki &mdash; ranked, deep-linked search via wiki-search; install the bookmarklet to search in place. Fallback: GitHub wiki search."
     },
     {
       "id": 111,
