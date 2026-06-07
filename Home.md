@@ -298,6 +298,7 @@ All existing filters, streamers, and utilities are compatible with the JSONC par
 - [Benchmarks](Benchmarks) — micro-benchmarks comparing related components.
 - [Migrating from 1.x to 2.x](Migrating-from-1.x-to-2.x).
 - [Migrating from 0.x to 1.x](Migrating-from-0.x-to-1.x).
+- [Supported runtimes](Supported-runtimes) — Node / Bun / Deno / browser support.
 
 # Credits
 

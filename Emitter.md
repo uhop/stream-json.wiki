@@ -3,7 +3,7 @@
 - **Node** — a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream that emits events via [EventEmitter](https://nodejs.org/api/events.html#class-eventemitter). Subscribe with `.on(name, fn)`.
 - **Web** — an [EventTarget](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget) with a `.writable` [WritableStream](https://developer.mozilla.org/en-US/docs/Web/API/WritableStream) attached. Each token is dispatched as a [CustomEvent](https://developer.mozilla.org/en-US/docs/Web/API/CustomEvent). Subscribe with `.addEventListener(name, ev => ev.detail)`.
 
-Same model — token name as event name, token value as event payload — different runtime APIs. EventTarget and CustomEvent are universal across Node 22+, Bun, Deno, and browsers, so the Web shape needs no polyfill.
+Same model — token name as event name, token value as event payload — different runtime APIs. EventTarget and CustomEvent are universal across modern Node, Bun, Deno, and browsers, so the Web shape needs no polyfill.
 
 # Introduction
 
