@@ -23,7 +23,7 @@ chain([
   zlib.createGunzip(),
   jsonlParser(),
   // select only active values
-  data => (data.value.active ? data.value : null),
+  data => (data.value.active ? data.value : chain.none),
   jsonlStringer(),
   zlib.createGzip(),
   fs.createWriteStream('edited.jsonl.gz')
