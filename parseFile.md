@@ -7,8 +7,8 @@ import {gen} from 'stream-chain/core';
 import {parseFile} from 'stream-json/file/parser.js';
 import {pick} from 'stream-json/filters/pick.js';
 import {streamArray} from 'stream-json/streamers/stream-array.js';
-import {pipe} from 'stream-json/utils/pipe.js';
-import {drain} from 'stream-json/utils/drain.js';
+import {pipe} from 'stream-chain/utils/pipe.js';
+import {drain} from 'stream-chain/utils/drain.js';
 
 const c = pipe(parseFile(), pick({filter: 'items'}), streamArray(), ({value}) => console.log(value));
 await drain(c('data.json'));
@@ -45,8 +45,8 @@ A functional pipeline (`gen(...)`) doesn't auto-start — it's driven by an exte
 - `drain(asyncGen)` consumes the resulting async generator and returns the **last yielded value** (or `undefined` if nothing was yielded). Perfect for sink-terminated pipelines.
 
 ```js
-import {pipe} from 'stream-json/utils/pipe.js';
-import {drain} from 'stream-json/utils/drain.js';
+import {pipe} from 'stream-chain/utils/pipe.js';
+import {drain} from 'stream-chain/utils/drain.js';
 
 await drain(pipe(parseFile() /* … */)('input.json'));
 ```

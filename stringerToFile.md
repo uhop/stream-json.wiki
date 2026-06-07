@@ -5,8 +5,8 @@ _(Since 3.3.0)_ `stringerToFile()` is a Node-only, file-based output-edge sink s
 ```js
 import {parseFile} from 'stream-json/file/parser.js';
 import {stringerToFile} from 'stream-json/file/stringer.js';
-import {pipe} from 'stream-json/utils/pipe.js';
-import {drain} from 'stream-json/utils/drain.js';
+import {pipe} from 'stream-chain/utils/pipe.js';
+import {drain} from 'stream-chain/utils/drain.js';
 
 // file → tokens → file (verbatim)
 await drain(pipe(parseFile(), stringerToFile('out.json'))('in.json'));
@@ -20,7 +20,7 @@ import {stringerToFile} from 'stream-json/file/jsonc/stringer.js';
 
 # How it works
 
-`stringerToFile(path, options)` returns `gen(stringer(options), asyncBlockWriter(path, options))` — an `fList` that drops as the last stage in a `gen([…])` chain. The `asyncBlockWriter` is a flushable: it accumulates the stringer's per-token string output into an in-memory buffer and writes whole `writeBlockSize`-sized blocks to a `FileHandle` via `fh.write`. The handle is closed on the writer's `final()` — which is signaled by passing `none` through the pipe. `pipe(...)` from `stream-json/utils/pipe.js` does the flush after the data pass so the file terminates cleanly without ceremony.
+`stringerToFile(path, options)` returns `gen(stringer(options), asyncBlockWriter(path, options))` — an `fList` that drops as the last stage in a `gen([…])` chain. The `asyncBlockWriter` is a flushable: it accumulates the stringer's per-token string output into an in-memory buffer and writes whole `writeBlockSize`-sized blocks to a `FileHandle` via `fh.write`. The handle is closed on the writer's `final()` — which is signaled by passing `none` through the pipe. `pipe(...)` from `stream-chain/utils/pipe.js` does the flush after the data pass so the file terminates cleanly without ceremony.
 
 # `stringerToFile(path, options?)`
 
