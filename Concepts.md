@@ -10,13 +10,13 @@ And usually you do not want the whole thing in memory at once anyway. There are 
 
 # The idea
 
-You get a stream of *your* objects out of a JSON source too big to hold at once &mdash; one at a time, taking only the part you want. You write a short pipeline (a source, a `parser()`, an optional `pick()`, and a *streamer*), then run your own code on each object it hands you:
+You get a stream of _your_ objects out of a JSON source too big to hold at once &mdash; one at a time, taking only the part you want. You write a short pipeline (a source, a `parser()`, an optional `pick()`, and a _streamer_), then run your own code on each object it hands you:
 
 ```
 file  ->  parser()  ->  pick()?  ->  streamArray() / streamValues()  ->  your objects
 ```
 
-You think about *which parts of the document you want*. The library reads the bytes, parses, assembles objects, and keeps memory flat. (Internally it works on a stream of tokens, but you rarely deal with tokens directly &mdash; see [the token foundation](#the-token-foundation).)
+You think about _which parts of the document you want_. The library reads the bytes, parses, assembles objects, and keeps memory flat. (Internally it works on a stream of tokens, but you rarely deal with tokens directly &mdash; see [the token foundation](#the-token-foundation).)
 
 You assemble these stages with **[chain()](<https://github.com/uhop/stream-chain/wiki/chain()>)** &mdash; a small factory that builds a stream-like processing pipeline from a list of stages. It comes from [stream-chain](https://www.npmjs.com/package/stream-chain), the library `stream-json` is built on, so you already have it (`import chain from 'stream-chain'`).
 
@@ -32,7 +32,7 @@ Streamers are built on the **[Assembler](Assembler)**, which consumes the token 
 
 ## Skip what you don't need: `objectFilter`
 
-Every streamer takes an `objectFilter` &mdash; a predicate checked *during* assembly. Reject an object and it is dropped before it is finished assembling, saving that work. You decide from the part built so far (for example a `type` field near the top of each record) and can stay undecided until the field you need arrives. No tokens involved &mdash; a per-object performance lever; see [StreamBase](StreamBase) and [Performance](Performance).
+Every streamer takes an `objectFilter` &mdash; a predicate checked _during_ assembly. Reject an object and it is dropped before it is finished assembling, saving that work. You decide from the part built so far (for example a `type` field near the top of each record) and can stay undecided until the field you need arrives. No tokens involved &mdash; a per-object performance lever; see [StreamBase](StreamBase) and [Performance](Performance).
 
 # Selecting a part of the document
 
@@ -70,7 +70,7 @@ Everything above rides on a layer you usually do not see: a **token stream**. Th
 
 **The catch: it is one forward pass, in bounded memory.** Anything that needs the whole document at once is out. You cannot globally re-sort or re-arrange a file the way XSLT restructures a tree &mdash; that would mean holding it all. The token tools rewrite each value as it flows past; they do not move data across the stream.
 
-**Tokens flow both ways.** The [Disassembler](Disassembler) turns a JavaScript value *into* a token stream, and the [Stringer](Stringer) turns a token stream back into JSON text. With the parser and filters, that closes the loop: read a huge file, edit it as tokens, and write it back out &mdash; never holding more than a window of it.
+**Tokens flow both ways.** The [Disassembler](Disassembler) turns a JavaScript value _into_ a token stream, and the [Stringer](Stringer) turns a token stream back into JSON text. With the parser and filters, that closes the loop: read a huge file, edit it as tokens, and write it back out &mdash; never holding more than a window of it.
 
 That is the whole foundation: text becomes tokens; tokens are filtered, assembled, generated, and serialized; memory stays flat throughout. The streamers, the Assembler, the filters, the stringer &mdash; every part is an operation on one stream. You already have it; the [Parser](Parser) page has the full token vocabulary when you need it.
 

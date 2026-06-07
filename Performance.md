@@ -11,7 +11,7 @@ Performance here is empirical. Two rules before you trust any number:
 
 # Keep the pipeline short
 
-Every stage is a call, and every *stream* boundary is more than a call. Combine small filters and transforms into one function where you can:
+Every stage is a call, and every _stream_ boundary is more than a call. Combine small filters and transforms into one function where you can:
 
 ```js
 import chain from 'stream-chain';
@@ -26,15 +26,12 @@ chain([
 ]);
 
 // one function, same result
-chain([
-  source,
-  data => (data.key % 2 && data.value.important ? data.value.price * taxRate : chain.none)
-]);
+chain([source, data => (data.key % 2 && data.value.important ? data.value.price * taxRate : chain.none)]);
 ```
 
 Return `chain.none` to drop an item from a function stage &mdash; the one drop signal that works everywhere (`null` only drops at a stream boundary; see [stream-chain](https://github.com/uhop/stream-chain/wiki/defs)).
 
-Reserve *stream* boundaries for stages that emit a varying number of items &mdash; that is where built-in backpressure earns its cost. Between plain per-item transforms, a function call is far cheaper than a stream.
+Reserve _stream_ boundaries for stages that emit a varying number of items &mdash; that is where built-in backpressure earns its cost. Between plain per-item transforms, a function call is far cheaper than a stream.
 
 # Filter early, and cheaply
 
@@ -54,7 +51,7 @@ When you only need the first match, set `{once: true}` on a filter so it stops p
 
 # Tune what the parser emits
 
-[Parser](Parser) emits each scalar two ways by default &mdash; as streamed chunks *and* as a packed value &mdash; so any downstream component finds what it needs. If you consume only one form, turn the other off to cut traffic:
+[Parser](Parser) emits each scalar two ways by default &mdash; as streamed chunks _and_ as a packed value &mdash; so any downstream component finds what it needs. If you consume only one form, turn the other off to cut traffic:
 
 ```js
 import {parser} from 'stream-json';
@@ -64,7 +61,7 @@ parser({packValues: false}); // startString, stringChunk..., endString   (no pac
 parser({streamValues: false}); // stringValue                            (no chunks)
 ```
 
-Know what downstream needs first: filters need packed key values; [Stringer](Stringer) needs chunks unless you switch it to packed values (below). When you do not need token *events*, use `parser()` directly instead of the [main module](Main-module), which decorates the parser with [emit()](<emit()>):
+Know what downstream needs first: filters need packed key values; [Stringer](Stringer) needs chunks unless you switch it to packed values (below). When you do not need token _events_, use `parser()` directly instead of the [main module](Main-module), which decorates the parser with [emit()](<emit()>):
 
 ```js
 import makeParser from 'stream-json';
@@ -76,7 +73,7 @@ parser(); // just the parser, no event machinery
 
 # Assemble only what you need
 
-Every streamer takes an `objectFilter` &mdash; a predicate run *during* assembly, so a rejected object is dropped before it is fully built. It pays off only when the deciding field arrives early; two caveats:
+Every streamer takes an `objectFilter` &mdash; a predicate run _during_ assembly, so a rejected object is dropped before it is fully built. It pays off only when the deciding field arrives early; two caveats:
 
 - If the field you test usually comes last, the whole object is assembled before you can decide &mdash; no saving over filtering afterward.
 - The predicate runs on every update during assembly; if it is expensive, filtering after assembly can be cheaper.
@@ -86,9 +83,12 @@ import chain from 'stream-chain';
 import {streamArray} from 'stream-json/streamers/stream-array.js';
 
 // reject during assembly (when `important` appears early)
-chain([source, streamArray({
-  objectFilter: asm => asm.current?.important === undefined ? undefined : asm.current.important
-})]);
+chain([
+  source,
+  streamArray({
+    objectFilter: asm => (asm.current?.important === undefined ? undefined : asm.current.important)
+  })
+]);
 
 // reject after assembly (when the decision needs the whole object)
 chain([source, streamArray(), data => (data.value.important ? data : chain.none)]);
@@ -111,12 +111,12 @@ For file input or output, the Node-only file edges &mdash; [parseFile](parseFile
 5. Node streams
 6. Web streams
 
-Prefer the leanest a stage actually needs. A plain function handles zero or one output (return the value, or `chain.none` to drop) and even *bounded* fan-out &mdash; return `chain.many([...])`, which is typically faster than a generator. Reach for a generator only when the fan-out is large or unbounded, where its laziness keeps memory flat (`chain.many` holds its outputs in an array). Use a stream only at a real I/O or backpressure edge. The ranking shifts between runtimes and versions, so if a stage is hot, measure the alternatives rather than trust the list.
+Prefer the leanest a stage actually needs. A plain function handles zero or one output (return the value, or `chain.none` to drop) and even _bounded_ fan-out &mdash; return `chain.many([...])`, which is typically faster than a generator. Reach for a generator only when the fan-out is large or unbounded, where its laziness keeps memory flat (`chain.many` holds its outputs in an array). Use a stream only at a real I/O or backpressure edge. The ranking shifts between runtimes and versions, so if a stage is hot, measure the alternatives rather than trust the list.
 
 # Component notes
 
 - **[Replace](Replace) / [Ignore](Ignore).** `Replace` substitutes a matched value with tokens you supply, and can generate keys streamed (`startKey` / `stringChunk` / `endKey`) or packed (`replace({streamKeys: false})` &rarr; `keyValue`). `Ignore` is `Replace` with an empty replacement. Keep the key/value style consistent across the pipeline.
-- **[Stringer](Stringer).** It serializes from value *chunks* by default, so it breaks if an upstream `parser({streamValues: false})` removed them. Switch it to packed values with `useValues` (or `useKeyValues` / `useStringValues` / `useNumberValues`) to match &mdash; keep the whole pipeline on one value style.
+- **[Stringer](Stringer).** It serializes from value _chunks_ by default, so it breaks if an upstream `parser({streamValues: false})` removed them. Switch it to packed values with `useValues` (or `useKeyValues` / `useStringValues` / `useNumberValues`) to match &mdash; keep the whole pipeline on one value style.
 - **[Emitter](Emitter) / [emit()](<emit()>).** Convenience helpers; on a hot path, read tokens directly instead of attaching events:
 
   ```js

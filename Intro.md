@@ -16,12 +16,7 @@ import {streamArray} from 'stream-json/streamers/stream-array.js';
 import fs from 'node:fs';
 
 // data.json: { "meta": {...}, "data": [ {"department": "..."}, ... ] }
-const pipeline = chain([
-  fs.createReadStream('data.json'),
-  parser(),
-  pick({filter: 'data'}),
-  streamArray()
-]);
+const pipeline = chain([fs.createReadStream('data.json'), parser(), pick({filter: 'data'}), streamArray()]);
 
 const byDepartment = {};
 pipeline.on('data', ({value}) => {
@@ -30,7 +25,7 @@ pipeline.on('data', ({value}) => {
 pipeline.on('end', () => console.log(byDepartment));
 ```
 
-Each element arrives as `{key, value}`: `key` is the array index, `value` is the element. If the top level is already the array you want, drop the `pick`. For a big top-level *object*, use [streamObject](StreamObject) instead &mdash; it hands you `{key: propertyName, value}` per property.
+Each element arrives as `{key, value}`: `key` is the array index, `value` is the element. If the top level is already the array you want, drop the `pick`. For a big top-level _object_, use [streamObject](StreamObject) instead &mdash; it hands you `{key: propertyName, value}` per property.
 
 # Straight from a file, without `createReadStream`
 
@@ -45,14 +40,9 @@ import {drain} from 'stream-chain/utils/drain.js';
 
 const byDepartment = {};
 await drain(
-  pipe(
-    parseFile(),
-    pick({filter: 'data'}),
-    streamArray(),
-    ({value}) => {
-      byDepartment[value.department] = (byDepartment[value.department] ?? 0) + 1;
-    }
-  )('data.json')
+  pipe(parseFile(), pick({filter: 'data'}), streamArray(), ({value}) => {
+    byDepartment[value.department] = (byDepartment[value.department] ?? 0) + 1;
+  })('data.json')
 );
 console.log(byDepartment);
 ```
@@ -69,11 +59,7 @@ import {parser} from 'stream-json';
 import {streamValues} from 'stream-json/streamers/stream-values.js';
 import fs from 'node:fs';
 
-const pipeline = chain([
-  fs.createReadStream('events.jsonl'),
-  parser({jsonStreaming: true}),
-  streamValues()
-]);
+const pipeline = chain([fs.createReadStream('events.jsonl'), parser({jsonStreaming: true}), streamValues()]);
 pipeline.on('data', ({value}) => console.log(value));
 ```
 
@@ -97,7 +83,7 @@ Assembler.connectTo(pipeline, {onDone: asm => console.log(asm.current)});
 
 # Skip objects you don't want: `objectFilter`
 
-Every streamer takes an `objectFilter`, checked *during* assembly, so rejected objects are dropped before they are fully built. Keep only the orders:
+Every streamer takes an `objectFilter`, checked _during_ assembly, so rejected objects are dropped before they are fully built. Keep only the orders:
 
 ```js
 chain([
@@ -105,8 +91,7 @@ chain([
   parser(),
   pick({filter: 'data'}),
   streamArray({
-    objectFilter: asm =>
-      asm.current?.type === undefined ? undefined : asm.current.type === 'order'
+    objectFilter: asm => (asm.current?.type === undefined ? undefined : asm.current.type === 'order')
   })
 ]);
 ```
@@ -124,9 +109,7 @@ import {stringerToFile} from 'stream-json/file/stringer.js';
 import {pipe} from 'stream-chain/utils/pipe.js';
 import {drain} from 'stream-chain/utils/drain.js';
 
-await drain(
-  pipe(parseFile(), ignore({filter: 'meta'}), stringerToFile('cleaned.json'))('data.json')
-);
+await drain(pipe(parseFile(), ignore({filter: 'meta'}), stringerToFile('cleaned.json'))('data.json'));
 ```
 
 [Stringer](Stringer) turns the token stream back into JSON text; [Disassembler](Disassembler) goes the other way, turning JavaScript values into tokens to feed such a pipeline.
@@ -144,7 +127,8 @@ import fs from 'node:fs';
 const pipeline = chain([fs.createReadStream('data.json'), parser()]);
 emit(pipeline);
 
-let depth = 0, max = 0;
+let depth = 0,
+  max = 0;
 pipeline.on('startObject', () => (max = Math.max(max, ++depth)));
 pipeline.on('endObject', () => --depth);
 pipeline.on('end', () => console.log('max nesting:', max));
