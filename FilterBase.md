@@ -57,6 +57,7 @@ All filter factories accept an options object with the following properties:
 
 - `once` is a flag. When it is truthy, a filter object will make a selection (depending on its definition of selection) only once. Otherwise, all selections are included. The default: `false`.
   - It can be used as an optimization feature when we know that our stream contains exactly one object we want to do our action on.
+- `maxDepth` is the maximum JSON nesting depth a filter evaluates. When a token is nested deeper than this, the filter throws a `RangeError` instead of matching its path — a guard for untrusted input with unbounded nesting. The default: `1024`. Pass `Infinity` to remove the limit.
 - `replacement` is what should be used instead of skipped objects. Not all filters use this option. Its value can be one of the following types:
   - Function. The filter is applied using `replacement(stack, chunk)`, where `chunk` is a data item being filtered. The function is called in the context of current filter object. It should return an array of semantically valid data items.
   - Otherwise, it is assumed to be a static array of semantically valid data items.
