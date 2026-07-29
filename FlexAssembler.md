@@ -1,3 +1,5 @@
+**Signature:** `tokens` → a JavaScript value — not a stream; a class driven token by token
+
 `FlexAssembler` is like [Assembler](Assembler) but can substitute custom containers (Map, Set, custom classes) at specific paths. It falls back to plain `{}`/`[]` where no rule matches.
 
 # Introduction

@@ -1,3 +1,5 @@
+**Signature:** `tokens` → `tokens`
+
 All provided filters (`pick`, `replace`, `ignore`, `filter`) are built on `filterBase`. It is a factory that produces configurable token-stream filter functions.
 
 `filterBase` operates on token streams produced by a parser or another filter. Filters go after a parser and can be chained.
@@ -59,14 +61,14 @@ All filter factories accept an options object with the following properties:
   - It can be used as an optimization feature when we know that our stream contains exactly one object we want to do our action on.
 - `maxDepth` is the maximum JSON nesting depth a filter evaluates. When a token is nested deeper than this, the filter throws a `RangeError` instead of matching its path — a guard for untrusted input with unbounded nesting. The default: `1024`. Pass `Infinity` to remove the limit.
 - `replacement` is what should be used instead of skipped objects. Not all filters use this option. Its value can be one of the following types:
-  - Function. The filter is applied using `replacement(stack, chunk)`, where `chunk` is a data item being filtered. The function is called in the context of current filter object. It should return an array of semantically valid data items.
-  - Otherwise, it is assumed to be a static array of semantically valid data items.
+  - Function. The filter is applied using `replacement(stack, chunk)`, where `chunk` is a data item being filtered. The function is called in the context of current filter object. It should return an array of tokens (see [Parser](Parser#stream-of-tokens)) forming a semantically valid JSON value.
+  - Otherwise, it is assumed to be a static array of tokens forming a semantically valid JSON value.
   - The default for `replace`: none (the value is removed). Specify `replacement` explicitly to substitute with a different value.
 - Streaming flags control how delayed keys are replayed. Both are for compatibility with `Parser`. See [Parser's options](Parser#options).
   - `streamValues` is assigned first.
   - `streamKeys` is assigned next. When its effective value is falsy, no `startKey`, `stringChunk`, nor `endKey` are produced. Only `keyValue` is issued.
   - The default: `true`.
-- `packKeys` — when `true`, the filter expects packed `keyValue` tokens from upstream. Required by `replace` and `ignore`.
+- `packKeys` — when `true`, the filter expects packed `keyValue` tokens from upstream. The `replace` and `ignore` components require packed keys: property keys are tracked on the stack only when they arrive as `keyValue` tokens (see [Stack and path](#stack-and-path)); unpacked (streamed-only) keys are not tracked, so key-based paths cannot match.
 
 # Important details
 

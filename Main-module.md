@@ -1,3 +1,5 @@
+**Signature:** `text` → `tokens`
+
 The main module's default export is `parserStream` — a shortcut for [`parser.asStream(options)`](Parser) that returns the parser as a `Duplex` stream. The named export `parser` exposes the underlying [parser](Parser) factory.
 
 # Introduction

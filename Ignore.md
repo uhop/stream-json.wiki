@@ -1,11 +1,15 @@
+**Signature:** `tokens` → `tokens`
+
 `Ignore` removes matching subobjects from a token stream entirely. It is built on [FilterBase](FilterBase) and rejects matched values without emitting any replacement tokens.
 
 # Introduction
 
 ```js
-const {ignore} = require('stream-json/filters/ignore.js');
-const {parser} = require('stream-json/parser.js');
-const {streamArray} = require('stream-json/streamers/stream-array.js');
+import {ignore} from 'stream-json/filters/ignore.js';
+import {parser} from 'stream-json/parser.js';
+import {streamArray} from 'stream-json/streamers/stream-array.js';
+import chain from 'stream-chain';
+import fs from 'node:fs';
 
 const pipeline = chain([
   fs.createReadStream('sample.json'),
@@ -17,7 +21,7 @@ const pipeline = chain([
 pipeline.on('data', data => console.log(data));
 ```
 
-The upstream must produce packed keys (`keyValue` tokens) for this filter to work.
+The upstream must produce packed keys (`keyValue` tokens) for this filter to work. See [Replace](Replace) for the anchoring caveats of regexp filters like `/\bmeta\b/i` — it matches at any depth and inside hyphenated keys.
 
 # API
 

@@ -1,3 +1,5 @@
+**Signature:** `text` → nothing — a sink; raises a positional error on invalid input
+
 _(Since 1.2.0)_ This utility is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream. It is based on [Parser](Parser), but its only purpose is to raise an error with an exact location (offset, line, position) when its input is not a valid JSON. Use it to troubleshoot when [Parser](Parser) fails to parse.
 
 # Introduction
@@ -5,9 +7,9 @@ _(Since 1.2.0)_ This utility is a [Writable](https://nodejs.org/api/stream.html#
 The simple example (streaming from a file):
 
 ```js
-const verifier = require('stream-json/utils/verifier.js');
+import verifier from 'stream-json/utils/verifier.js';
 
-const fs = require('fs');
+import fs from 'node:fs';
 
 const stream = verifier.asStream();
 stream.on('error', error => console.log(error));
@@ -15,14 +17,11 @@ stream.on('error', error => console.log(error));
 fs.createReadStream('sample.json').pipe(stream);
 ```
 
-## Backgrounder
+## Why a separate component
 
-While the very first parser (`ClassicParser`) included descriptive errors, which included line and position of a wrong token, it proved to be useless for two reasons:
+[Parser](Parser) itself reports errors without positions: tracking line/position costs real throughput on huge files, and an exact position rarely helps when the file is too large to edit by hand. `Verifier` is the opt-in diagnostic that pays that cost only when needed.
 
-1. Calculating line and position consumed significant resources. Because `stream-json` is used with huge files even a small increase in data processing can waste hours of valuable time.
-2. Usually, the exact position of the error does not help: are you going to edit a file of several terabytes? How?
-
-Yet the non-conformant JSON files can happen in the wild. This utility exists for your peace of mind.
+Typical use is a second pass: when [Parser](Parser) fails on malformed input, re-run the same source through `Verifier` for the exact location. To verify _while_ processing, fork the source into a parallel branch (e.g. with [stream-fork](https://www.npmjs.com/package/stream-fork)) — `Verifier` is a sink: it consumes text and emits nothing.
 
 # API
 
@@ -36,6 +35,19 @@ The module returns a factory function. `verifier.asStream()` returns a [Writable
 
 By default, `Verifier` follows a strict JSON format.
 
+## The error
+
+On malformed input the stream emits `'error'` with positional fields — they are part of the API:
+
+```js
+stream.on('error', error => {
+  error.message; // ERROR at 8 (1, 9): Verifier cannot parse input: unexpected token '}'
+  error.offset; // 8 — 0-based character offset in the input
+  error.line; // 1 — 1-based line number
+  error.pos; // 9 — 1-based position within the line
+});
+```
+
 ## Static methods and properties
 
 ### `verifier.verifier(options)`
@@ -47,10 +59,10 @@ Alias of the factory function.
 Returns a `Writable` stream suitable for `.pipe()` usage:
 
 ```js
-const {chain} = require('stream-chain');
-const verifier = require('stream-json/utils/verifier.js');
+import chain from 'stream-chain';
+import verifier from 'stream-json/utils/verifier.js';
 
-const fs = require('fs');
+import fs from 'node:fs';
 
 const pipeline = chain([fs.createReadStream('sample.json'), verifier.asStream()]);
 

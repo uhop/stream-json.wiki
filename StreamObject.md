@@ -1,24 +1,28 @@
+**Signature:** `tokens` → `{key, value}` items
+
 `StreamObject` assumes that a token stream represents an object and streams out its top-level properties as assembled JavaScript objects.
 
 ```js
-{"a": 1, "b": "a", "c": [], "d": {}, "e": true}
+{"a": 1, "b": "a", "c": [{"lang": "de"}], "d": {"foo": null}, "e": true}
 // StreamObject will produce an object stream:
 {key: 'a', value: 1}
 {key: 'b', value: 'a'}
-{key: 'c', value: []}
-{key: 'd', value: {}}
+{key: 'c', value: [{lang: 'de'}]}
+{key: 'd', value: {foo: null}}
 {key: 'e', value: true}
 ```
 
+Only top-level properties are streamed — nested containers arrive fully assembled as that property's `value`.
+
 As every streamer, it assumes that individual objects can fit in memory, but the whole file, or any other source, should be streamed.
 
-_Warning:_ it cannot be used with a stream of objects produced by a [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) source, or [Pick](Pick) if it picks more than one object.
+_Warning:_ it cannot be used with a stream of objects produced by a [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) source, or [Pick](Pick) if it picks more than one object. For a stream of multiple top-level values use [StreamValues](StreamValues).
 
 # Introduction
 
 ```js
-const {streamObject} = require('stream-json/streamers/stream-object.js');
-const fs = require('fs');
+import {streamObject} from 'stream-json/streamers/stream-object.js';
+import fs from 'node:fs';
 
 const pipeline = fs.createReadStream('sample.json').pipe(streamObject.withParserAsStream());
 
@@ -36,11 +40,11 @@ Being based on [StreamBase](StreamBase), `StreamObject` has no special API.
 `streamObject()` is the factory function. It takes options described above and returns a function for use in `chain()`:
 
 ```js
-const {chain} = require('stream-chain');
-const {parser} = require('stream-json');
-const {streamObject} = require('stream-json/streamers/stream-object.js');
+import chain from 'stream-chain';
+import {parser} from 'stream-json';
+import {streamObject} from 'stream-json/streamers/stream-object.js';
 
-const fs = require('fs');
+import fs from 'node:fs';
 
 const pipeline = chain([fs.createReadStream('sample.json'), parser(), streamObject()]);
 
@@ -64,8 +68,8 @@ Returns a Duplex stream (text-mode writable, object-mode readable) wrapping a `p
 Built with the [withParser()](<withParser()>) utility.
 
 ```js
-const {streamObject} = require('stream-json/streamers/stream-object.js');
-const fs = require('fs');
+import {streamObject} from 'stream-json/streamers/stream-object.js';
+import fs from 'node:fs';
 
 const pipeline = fs.createReadStream('sample.json').pipe(streamObject.withParserAsStream());
 

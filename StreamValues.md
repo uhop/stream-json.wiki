@@ -1,3 +1,5 @@
+**Signature:** `tokens` → `{key, value}` items
+
 `StreamValues` assumes that a token stream represents subsequent values and stream them out one by one.
 
 ```js
@@ -10,7 +12,9 @@
 {key: 4, value: true}
 ```
 
-`StreamValues` is a usual companion for [Pick](Pick), which streams selected subobjects individually.
+`StreamValues` is a usual companion for [Pick](Pick), which streams selected subobjects individually. It is also the standard way to terminate a token stream into a stream of plain JavaScript values — e.g. to hand each one to third-party code.
+
+Each item arrives wrapped as `{key, value}` with `key` a running counter. To get bare values, append a functional stage: `chain([…, streamValues(), data => data.value])`. One caveat: a functional stage that returns `null`/`undefined` drops the item, so keep the wrapper when top-level `null` values matter.
 
 As every streamer, it assumes that individual objects can fit in memory, but the whole file, or any other source, should be streamed.
 
@@ -19,8 +23,8 @@ As every streamer, it assumes that individual objects can fit in memory, but the
 The prelude:
 
 ```js
-const {streamValues} = require('stream-json/streamers/stream-values.js');
-const fs = require('fs');
+import {streamValues} from 'stream-json/streamers/stream-values.js';
+import fs from 'node:fs';
 ```
 
 Take a JSON streaming pipeline and pipe it into the parser:
@@ -50,11 +54,11 @@ Being based on [StreamBase](StreamBase), `StreamValues` has no special API.
 `streamValues()` is the factory function. It takes options described above and returns a function for use in `chain()`:
 
 ```js
-const {chain} = require('stream-chain');
-const {parser} = require('stream-json');
-const {streamValues} = require('stream-json/streamers/stream-values.js');
+import chain from 'stream-chain';
+import {parser} from 'stream-json';
+import {streamValues} from 'stream-json/streamers/stream-values.js';
 
-const fs = require('fs');
+import fs from 'node:fs';
 
 const pipeline = chain([fs.createReadStream('sample.json'), parser(), streamValues()]);
 
@@ -79,8 +83,8 @@ Returns a Duplex stream (text-mode writable, object-mode readable) wrapping a `p
 Built with the [withParser()](<withParser()>) utility.
 
 ```js
-const {streamValues} = require('stream-json/streamers/stream-values.js');
-const fs = require('fs');
+import {streamValues} from 'stream-json/streamers/stream-values.js';
+import fs from 'node:fs';
 
 const pipeline = fs.createReadStream('sample.json').pipe(streamValues.withParserAsStream());
 

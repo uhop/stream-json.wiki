@@ -1,3 +1,5 @@
+**Signature:** `tokens` → `tokens`
+
 `Replace` is a token item filter based on [FilterBase](FilterBase). It replaces matching subobjects in a stream, passing the rest through unchanged. Its filter is not called for subobjects of replaced objects.
 
 Use [Ignore](Ignore) to remove values entirely instead of replacing them.
@@ -5,10 +7,10 @@ Use [Ignore](Ignore) to remove values entirely instead of replacing them.
 # Introduction
 
 ```js
-const {replace} = require('stream-json/filters/replace.js');
-const {streamArray} = require('stream-json/streamers/stream-array.js');
-const {chain} = require('stream-chain');
-const fs = require('fs');
+import {replace} from 'stream-json/filters/replace.js';
+import {streamArray} from 'stream-json/streamers/stream-array.js';
+import chain from 'stream-chain';
+import fs from 'node:fs';
 
 // our data stream consists of items like that:
 // {total: 123456789, meta: {...}, data: [...]}
@@ -19,12 +21,16 @@ const pipeline = chain([fs.createReadStream('sample.json'), replace.withParser({
 pipeline.on('data', data => console.log(data));
 ```
 
+`/\bmeta\b/i` matches a `meta` key at **any** depth — and, since `\b` is a word boundary, also keys like `'-meta'` or `'meta-data'`. Anchor the pattern to say what you mean: `/^meta\b/` matches only the top-level `meta` property, `/^data\.\d+\.meta\b/` a `meta` inside elements of a top-level `data` array. The path is the filter stack joined with `pathSeparator` — see [FilterBase](FilterBase#stack-and-path).
+
 The same example, but we want to replace all `meta` with `0`:
 
 ```js
-const {replace} = require('stream-json/filters/replace.js');
-const {parser} = require('stream-json/parser.js');
-const {streamArray} = require('stream-json/streamers/stream-array.js');
+import {replace} from 'stream-json/filters/replace.js';
+import {parser} from 'stream-json/parser.js';
+import {streamArray} from 'stream-json/streamers/stream-array.js';
+import chain from 'stream-chain';
+import fs from 'node:fs';
 
 const pipeline = chain([
   fs.createReadStream('sample.json'),
@@ -42,9 +48,11 @@ pipeline.on('data', data => console.log(data));
 Like before but we want to remove all `meta` properties entirely — use [Ignore](Ignore) for this:
 
 ```js
-const {ignore} = require('stream-json/filters/ignore.js');
-const {parser} = require('stream-json/parser.js');
-const {streamArray} = require('stream-json/streamers/stream-array.js');
+import {ignore} from 'stream-json/filters/ignore.js';
+import {parser} from 'stream-json/parser.js';
+import {streamArray} from 'stream-json/streamers/stream-array.js';
+import chain from 'stream-chain';
+import fs from 'node:fs';
 
 const pipeline = chain([
   fs.createReadStream('sample.json'),
@@ -76,11 +84,11 @@ See [FilterBase](FilterBase) for full definitions.
 `replace()` is the factory function. It takes options described above and returns a filter function for use in `chain()`:
 
 ```js
-const {chain} = require('stream-chain');
-const {parser} = require('stream-json/parser.js');
-const {replace} = require('stream-json/filters/replace.js');
+import chain from 'stream-chain';
+import {parser} from 'stream-json/parser.js';
+import {replace} from 'stream-json/filters/replace.js';
 
-const fs = require('fs');
+import fs from 'node:fs';
 
 const pipeline = chain([
   fs.createReadStream('sample.json'),
@@ -108,8 +116,8 @@ Returns a Duplex stream (text-mode writable, object-mode readable) wrapping a `p
 Built with the [withParser()](<withParser()>) utility.
 
 ```js
-const {replace} = require('stream-json/filters/replace.js');
-const fs = require('fs');
+import {replace} from 'stream-json/filters/replace.js';
+import fs from 'node:fs';
 
 const pipeline = fs.createReadStream('sample.json').pipe(replace.withParserAsStream({filter: /\bmeta\b/}));
 

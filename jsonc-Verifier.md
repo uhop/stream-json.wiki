@@ -1,3 +1,5 @@
+**Signature:** `text` → nothing — a sink; raises a positional error on invalid input
+
 This utility is a JSONC counterpart of the standard [Verifier](Verifier). Its only purpose is to raise an error with an exact location (offset, line, position) when its input is not valid JSONC. It accepts single-line (`//`) and multi-line (`/* */`) comments and trailing commas in arrays and objects.
 
 Use it to troubleshoot when [jsonc/Parser](jsonc-Parser) fails to parse.
@@ -7,9 +9,9 @@ Use it to troubleshoot when [jsonc/Parser](jsonc-Parser) fails to parse.
 The simple example (streaming from a file):
 
 ```js
-const jsoncVerifier = require('stream-json/jsonc/verifier.js');
+import jsoncVerifier from 'stream-json/jsonc/verifier.js';
 
-const fs = require('fs');
+import fs from 'node:fs';
 
 const stream = jsoncVerifier.asStream();
 stream.on('error', error => console.log(error));
@@ -40,10 +42,10 @@ Alias of the factory function (the gen pipeline).
 Returns a `Writable` stream suitable for `.pipe()` usage:
 
 ```js
-const {chain} = require('stream-chain');
-const jsoncVerifier = require('stream-json/jsonc/verifier.js');
+import chain from 'stream-chain';
+import jsoncVerifier from 'stream-json/jsonc/verifier.js';
 
-const fs = require('fs');
+import fs from 'node:fs';
 
 const pipeline = chain([fs.createReadStream('settings.jsonc'), jsoncVerifier.asStream()]);
 

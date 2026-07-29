@@ -1,3 +1,5 @@
+**Signature:** `tokens` → events — attaches an event API to an existing pipeline
+
 `emit()` wires a token-producing stream into an event-style subscribe API. It ships in two substrate-specific shapes mirroring [Emitter](Emitter):
 
 - **Node** — decorates an existing token-producing Readable in place by attaching a `'data'` listener that re-emits each token's `name` as an EventEmitter event. Returns the same stream so calls can be chained.

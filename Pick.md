@@ -1,14 +1,16 @@
+**Signature:** `tokens` → `tokens`
+
 `Pick` is a token item filter based on [FilterBase](FilterBase). It selects objects from a stream ignoring the rest. Its filter is not called for subobjects of selected objects.
 
-Unless `Pick` selects just one object, it produces a stream of objects similar to [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) supported by [Parser](Parser). Usually, the result is piped through [StreamValues](StreamValues). Other streamers could be unsuitable.
+When `Pick` matches more than one subobject, its output is a sequence of separate sub-trees — structurally the same token stream a [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) source produces. Pipe it through [StreamValues](StreamValues) to get each picked sub-tree as an assembled object. [StreamArray](StreamArray) / [StreamObject](StreamObject) are suitable only when `Pick` selects exactly one array- or object-shaped value.
 
 # Introduction
 
 ```js
-const {pick} = require('stream-json/filters/pick.js');
-const {streamArray} = require('stream-json/streamers/stream-array.js');
-const {chain} = require('stream-chain');
-const fs = require('fs');
+import {pick} from 'stream-json/filters/pick.js';
+import {streamArray} from 'stream-json/streamers/stream-array.js';
+import chain from 'stream-chain';
+import fs from 'node:fs';
 
 // our data stream:
 // {total: 123456789, meta: {...}, data: [...]}
@@ -22,9 +24,11 @@ pipeline.on('data', data => console.log(data));
 More complex example:
 
 ```js
-const {pick} = require('stream-json/filters/pick.js');
-const {parser} = require('stream-json/parser.js');
-const {streamValues} = require('stream-json/streamers/stream-values.js');
+import {pick} from 'stream-json/filters/pick.js';
+import {parser} from 'stream-json/parser.js';
+import {streamValues} from 'stream-json/streamers/stream-values.js';
+import chain from 'stream-chain';
+import fs from 'node:fs';
 
 // our data stream: array of objects,
 // each object looks like that:
@@ -55,11 +59,11 @@ See their definitions in [FilterBase](FilterBase).
 `pick()` is the factory function. It takes options described above and returns a filter function for use in `chain()`:
 
 ```js
-const {chain} = require('stream-chain');
-const {parser} = require('stream-json/parser.js');
-const {pick} = require('stream-json/filters/pick.js');
+import chain from 'stream-chain';
+import {parser} from 'stream-json/parser.js';
+import {pick} from 'stream-json/filters/pick.js';
 
-const fs = require('fs');
+import fs from 'node:fs';
 
 const pipeline = chain([fs.createReadStream('sample.json'), parser(), pick({filter: 'data'})]);
 
@@ -73,8 +77,8 @@ pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 Returns a `Duplex` stream (object-mode both sides) wrapping `pick()` for `.pipe()` usage:
 
 ```js
-const {pick} = require('stream-json/filters/pick.js');
-const {parser} = require('stream-json/parser.js');
+import {pick} from 'stream-json/filters/pick.js';
+import {parser} from 'stream-json/parser.js';
 
 const pipeline = fs
   .createReadStream('sample.json')
@@ -93,8 +97,8 @@ Returns a Duplex stream (text-mode writable, object-mode readable) wrapping a `p
 Built with the [withParser()](<withParser()>) utility.
 
 ```js
-const {pick} = require('stream-json/filters/pick.js');
-const fs = require('fs');
+import {pick} from 'stream-json/filters/pick.js';
+import fs from 'node:fs';
 
 const pipeline = fs.createReadStream('sample.json').pipe(pick.withParserAsStream({filter: 'data'}));
 

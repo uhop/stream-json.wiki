@@ -1,3 +1,5 @@
+**Signature:** file path → `tokens` — Node-only input edge
+
 _(Since 3.3.0)_ `parseFile()` is a Node-only, file-based input-edge stage for `stream-json` pipelines. Drop it at the head of a `gen([…])` chain and drive the pipeline by passing the file path as the input value — `parseFile` opens the file, reads it block-by-block via `fs/promises.open`, decodes UTF‑8 with `StringDecoder`, and emits the standard `{name, value}` token stream downstream.
 
 # Introduction

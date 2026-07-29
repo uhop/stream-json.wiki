@@ -1,3 +1,5 @@
+**Signature:** `tokens` → a JavaScript value — not a stream; a class driven token by token
+
 `Assembler` receives a token stream and assembles JavaScript objects. It is used as a building block for streamers.
 
 # Introduction
@@ -20,6 +22,8 @@ Assembler.connectTo(pipeline, {onDone: asm => console.log(asm.current)});
 `Assembler` is **not** a stream. It is a plain class that interprets a token stream and reconstructs JavaScript objects. In 3.x it no longer extends `EventEmitter` — see [Migrating from 2.x to 3.x](Migrating-from-2.x-to-3.x). Per-value completions are surfaced via the `onDone(asm)` callback option (or `asm.onDone(fn)` after construction).
 
 Used internally by all streamers (via `StreamBase`) and available for direct use.
+
+`Assembler` applies no backpressure: `connectTo` consumes tokens as fast as the source emits them, and `onDone` is called synchronously. When per-value processing is asynchronous, don't buffer from the callback — use a streamer ([streamValues](StreamValues) and friends), which wraps this same assembly into a proper stream stage that participates in the pipeline's backpressure, or drive the `for await` loop below, which paces consumption by your loop body.
 
 ## `constructor(options)`
 

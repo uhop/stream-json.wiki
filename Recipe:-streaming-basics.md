@@ -9,9 +9,9 @@ The most common case. The file contains `[obj1, obj2, ...]` and you want each ob
 ## Event-based
 
 ```js
-const fs = require('node:fs');
-const chain = require('stream-chain');
-const streamArray = require('stream-json/streamers/stream-array.js');
+import fs from 'node:fs';
+import chain from 'stream-chain';
+import streamArray from 'stream-json/streamers/stream-array.js';
 
 const pipeline = chain([fs.createReadStream('users.json'), streamArray.withParser()]);
 
@@ -29,9 +29,9 @@ pipeline.on('end', () => console.log('done'));
 Node.js streams are async-iterable, so you can use `for await`:
 
 ```js
-const fs = require('node:fs');
-const chain = require('stream-chain');
-const streamArray = require('stream-json/streamers/stream-array.js');
+import fs from 'node:fs';
+import chain from 'stream-chain';
+import streamArray from 'stream-json/streamers/stream-array.js';
 
 const pipeline = chain([fs.createReadStream('users.json'), streamArray.withParser()]);
 
@@ -47,10 +47,10 @@ This is the closest equivalent to Python's `ijson.items()` pattern.
 If the array is not at the top level — for example `{"results": [...]}` — add [Pick](Pick) between the parser and the streamer. Filters operate on **tokens**, so they must sit between the parser (text → tokens) and the streamer (tokens → objects):
 
 ```js
-const fs = require('node:fs');
-const chain = require('stream-chain');
-const {pick} = require('stream-json/filters/pick.js');
-const streamArray = require('stream-json/streamers/stream-array.js');
+import fs from 'node:fs';
+import chain from 'stream-chain';
+import {pick} from 'stream-json/filters/pick.js';
+import streamArray from 'stream-json/streamers/stream-array.js';
 
 // text → parser (injected by pick.withParser) → pick → streamArray → objects
 const pipeline = chain([fs.createReadStream('response.json'), pick.withParser({filter: 'results'}), streamArray()]);
@@ -63,7 +63,7 @@ for await (const {key, value} of pipeline) {
 The `pick.withParser()` helper injects a parser before the filter, so the pipeline can consume text directly. The equivalent long form is:
 
 ```js
-const {parser} = require('stream-json/parser.js');
+import {parser} from 'stream-json/parser.js';
 
 const pipeline = chain([fs.createReadStream('response.json'), parser(), pick({filter: 'results'}), streamArray()]);
 ```
@@ -73,9 +73,9 @@ const pipeline = chain([fs.createReadStream('response.json'), parser(), pick({fi
 The file contains `{"key1": val1, "key2": val2, ...}` and you want each property one at a time.
 
 ```js
-const fs = require('node:fs');
-const chain = require('stream-chain');
-const streamObject = require('stream-json/streamers/stream-object.js');
+import fs from 'node:fs';
+import chain from 'stream-chain';
+import streamObject from 'stream-json/streamers/stream-object.js';
 
 const pipeline = chain([fs.createReadStream('config.json'), streamObject.withParser()]);
 
@@ -91,8 +91,8 @@ for await (const {key, value} of pipeline) {
 The file contains one JSON value per line — common for log files, database exports, and data pipelines.
 
 ```js
-const fs = require('node:fs');
-const jsonlParser = require('stream-chain/jsonl/parserStream.js');
+import fs from 'node:fs';
+import jsonlParser from 'stream-chain/jsonl/parserStream.js';
 
 const pipeline = fs.createReadStream('events.jsonl').pipe(jsonlParser());
 
@@ -106,7 +106,7 @@ for await (const {key, value} of pipeline) {
 If you need custom error handling for malformed lines, use the `stream-json` wrapper instead:
 
 ```js
-const jsonlParser = require('stream-json/jsonl/parser.js');
+import jsonlParser from 'stream-json/jsonl/parser.js';
 
 const pipeline = fs.createReadStream('events.jsonl').pipe(jsonlParser.asStream({errorIndicator: null}));
 
@@ -121,10 +121,10 @@ for await (const {key, value} of pipeline) {
 To save processed data as JSONL:
 
 ```js
-const fs = require('node:fs');
-const chain = require('stream-chain');
-const streamArray = require('stream-json/streamers/stream-array.js');
-const jsonlStringer = require('stream-chain/jsonl/stringerStream.js');
+import fs from 'node:fs';
+import chain from 'stream-chain';
+import streamArray from 'stream-json/streamers/stream-array.js';
+import jsonlStringer from 'stream-chain/jsonl/stringerStream.js';
 
 chain([fs.createReadStream('input.json'), streamArray.withParser(), ({value}) => value, jsonlStringer(), fs.createWriteStream('output.jsonl')]);
 ```

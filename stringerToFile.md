@@ -1,3 +1,5 @@
+**Signature:** `tokens` → file — Node-only output edge
+
 _(Since 3.3.0)_ `stringerToFile()` is a Node-only, file-based output-edge sink stage for `stream-json` pipelines. Drop it at the tail of a `gen([…])` chain and the pipeline writes its token stream straight to disk via `fs/promises`. The merged write path avoids the Node Duplex boundary that the idiomatic `chain([…, stringer()]).pipe(createWriteStream)` pays.
 
 # Introduction

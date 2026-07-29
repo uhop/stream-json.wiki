@@ -1,3 +1,5 @@
+**Signature:** `tokens` → `{key, value}` items
+
 `StreamArray` assumes that an input token stream represents an array of objects and streams out assembled JavaScript objects:
 
 ```js
@@ -12,13 +14,13 @@
 
 As every streamer, it assumes that individual objects can fit in memory, but the whole file, or any other source, should be streamed.
 
-_Warning:_ it cannot be used with a stream of objects produced by a [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) source, or [Pick](Pick) if it picks more than one object.
+_Warning:_ it cannot be used with a stream of objects produced by a [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) source, or [Pick](Pick) if it picks more than one object. For a stream of multiple top-level values use [StreamValues](StreamValues).
 
 # Introduction
 
 ```js
-const {streamArray} = require('stream-json/streamers/stream-array.js');
-const fs = require('fs');
+import {streamArray} from 'stream-json/streamers/stream-array.js';
+import fs from 'node:fs';
 
 const pipeline = fs.createReadStream('sample.json').pipe(streamArray.withParserAsStream());
 
@@ -36,11 +38,11 @@ Being based on [StreamBase](StreamBase), `StreamArray` has no special API.
 `streamArray()` is the factory function. It takes options described above and returns a function for use in `chain()`:
 
 ```js
-const {chain} = require('stream-chain');
-const {parser} = require('stream-json');
-const {streamArray} = require('stream-json/streamers/stream-array.js');
+import chain from 'stream-chain';
+import {parser} from 'stream-json';
+import {streamArray} from 'stream-json/streamers/stream-array.js';
 
-const fs = require('fs');
+import fs from 'node:fs';
 
 const pipeline = chain([fs.createReadStream('sample.json'), parser(), streamArray()]);
 
@@ -64,8 +66,8 @@ Returns a Duplex stream (text-mode writable, object-mode readable) wrapping a `p
 Built with the [withParser()](<withParser()>) utility.
 
 ```js
-const {streamArray} = require('stream-json/streamers/stream-array.js');
-const fs = require('fs');
+import {streamArray} from 'stream-json/streamers/stream-array.js';
+import fs from 'node:fs';
 
 const pipeline = fs.createReadStream('sample.json').pipe(streamArray.withParserAsStream());
 

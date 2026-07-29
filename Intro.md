@@ -15,7 +15,7 @@ import {pick} from 'stream-json/filters/pick.js';
 import {streamArray} from 'stream-json/streamers/stream-array.js';
 import fs from 'node:fs';
 
-// data.json: { "meta": {...}, "data": [ {"department": "..."}, ... ] }
+// data.json: {"meta": {"version": 1}, "data": [{"department": "dev"}, {"department": "ops"}, {"department": "dev"}]}
 const pipeline = chain([fs.createReadStream('data.json'), parser(), pick({filter: 'data'}), streamArray()]);
 
 const byDepartment = {};
@@ -23,6 +23,7 @@ pipeline.on('data', ({value}) => {
   byDepartment[value.department] = (byDepartment[value.department] ?? 0) + 1;
 });
 pipeline.on('end', () => console.log(byDepartment));
+// → { dev: 2, ops: 1 }
 ```
 
 Each element arrives as `{key, value}`: `key` is the array index, `value` is the element. If the top level is already the array you want, drop the `pick`. For a big top-level _object_, use [streamObject](StreamObject) instead &mdash; it hands you `{key: propertyName, value}` per property.
@@ -45,13 +46,14 @@ await drain(
   })('data.json')
 );
 console.log(byDepartment);
+// → { dev: 2, ops: 1 } — same data.json as above
 ```
 
 `parseFile()` takes the path as the pipeline's input; the terminal function does the work; `drain` runs it to completion. It is also faster &mdash; the file edges fuse the whole pipeline into one pass (see [Performance](Performance)).
 
 # JSON Streaming and JSONL
 
-Several JSON values in one stream &mdash; concatenated, or one per line as JSONL. Turn on `jsonStreaming` and take each value with [streamValues](StreamValues):
+Several JSON values in one stream &mdash; concatenated, or one per line as JSONL. Turn on `jsonStreaming` and take each top-level value with [streamValues](StreamValues):
 
 ```js
 import chain from 'stream-chain';
@@ -59,8 +61,13 @@ import {parser} from 'stream-json';
 import {streamValues} from 'stream-json/streamers/stream-values.js';
 import fs from 'node:fs';
 
+// events.jsonl:
+// {"type": "click", "x": 10}
+// {"type": "keydown", "key": "a"}
 const pipeline = chain([fs.createReadStream('events.jsonl'), parser({jsonStreaming: true}), streamValues()]);
 pipeline.on('data', ({value}) => console.log(value));
+// → { type: 'click', x: 10 }
+// → { type: 'keydown', key: 'a' }
 ```
 
 For strict line-delimited JSONL, a dedicated splitter is much faster than tokenizing &mdash; use [stream-chain's JSONL](https://github.com/uhop/stream-chain/wiki/jsonl) directly.
@@ -75,8 +82,10 @@ import {parser} from 'stream-json';
 import Assembler from 'stream-json/assembler.js';
 import fs from 'node:fs';
 
+// config.json: {"port": 8080, "verbose": true}
 const pipeline = chain([fs.createReadStream('config.json'), parser()]);
 Assembler.connectTo(pipeline, {onDone: asm => console.log(asm.current)});
+// → { port: 8080, verbose: true }
 ```
 
 `asm.current` is the finished object. [FlexAssembler](FlexAssembler) assembles into custom containers (a `Map` or `Set`) at chosen paths.
@@ -109,7 +118,9 @@ import {stringerToFile} from 'stream-json/file/stringer.js';
 import {pipe} from 'stream-chain/utils/pipe.js';
 import {drain} from 'stream-chain/utils/drain.js';
 
+// data.json: {"meta": {"generated": "2026-01-01"}, "data": [1, 2, 3]}
 await drain(pipe(parseFile(), ignore({filter: 'meta'}), stringerToFile('cleaned.json'))('data.json'));
+// cleaned.json: {"data":[1,2,3]}
 ```
 
 [Stringer](Stringer) turns the token stream back into JSON text; [Disassembler](Disassembler) goes the other way, turning JavaScript values into tokens to feed such a pipeline.
@@ -124,6 +135,7 @@ import {parser} from 'stream-json';
 import emit from 'stream-json/utils/emit.js';
 import fs from 'node:fs';
 
+// data.json: {"a": {"b": {"c": 1}}}
 const pipeline = chain([fs.createReadStream('data.json'), parser()]);
 emit(pipeline);
 
@@ -132,6 +144,7 @@ let depth = 0,
 pipeline.on('startObject', () => (max = Math.max(max, ++depth)));
 pipeline.on('endObject', () => --depth);
 pipeline.on('end', () => console.log('max nesting:', max));
+// → max nesting: 3
 ```
 
 [Emitter](Emitter) is the standalone-component version. For hot paths a terminal function is leaner than events.

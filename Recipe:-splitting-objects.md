@@ -27,14 +27,14 @@ We want to process `data`, `metadata`, and `otherdata` differently ignoring the 
 It can be done with this simple program:
 
 ```js
-const fs = require('fs');
+import fs from 'node:fs';
 
-const {chain} = require('stream-chain');
+import chain from 'stream-chain';
 
-const {parser} = require('stream-json');
-const {pick} = require('stream-json/filters/pick.js');
-const {streamValues} = require('stream-json/streamers/stream-values.js');
-const jsonlStringer = require('stream-json/jsonl/stringer.js');
+import {parser} from 'stream-json';
+import {pick} from 'stream-json/filters/pick.js';
+import {streamValues} from 'stream-json/streamers/stream-values.js';
+import jsonlStringer from 'stream-json/jsonl/stringer.js';
 
 const processSection = (source, sectionName) =>
   chain([

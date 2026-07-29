@@ -1,19 +1,21 @@
+**Signature:** `text` → `tokens`
+
 The core of the package. `parser()` is a factory that returns a function for use in a `chain()` pipeline. It consumes text and produces a stream of `{name, value}` tokens. It is always the first component in a pipeline, fed with text from a file, socket, or any other source.
 
 `parser.asStream()` wraps the parser as a `Duplex` stream: the writable side accepts text (Buffer/string), the readable side emits token objects in [object mode](http://nodejs.org/api/stream.html#stream_object_mode).
 
 `Parser` assumes well-formed input. For error diagnostics use [Verifier](Verifier).
 
-For JSONL where individual items fit in memory, [jsonl/Parser](jsonl-Parser) is faster.
+For strict line-delimited JSONL where individual items fit in memory, a dedicated line splitter is much faster than tokenizing — use [stream-chain's JSONL](https://github.com/uhop/stream-chain/wiki/jsonl).
 
 # Introduction
 
 Using `parser()` with `chain()`:
 
 ```js
-const {chain} = require('stream-chain');
-const {parser} = require('stream-json/parser.js');
-const fs = require('fs');
+import chain from 'stream-chain';
+import {parser} from 'stream-json/parser.js';
+import fs from 'node:fs';
 
 const pipeline = chain([fs.createReadStream('sample.json'), parser()]);
 
@@ -25,8 +27,8 @@ pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 Using `parser.asStream()` with `.pipe()`:
 
 ```js
-const {parser} = require('stream-json/parser.js');
-const fs = require('fs');
+import {parser} from 'stream-json/parser.js';
+import fs from 'node:fs';
 
 const pipeline = fs.createReadStream('sample.json').pipe(parser.asStream());
 
@@ -48,16 +50,16 @@ When individual data items fit in memory, the parser can pack them into single t
 `options` is an optional object. The following custom flags are recognized (all truthy/falsy):
 
 - `jsonStreaming` controls the parsing algorithm. If truthy, a stream of JSON objects is parsed as described in [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) as "Concatenated JSON". Technically it will recognize "Line delimited JSON" AKA "JSON Lines" AKA [JSONL](http://jsonlines.org/) as well. Otherwise, it will follow [the JSON standard](http://www.json.org/) assuming a singular value. The default: `false`.
-  - It allows streaming any number of values one after another.
-    - It handles empty streams producing no values.
-  - _(Since 1.6.0)_ If you deal with JSONL, you may want to use [jsonl/Parser](jsonl-Parser) to improve the performance.
-- Packing options control packing values. They have no default values.
+  - It allows streaming any number of values one after another. An empty stream produces no values.
+  - Values are separated by any amount of whitespace (spaces, tabs, newlines, carriage returns) — or by nothing at all where the boundary is unambiguous: `[1][2]` and `1"a"` are both two values. Anything else between values (e.g. a comma) is an error.
+  - For strict line-delimited JSONL, a dedicated line splitter is much faster than tokenizing — use [stream-chain's JSONL](https://github.com/uhop/stream-chain/wiki/jsonl) directly.
+- Packing options control packing values. Each flag effectively defaults to `true`; `packValues` is a cascading initializer for the three individual flags (details and tables below).
   - `packValues` serves as the initial value for packing strings, numbers, and keys.
   - `packKeys` specifies, if we need to pack keys and send them as a value.
   - `packStrings` specifies, if we need to pack strings and send them as a value.
   - `packNumbers` specifies, if we need to pack numbers and send them as a value.
   - More details in the section below.
-- Streaming options control sending unpacked values. They have no default values.
+- Streaming options control sending unpacked values. Each flag effectively defaults to `true`; `streamValues` is a cascading initializer for the three individual flags (details and tables below).
   - `streamValues` serves as the initial value for other three options described above.
   - `streamKeys` specifies, if we need to send items related to unpacked keys.
   - `streamStrings` specifies, if we need to send items related to unpacked strings.
@@ -116,9 +118,38 @@ This is the list of data objects produced by `Parser` in the correct order:
 {name: 'falseValue', value: false};
 ```
 
+### Worked example
+
+The document `{"a": 1, "b": "c"}` produces the following tokens with default options:
+
+```js
+{name: 'startObject'}
+{name: 'startKey'}
+{name: 'stringChunk', value: 'a'}
+{name: 'endKey'}
+{name: 'keyValue', value: 'a'}
+{name: 'startNumber'}
+{name: 'numberChunk', value: '1'}
+{name: 'endNumber'}
+{name: 'numberValue', value: '1'}
+{name: 'startKey'}
+{name: 'stringChunk', value: 'b'}
+{name: 'endKey'}
+{name: 'keyValue', value: 'b'}
+{name: 'startString'}
+{name: 'stringChunk', value: 'c'}
+{name: 'endString'}
+{name: 'stringValue', value: 'c'}
+{name: 'endObject'}
+```
+
+By default every key, string, and number appears in **both** forms: streamed as chunks (`startXXX` … `endXXX`) and packed (`xxxValue`). The packing and streaming options control which forms are emitted; the sections below show this same document under different settings.
+
 All value chunks (`stringChunk` and `numberChunk`) should be concatenated in order to produce a final value. Empty string values may have no chunks. String chunks may have empty values.
 
-**Important:** values of `numberChunk` and `numberValue` are strings, not numbers. It is up to a downstream code to convert it to a number using `parseInt(x)`, `parseFloat(x)` or simply `x => +x`.
+**Important:** values of `numberChunk` and `numberValue` are strings, not numbers. It is up to a downstream code to convert it to a number using `parseInt(x)`, `parseFloat(x)` or simply `x => +x`. Numbers are kept as text so values of any magnitude and precision survive intact (think `BigInt`-range integers — see [Assembler](Assembler)'s `numberAsString` option) and a round-trip through [Stringer](Stringer) reproduces the source exactly.
+
+The literal tokens (`nullValue`, `trueValue`, `falseValue`) carry their value even though `name` already identifies it: every `xxxValue` token holds its value in `value`, so downstream code can treat all packed tokens uniformly.
 
 All items follow in the correct order. If something is going wrong, a parser will produce an `error` event. For example:
 
@@ -154,6 +185,25 @@ Examples:
 | `{packStrings: false}`                                    | `true`     | `false`       | `true`        |
 | `{packKeys: true, packStrings: false, packNumbers: true}` | `true`     | `false`       | `true`        |
 
+The worked example's document `{"a": 1, "b": "c"}` with `{packValues: false}` — streamed chunks only:
+
+```js
+{name: 'startObject'}
+{name: 'startKey'}
+{name: 'stringChunk', value: 'a'}
+{name: 'endKey'}
+{name: 'startNumber'}
+{name: 'numberChunk', value: '1'}
+{name: 'endNumber'}
+{name: 'startKey'}
+{name: 'stringChunk', value: 'b'}
+{name: 'endKey'}
+{name: 'startString'}
+{name: 'stringChunk', value: 'c'}
+{name: 'endString'}
+{name: 'endObject'}
+```
+
 ### Streaming options
 
 `Parser` can optionally skip streaming keys, strings, and/or numbers for optimization purposes, if a corresponding packing option is enabled. It means that only three configurations are supported for values and keys:
@@ -181,6 +231,17 @@ Examples:
 | `{streamStrings: false}`                                                         | `true`       | `true`          | `true`          |
 | `{packKeys: true, streamKeys: false, streamStrings: false, streamNumbers: true}` | `false`      | `true`          | `true`          |
 
+The worked example's document `{"a": 1, "b": "c"}` with `{packValues: true, streamValues: false}` — packed values only, the minimal token stream. This is the usual configuration when chunk-level access is not needed (e.g. when feeding streamers or path filters):
+
+```js
+{name: 'startObject'}
+{name: 'keyValue', value: 'a'}
+{name: 'numberValue', value: '1'}
+{name: 'keyValue', value: 'b'}
+{name: 'stringValue', value: 'c'}
+{name: 'endObject'}
+```
+
 ## Static methods and properties
 
 ### `parser.asStream(options)`
@@ -188,8 +249,8 @@ Examples:
 Wraps the parser as a `Duplex` stream. Useful with `.pipe()` when not using `chain()`:
 
 ```js
-const {parser} = require('stream-json/parser.js');
-const fs = require('fs');
+import {parser} from 'stream-json/parser.js';
+import fs from 'node:fs';
 
 const pipeline = fs.createReadStream('sample.json').pipe(parser.asStream());
 

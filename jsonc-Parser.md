@@ -1,3 +1,5 @@
+**Signature:** `text` → `tokens`
+
 This is a streaming JSONC (JSON with Comments) parser. It is a fork of the standard [Parser](Parser) with support for single-line (`//`) and multi-line (`/* */`) comments, trailing commas in arrays and objects, and optional whitespace tokens. See the [JSONC specification](https://jsonc.org/).
 
 It produces the same SAX-like token stream as the standard parser, plus the `whitespace` and `comment` token types and an optional `comma` token (see [Options](#options)).
@@ -7,8 +9,8 @@ All existing components (filters, streamers, assembler, etc.) are compatible wit
 # Introduction
 
 ```js
-const jsoncParser = require('stream-json/jsonc/parser.js');
-const fs = require('fs');
+import jsoncParser from 'stream-json/jsonc/parser.js';
+import fs from 'node:fs';
 
 const pipeline = fs.createReadStream('settings.jsonc').pipe(jsoncParser.asStream());
 
@@ -35,10 +37,10 @@ In addition to all [standard parser tokens](Parser#token-types), the JSONC parse
 The factory function. Returns a composable function for use in `chain()`. The JSONC parser uses the same `charCodeAt` tokenizer as the standard [Parser](Parser); the named export `jsoncParser` is the **raw inner tokenizer** (no `fixUtf8Stream()` front), and the default/`parser` is `gen(fixUtf8Stream(), jsoncParser())`:
 
 ```js
-const {chain} = require('stream-chain');
-const {parser: jsoncParser} = require('stream-json/jsonc/parser.js');
+import chain from 'stream-chain';
+import {parser: jsoncParser} from 'stream-json/jsonc/parser.js';
 
-const fs = require('fs');
+import fs from 'node:fs';
 
 const pipeline = chain([fs.createReadStream('settings.jsonc'), jsoncParser()]);
 
@@ -70,8 +72,8 @@ Alias of the factory function.
 Returns a `Duplex` stream (text-mode writable, object-mode readable) wrapping the parser:
 
 ```js
-const jsoncParser = require('stream-json/jsonc/parser.js');
-const fs = require('fs');
+import jsoncParser from 'stream-json/jsonc/parser.js';
+import fs from 'node:fs';
 
 const pipeline = fs.createReadStream('settings.jsonc').pipe(jsoncParser.asStream());
 
@@ -83,9 +85,9 @@ pipeline.on('data', token => console.log(token));
 The JSONC parser accepts trailing commas in arrays and objects without error. By default they are consumed silently (no token). With `streamCommas`, every comma — separator **and** trailing — is surfaced as a valueless `comma` token at its position, so a parse → stringify round-trip can reproduce it faithfully:
 
 ```js
-const {chain} = require('stream-chain');
-const {parser: jsoncParser} = require('stream-json/jsonc/parser.js');
-const {Readable} = require('node:stream');
+import chain from 'stream-chain';
+import {parser: jsoncParser} from 'stream-json/jsonc/parser.js';
+import {Readable} from 'node:stream';
 
 const pipeline = chain([Readable.from(['{"a": 1, "b": [2, 3,],}']), jsoncParser({streamCommas: true})]);
 

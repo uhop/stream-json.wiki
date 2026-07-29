@@ -1,3 +1,5 @@
+**Signature:** values → `text`
+
 _(Since 1.6.0)_ `jsonl/Stringer` is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It consumes a stream of JavaScript objects and converts it to a [JSONL](http://jsonlines.org/) (AKA [NDJSON](http://ndjson.org/)) file. It is very useful when you want to edit a stream with filters and custom code, and save it back to a file.
 
 > **⚠️ Deprecated — use [`stream-chain/jsonl/stringerStream`](https://github.com/uhop/stream-chain/wiki/jsonl-stringerStream) instead.** This module is a thin delegation to stream-chain's JSONL stringer (same result, plus `prefix` / `suffix` / `space` / `emptyValue` options). stream-json is a JSON **token** library; JSONL yields whole objects per line and belongs in stream-chain alongside the other substrate components, so stream-json's JSONL is **slated for removal in a future major version**. Migrate now by importing from `stream-chain` directly. For writing a JSONL **file** directly, stream-chain also ships `stringerToFile()` from `stream-chain/jsonl/file/stringer.js` (a block-writing file sink) — use it instead of piping the stringer into a file write.
@@ -11,12 +13,12 @@ _(Since 1.6.0)_ `jsonl/Stringer` is a [Transform](https://nodejs.org/api/stream.
 # Introduction
 
 ```js
-const jsonlStringer = require('stream-json/jsonl/stringer.js');
-const jsonlParser = require('stream-json/jsonl/parser.js');
-const {chain} = require('stream-chain');
+import jsonlStringer from 'stream-json/jsonl/stringer.js';
+import jsonlParser from 'stream-json/jsonl/parser.js';
+import chain from 'stream-chain';
 
-const fs = require('fs');
-const zlib = require('zlib');
+import fs from 'node:fs';
+import zlib from 'node:zlib';
 
 chain([
   fs.createReadStream('data.jsonl.gz'),
@@ -55,11 +57,11 @@ Alias of the factory function.
 Same as `jsonlStringer(options)` — since `jsonlStringer` already returns a stream, this is an identity alias for API consistency.
 
 ```js
-const jsonlStringer = require('stream-json/jsonl/stringer.js');
-const jsonlParser = require('stream-json/jsonl/parser.js');
-const {chain} = require('stream-chain');
+import jsonlStringer from 'stream-json/jsonl/stringer.js';
+import jsonlParser from 'stream-json/jsonl/parser.js';
+import chain from 'stream-chain';
 
-const fs = require('fs');
+import fs from 'node:fs';
 
 const pipeline = chain([fs.createReadStream('sample.jsonl'), jsonlParser.asStream(), data => data.value, jsonlStringer()]);
 ```

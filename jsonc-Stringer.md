@@ -1,3 +1,5 @@
+**Signature:** `tokens` → `text`
+
 This is a JSONC stringer that converts a token stream (including `whitespace`, `comment`, and `comma` tokens from the [JSONC Parser](jsonc-Parser)) back into JSONC text.
 
 Base tokens are handled identically to [Stringer](Stringer). Whitespace and comment tokens are output verbatim; with `useCommas`, `comma` tokens are rendered too.
@@ -5,11 +7,11 @@ Base tokens are handled identically to [Stringer](Stringer). Whitespace and comm
 # Introduction
 
 ```js
-const {chain} = require('stream-chain');
-const {parser: jsoncParser} = require('stream-json/jsonc/parser.js');
-const {stringer: jsoncStringer} = require('stream-json/jsonc/stringer.js');
+import chain from 'stream-chain';
+import {parser: jsoncParser} from 'stream-json/jsonc/parser.js';
+import {stringer: jsoncStringer} from 'stream-json/jsonc/stringer.js';
 
-const fs = require('fs');
+import fs from 'node:fs';
 
 const pipeline = chain([fs.createReadStream('settings.jsonc'), jsoncParser(), jsoncStringer()]);
 
@@ -25,11 +27,11 @@ pipeline.on('end', () => console.log(result));
 The factory function. Returns a flushable function for use in `chain()`:
 
 ```js
-const {chain} = require('stream-chain');
-const {parser: jsoncParser} = require('stream-json/jsonc/parser.js');
-const {stringer: jsoncStringer} = require('stream-json/jsonc/stringer.js');
+import chain from 'stream-chain';
+import {parser: jsoncParser} from 'stream-json/jsonc/parser.js';
+import {stringer: jsoncStringer} from 'stream-json/jsonc/stringer.js';
 
-const fs = require('fs');
+import fs from 'node:fs';
 
 const pipeline = chain([fs.createReadStream('settings.jsonc'), jsoncParser(), jsoncStringer()]);
 
@@ -60,9 +62,9 @@ Alias of the factory function.
 Returns a `Duplex` stream (object-mode writable, text-mode readable):
 
 ```js
-const jsoncParser = require('stream-json/jsonc/parser.js');
-const jsoncStringer = require('stream-json/jsonc/stringer.js');
-const fs = require('fs');
+import jsoncParser from 'stream-json/jsonc/parser.js';
+import jsoncStringer from 'stream-json/jsonc/stringer.js';
+import fs from 'node:fs';
 
 const pipeline = fs.createReadStream('settings.jsonc').pipe(jsoncParser.asStream()).pipe(jsoncStringer.asStream());
 
@@ -76,10 +78,10 @@ pipeline.on('end', () => console.log(result));
 When used with the JSONC parser, the stringer preserves whitespace and comments. By default, commas are auto-inserted by the stringer, so their placement may differ from the original and trailing commas are normalized away. For byte-faithful round-trips — e.g. streaming edits of large JSONC files that don't fit in memory — parse with `streamCommas: true` and stringify with `useCommas: true`; commas (including trailing commas) are then reproduced exactly at their original positions. Colons are always auto-inserted.
 
 ```js
-const {chain} = require('stream-chain');
-const {parser: jsoncParser} = require('stream-json/jsonc/parser.js');
-const {stringer: jsoncStringer} = require('stream-json/jsonc/stringer.js');
-const {Readable} = require('node:stream');
+import chain from 'stream-chain';
+import {parser: jsoncParser} from 'stream-json/jsonc/parser.js';
+import {stringer: jsoncStringer} from 'stream-json/jsonc/stringer.js';
+import {Readable} from 'node:stream';
 
 const input = '{\n  // name\n  "a": 1\n}';
 const pipeline = chain([Readable.from([input]), jsoncParser(), jsoncStringer()]);

@@ -1,3 +1,5 @@
+**Signature:** `tokens` → events — a sink
+
 `Emitter` is a sink that consumes a token stream and re-emits each token as a named event. It ships in two substrate-specific shapes:
 
 - **Node** — a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream that emits events via [EventEmitter](https://nodejs.org/api/events.html#class-eventemitter). Subscribe with `.on(name, fn)`.

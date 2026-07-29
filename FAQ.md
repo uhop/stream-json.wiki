@@ -4,12 +4,12 @@ Always include the `.js` extension when importing `stream-json` modules:
 
 ```js
 // ✅ Correct
-const {parser} = require('stream-json/parser.js');
-const {pick} = require('stream-json/filters/pick.js');
+import {parser} from 'stream-json/parser.js';
+import {pick} from 'stream-json/filters/pick.js';
 
 // ❌ Wrong — will fail with Node.js ESM resolution
-const {parser} = require('stream-json/parser');
-const {pick} = require('stream-json/filters/Pick');
+import {parser} from 'stream-json/parser';
+import {pick} from 'stream-json/filters/Pick';
 ```
 
 Node.js does not automatically resolve file extensions for packages that use [subpath exports](https://nodejs.org/api/packages.html#subpath-patterns). The `stream-json` package uses `"./*": "./src/*"` in its `exports` field, so the full path including `.js` is required.
@@ -63,9 +63,9 @@ chain([source, parser(), pick({filter: 'data'}), streamValues()]);
 The most common use case: read a huge JSON file containing an array of objects and process each one with minimal memory.
 
 ```js
-const fs = require('node:fs');
-const chain = require('stream-chain');
-const streamArray = require('stream-json/streamers/stream-array.js');
+import fs from 'node:fs';
+import chain from 'stream-chain';
+import streamArray from 'stream-json/streamers/stream-array.js';
 
 const pipeline = chain([fs.createReadStream('large-file.json'), streamArray.withParser()]);
 

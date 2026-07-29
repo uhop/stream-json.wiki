@@ -1,3 +1,5 @@
+**Signature:** items → item arrays — generic, not token-specific
+
 This utility is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It operates in [object mode](https://nodejs.org/api/stream.html#stream_object_mode) accepting items and packing them into an array. As soon as the array is big enough (a configurable value) it is emitted as an output. All arrays are as big as specified but the last one can be smaller but never empty.
 
 # Introduction
@@ -5,11 +7,11 @@ This utility is a [Transform](https://nodejs.org/api/stream.html#stream_class_st
 Example:
 
 ```js
-const batch = require('stream-json/utils/batch.js');
+import batch from 'stream-json/utils/batch.js';
 
-const {streamArray} = require('stream-json/streamers/stream-array.js');
-const {chain} = require('stream-chain');
-const fs = require('fs');
+import {streamArray} from 'stream-json/streamers/stream-array.js';
+import chain from 'stream-chain';
+import fs from 'node:fs';
 
 const pipeline = chain([fs.createReadStream('sample.json'), streamArray.withParser(), batch({batchSize: 100})]);
 
@@ -46,7 +48,7 @@ Alias of the factory function.
 Returns a `Transform` stream suitable for `.pipe()` usage. The returned stream has a `_batchSize` property attached.
 
 ```js
-const batch = require('stream-json/utils/batch.js');
+import batch from 'stream-json/utils/batch.js';
 // ...
 
 const pipeline = chain([fs.createReadStream('sample.json'), streamArray.withParser(), batch({batchSize: 100})]);

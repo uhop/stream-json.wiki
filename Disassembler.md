@@ -1,14 +1,16 @@
+**Signature:** values → `tokens`
+
 `Disassembler` receives a stream of JavaScript objects and produces a token stream.
 
 # Introduction
 
 ```js
-const {chain} = require('stream-chain');
+import chain from 'stream-chain';
 
-const {disassembler} = require('stream-json/disassembler.js');
-const {pick} = require('stream-json/filters/pick.js');
-const {ignore} = require('stream-json/filters/ignore.js');
-const {streamValues} = require('stream-json/streamers/stream-values.js');
+import {disassembler} from 'stream-json/disassembler.js';
+import {pick} from 'stream-json/filters/pick.js';
+import {ignore} from 'stream-json/filters/ignore.js';
+import {streamValues} from 'stream-json/streamers/stream-values.js';
 
 const pipeline = chain([readObjectFromDatabase(), disassembler(), pick({filter: 'content'}), ignore({filter: /\b_/}), streamValues()]);
 ```
@@ -39,10 +41,10 @@ Additionally, it supports the following options:
 Wraps the disassembler as a `Duplex` stream:
 
 ```js
-const {disassembler} = require('stream-json/disassembler.js');
+import {disassembler} from 'stream-json/disassembler.js';
 
-const {Readable} = require('stream');
-const {chain} = require('stream-chain');
+import {Readable} from 'node:stream';
+import chain from 'stream-chain';
 
 const pipeline = chain([
   new Readable({

@@ -1,3 +1,5 @@
+**Signature:** `text` → `{key, value}` items
+
 _(Since 1.6.0)_ This is a convenience component for parsing large [JSONL](http://jsonlines.org/) (AKA [NDJSON](http://ndjson.org/)) files. It consumes text and produces a stream of JavaScript objects. It is always the first in a pipe chain being directly fed with text from a file, a socket, the standard input, or any other text stream.
 
 > **⚠️ Deprecated — use [`stream-chain/jsonl/parser`](https://github.com/uhop/stream-chain/wiki/jsonl-parser) instead.** As of stream-chain 4.2.1 this module is a thin re-export of stream-chain's JSONL parser, with the identical `{key, value}` output and the full `reviver` / `errorIndicator` API (plus `ignoreErrors`). stream-json is a JSON **token** library; JSONL yields whole objects per line and belongs in stream-chain alongside the other substrate components, so stream-json's JSONL is **slated for removal in a future major version**. Migrate now by importing from `stream-chain` directly. For reading JSONL **files** directly with bounded memory, stream-chain also ships file components — use `parseFile()` from `stream-chain/jsonl/file/parser.js` (an async block reader producing `{key, value}` objects) instead of wiring a file stream into the parser.
@@ -28,9 +30,9 @@ Just like `StreamValues` it produces a stream of objects like that:
 The simple example (streaming from a file):
 
 ```js
-const jsonlParser = require('stream-json/jsonl/parser.js');
+import jsonlParser from 'stream-json/jsonl/parser.js';
 
-const fs = require('fs');
+import fs from 'node:fs';
 
 const pipeline = fs.createReadStream('sample.jsonl').pipe(jsonlParser.asStream());
 
@@ -42,8 +44,8 @@ pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 The alternative example:
 
 ```js
-const jsonlParser = require('stream-json/jsonl/parser.js');
-const fs = require('fs');
+import jsonlParser from 'stream-json/jsonl/parser.js';
+import fs from 'node:fs';
 
 const pipeline = fs.createReadStream('sample.jsonl').pipe(jsonlParser.asStream());
 
@@ -55,10 +57,10 @@ pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 Functionally equivalent to:
 
 ```js
-const {parser} = require('stream-json/parser.js');
-const {streamValues} = require('stream-json/streamers/stream-values.js');
-const {chain} = require('stream-chain');
-const fs = require('fs');
+import {parser} from 'stream-json/parser.js';
+import {streamValues} from 'stream-json/streamers/stream-values.js';
+import chain from 'stream-chain';
+import fs from 'node:fs';
 
 const pipeline = chain([fs.createReadStream('sample.jsonl'), parser({jsonStreaming: true}), streamValues()]);
 
@@ -100,10 +102,10 @@ Alias of the factory function.
 Returns a `Duplex` stream suitable for `.pipe()` usage:
 
 ```js
-const {chain} = require('stream-chain');
-const jsonlParser = require('stream-json/jsonl/parser.js');
+import chain from 'stream-chain';
+import jsonlParser from 'stream-json/jsonl/parser.js';
 
-const fs = require('fs');
+import fs from 'node:fs';
 
 const pipeline = chain([fs.createReadStream('sample.jsonl'), jsonlParser.asStream()]);
 

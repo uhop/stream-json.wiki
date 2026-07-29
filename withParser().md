@@ -1,3 +1,5 @@
+**Signature:** combinator — builds `text` → X from a `tokens` → X component by prepending a parser
+
 `withParser()` is a helper, which creates a stream instance using a factory function, a [Parser](Parser) instance, and pipes its output into the created stream.
 
 This utility is exposed as a static method on most streams provided by `stream-json`.
@@ -5,9 +7,9 @@ This utility is exposed as a static method on most streams provided by `stream-j
 # Introduction
 
 ```js
-const withParser = require('stream-json/utils/with-parser.js');
-const {pick} = require('stream-json/filters/pick.js');
-const fs = require('fs');
+import withParser from 'stream-json/utils/with-parser.js';
+import {pick} from 'stream-json/filters/pick.js';
+import fs from 'node:fs';
 
 const pipeline = fs.createReadStream('sample.json').pipe(withParser.asStream(pick, {filter: 'data'}));
 
@@ -26,8 +28,8 @@ Returns a flushable function (or a Duplex stream via `withParser.asStream()`) wr
 The implementation:
 
 ```js
-const {asStream: makeStream, gen} = require('stream-chain');
-const parser = require('../parser.js');
+import {asStream: makeStream, gen} from 'stream-chain';
+import parser from '../parser.js';
 
 const withParser = (fn, options) => gen(parser(options), fn(options));
 const asStream = (fn, options) => makeStream(withParser(fn, options), {writableObjectMode: false, readableObjectMode: true});

@@ -1,3 +1,5 @@
+**Signature:** `tokens` → `tokens`
+
 `Filter` is a token item filter based on [FilterBase](FilterBase). It selects objects from a stream ignoring the rest. Its filter is called for all value tokens. A shape of incoming stream is preserved: when selecting a subobject, all parent objects will be recreated to keep a stream valid.
 
 In order to recreate parent objects correctly this filter requires that an upstream produced packed keys (`keyValue` tokens).
@@ -5,8 +7,8 @@ In order to recreate parent objects correctly this filter requires that an upstr
 # Introduction
 
 ```js
-const {filter} = require('stream-json/filters/filter.js');
-const fs = require('fs');
+import {filter} from 'stream-json/filters/filter.js';
+import fs from 'node:fs';
 
 // our data stream:
 // {total: 123456789, meta: {...}, data: [...]}
@@ -39,11 +41,11 @@ See their definitions in [FilterBase](FilterBase).
 `filter()` is the factory function. It takes options described above and returns a filter function for use in `chain()`:
 
 ```js
-const {chain} = require('stream-chain');
-const {parser} = require('stream-json/parser.js');
-const {filter} = require('stream-json/filters/filter.js');
+import chain from 'stream-chain';
+import {parser} from 'stream-json/parser.js';
+import {filter} from 'stream-json/filters/filter.js';
 
-const fs = require('fs');
+import fs from 'node:fs';
 
 const pipeline = chain([fs.createReadStream('sample.json'), parser(), filter({filter: 'data'})]);
 
@@ -67,8 +69,8 @@ Returns a Duplex stream (text-mode writable, object-mode readable) wrapping a `p
 Built with the [withParser()](<withParser()>) utility.
 
 ```js
-const {filter} = require('stream-json/filters/filter.js');
-const fs = require('fs');
+import {filter} from 'stream-json/filters/filter.js';
+import fs from 'node:fs';
 
 const pipeline = fs.createReadStream('sample.json').pipe(filter.withParserAsStream({filter: 'data'}));
 

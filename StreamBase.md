@@ -1,3 +1,5 @@
+**Signature:** `tokens` → `{key, value}` items
+
 All provided streamers (`streamArray`, `streamObject`, `streamValues`) are built on `streamBase`. It is a factory that produces configurable token-to-object streamer functions.
 
 `streamBase` operates on token streams produced by a parser or filters. It uses an internal [Assembler](Assembler) to reconstruct JavaScript objects from tokens and supports early rejection via `objectFilter`.
@@ -33,12 +35,12 @@ For example, we want to read in all employee records and select only employees w
 A simple way (preferred in some cases) is to use [stream-chain](https://www.npmjs.com/package/stream-chain) facilities:
 
 ```js
-const {chain} = require('stream-chain');
-const {parser} = require('stream-json');
-const {streamArray} = require('stream-json/streamers/stream-array.js');
+import chain from 'stream-chain';
+import {parser} from 'stream-json';
+import {streamArray} from 'stream-json/streamers/stream-array.js';
 
-const fs = require('fs');
-const zlib = require('zlib');
+import fs from 'node:fs';
+import zlib from 'node:zlib';
 
 const pipeline = chain([
   fs.createReadStream('sample.json.gz'),
@@ -55,12 +57,12 @@ const pipeline = chain([
 Potentially a more efficient way to do the same while assembling objects:
 
 ```js
-const {chain} = require('stream-chain');
-const {parser} = require('stream-json');
-const {streamArray} = require('stream-json/streamers/stream-array.js');
+import chain from 'stream-chain';
+import {parser} from 'stream-json';
+import {streamArray} from 'stream-json/streamers/stream-array.js';
 
-const fs = require('fs');
-const zlib = require('zlib');
+import fs from 'node:fs';
+import zlib from 'node:zlib';
 
 const pipeline = chain([
   fs.createReadStream('sample.json.gz'),
@@ -94,7 +96,7 @@ Now an object can be discarded before being fully assembled. It can save some CP
 > **Note:** This example uses the v1 class-based API. In v2, `streamBase` is a function factory — see the source code for how the built-in streamers use it.
 
 ```js
-const streamBase = require('stream-json/streamers/stream-base.js');
+import streamBase from 'stream-json/streamers/stream-base.js';
 /**
  * Streamer for stream-json that streams objects or arrays.
  * - If it's an object: Only a single value (the full assembled object) will be emitted.

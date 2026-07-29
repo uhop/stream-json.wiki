@@ -1,3 +1,5 @@
+**Signature:** file path → `Promise<void>` — rejects with a positional error on invalid input
+
 _(Since 3.3.0)_ `verifyFile()` is a Node-only, file-based JSON validator. It's a standalone async function (not a chain stage): it returns a Promise that resolves on valid input and rejects with a `{message, line, pos, offset}` error on invalid input.
 
 # Introduction
