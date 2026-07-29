@@ -8,8 +8,8 @@ Base tokens are handled identically to [Stringer](Stringer). Whitespace and comm
 
 ```js
 import chain from 'stream-chain';
-import {parser: jsoncParser} from 'stream-json/jsonc/parser.js';
-import {stringer: jsoncStringer} from 'stream-json/jsonc/stringer.js';
+import {parser as jsoncParser} from 'stream-json/jsonc/parser.js';
+import {stringer as jsoncStringer} from 'stream-json/jsonc/stringer.js';
 
 import fs from 'node:fs';
 
@@ -28,8 +28,8 @@ The factory function. Returns a flushable function for use in `chain()`:
 
 ```js
 import chain from 'stream-chain';
-import {parser: jsoncParser} from 'stream-json/jsonc/parser.js';
-import {stringer: jsoncStringer} from 'stream-json/jsonc/stringer.js';
+import {parser as jsoncParser} from 'stream-json/jsonc/parser.js';
+import {stringer as jsoncStringer} from 'stream-json/jsonc/stringer.js';
 
 import fs from 'node:fs';
 
@@ -79,8 +79,8 @@ When used with the JSONC parser, the stringer preserves whitespace and comments.
 
 ```js
 import chain from 'stream-chain';
-import {parser: jsoncParser} from 'stream-json/jsonc/parser.js';
-import {stringer: jsoncStringer} from 'stream-json/jsonc/stringer.js';
+import {parser as jsoncParser} from 'stream-json/jsonc/parser.js';
+import {stringer as jsoncStringer} from 'stream-json/jsonc/stringer.js';
 import {Readable} from 'node:stream';
 
 const input = '{\n  // name\n  "a": 1\n}';

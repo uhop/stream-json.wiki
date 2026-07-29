@@ -14,11 +14,9 @@ import {pick} from 'stream-json/filters/Pick';
 
 Node.js does not automatically resolve file extensions for packages that use [subpath exports](https://nodejs.org/api/packages.html#subpath-patterns). The `stream-json` package uses `"./*": "./src/*"` in its `exports` field, so the full path including `.js` is required.
 
-This applies to both `require()` and `import`.
-
 # How do I use `stream-json` with ESM `import`?
 
-`stream-json` is a CommonJS package, but Node.js can import CommonJS modules from `.mjs` files or when your `package.json` has `"type": "module"`. Use the `.js` extension in all import paths:
+`stream-json` 3.x is ESM-only (`"type": "module"`) — `import` is the native and only supported way to load it. Use the `.js` extension in all import paths:
 
 ```js
 import {parser} from 'stream-json/parser.js';
@@ -46,7 +44,7 @@ import jsonlParser from 'stream-json/jsonl/parser.js';
 import jsonlStringer from 'stream-json/jsonl/stringer.js';
 ```
 
-Note that some modules export a default function while others use named exports. Filters and streamers export their factory as a named property (e.g., `pick.pick`, `streamArray.streamArray`), so you can use either style:
+Every module exports its factory both as the default export and under its own name (the default-export + named-mirror convention), so either import style works:
 
 ```js
 // default import — the module itself is the factory

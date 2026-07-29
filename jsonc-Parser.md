@@ -38,7 +38,7 @@ The factory function. Returns a composable function for use in `chain()`. The JS
 
 ```js
 import chain from 'stream-chain';
-import {parser: jsoncParser} from 'stream-json/jsonc/parser.js';
+import {parser as jsoncParser} from 'stream-json/jsonc/parser.js';
 
 import fs from 'node:fs';
 
@@ -86,7 +86,7 @@ The JSONC parser accepts trailing commas in arrays and objects without error. By
 
 ```js
 import chain from 'stream-chain';
-import {parser: jsoncParser} from 'stream-json/jsonc/parser.js';
+import {parser as jsoncParser} from 'stream-json/jsonc/parser.js';
 import {Readable} from 'node:stream';
 
 const pipeline = chain([Readable.from(['{"a": 1, "b": [2, 3,],}']), jsoncParser({streamCommas: true})]);

@@ -1,6 +1,6 @@
 **Signature:** items → item arrays — generic, not token-specific
 
-This utility is a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. It operates in [object mode](https://nodejs.org/api/stream.html#stream_object_mode) accepting items and packing them into an array. As soon as the array is big enough (a configurable value) it is emitted as an output. All arrays are as big as specified but the last one can be smaller but never empty.
+This utility packs incoming items into arrays: `batch()` returns a composable function for use in `chain()`; `batch.asStream()` wraps it as an object-mode [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream. As soon as the array is big enough (a configurable value) it is emitted as an output. All arrays are as big as specified but the last one can be smaller but never empty.
 
 # Introduction
 
@@ -31,9 +31,9 @@ pipeline.on('end', () => console.log('Odd numbers:', oddCounter));
 
 The module returns a factory function. `batch()` returns a composable function for use in `chain()`. `batch.asStream()` returns a [Transform](https://nodejs.org/api/stream.html#stream_class_stream_transform) stream for `.pipe()` usage.
 
-## `constructor(options)`
+## `batch(options)`
 
-`options` is an optional object described in detail in [node.js' Stream documentation](http://nodejs.org/api/stream.html). Additionally, the following custom options are recognized:
+`options` is an optional object. When wrapping as a stream (`asStream`), standard [stream options](http://nodejs.org/api/stream.html) are accepted too. Additionally, the following custom options are recognized:
 
 - `batchSize` is a positive integer number, which defines how many items should be placed into an array before it is outputted. Default: 1000.
 

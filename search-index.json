@@ -172,7 +172,7 @@
       "title": "Introduction",
       "heading": "Introduction",
       "anchor": "",
-      "text": "Signature: items → item arrays — generic, not token-specific This utility is a Transform stream. It operates in object mode accepting items and packing them into an array. As soon as the array is big enough (a configurable value) it is emitted as an output. All arrays are as big as specified but the last one can be smaller but never empty."
+      "text": "Signature: items → item arrays — generic, not token-specific This utility packs incoming items into arrays: batch() returns a composable function for use in chain(); batch.asStream() wraps it as an object-mode Transform stream. As soon as the array is big enough (a configurable value) it is emitted as an output. All arrays are as big as specified but the last one can be smaller but never empty."
     },
     {
       "id": 21,
@@ -194,9 +194,9 @@
       "id": 23,
       "page": "Batch",
       "title": "Introduction",
-      "heading": "constructor(options)",
-      "anchor": "constructoroptions",
-      "text": "options is an optional object described in detail in node.js' Stream documentation. Additionally, the following custom options are recognized: batchSize is a positive integer number, which defines how many items should be placed into an array before it is outputted. Default: 1000."
+      "heading": "batch(options)",
+      "anchor": "batchoptions",
+      "text": "options is an optional object. When wrapping as a stream (asStream), standard stream options are accepted too. Additionally, the following custom options are recognized: batchSize is a positive integer number, which defines how many items should be placed into an array before it is outputted. Default: 1000."
     },
     {
       "id": 24,
@@ -548,7 +548,7 @@
       "title": "Why do I get \"Cannot find module\" or \"ERR_MODULE_NOT_FOUND\"?",
       "heading": "Why do I get \"Cannot find module\" or \"ERR_MODULE_NOT_FOUND\"?",
       "anchor": "why-do-i-get-cannot-find-module-or-err_module_not_found",
-      "text": "Always include the .js extension when importing stream-json modules: // ✅ Correct import {parser} from 'stream-json/parser.js'; import {pick} from 'stream-json/filters/pick.js'; // ❌ Wrong — will fail with Node.js ESM resolution import {parser} from 'stream-json/parser'; import {pick} from 'stream-json/filters/Pick'; Node.js does not automatically resolve file extensions for packages that use subpath exports. The stream-json package uses \"./\": \"./src/\" in its exports field, so the full path including .js is required. This applies to both require() and import."
+      "text": "Always include the .js extension when importing stream-json modules: // ✅ Correct import {parser} from 'stream-json/parser.js'; import {pick} from 'stream-json/filters/pick.js'; // ❌ Wrong — will fail with Node.js ESM resolution import {parser} from 'stream-json/parser'; import {pick} from 'stream-json/filters/Pick'; Node.js does not automatically resolve file extensions for packages that use subpath exports. The stream-json package uses \"./\": \"./src/\" in its exports field, so the full path including .js is required."
     },
     {
       "id": 68,
@@ -556,7 +556,7 @@
       "title": "Why do I get \"Cannot find module\" or \"ERR_MODULE_NOT_FOUND\"?",
       "heading": "How do I use stream-json with ESM import?",
       "anchor": "how-do-i-use-stream-json-with-esm-import",
-      "text": "stream-json is a CommonJS package, but Node.js can import CommonJS modules from .mjs files or when your package.json has \"type\": \"module\". Use the .js extension in all import paths: import {parser} from 'stream-json/parser.js'; import chain from 'stream-chain'; import pick from 'stream-json/filters/pick.js'; import replace from 'stream-json/filters/replace.js'; import ignore from 'stream-json/filters/ignore.js'; import filter from 'stream-json/filters/filter.js'; import streamValues from 'stream-json/streamers/stream-values.js'; import streamArray from 'stream-json/streamers/stream-array.js'; import streamObject from 'stream-json/streamers/stream-object.js'; import stringer from 'stream-json/stringer.js'; import emitter from 'stream-json/emitter.js'; import Assembler from 'stream-json/assembler.js'; import disassembler from 'stream-json/disassembler.js'; import batch from 'stream-json/utils/batch.js'; import verifier from 'stream-json/utils/verifier.js'; import emit from 'stream-json/utils/emit.js'; import jsonlParser from 'stream-json/jsonl/parser.js'; import jsonlStringer from 'stream-json/jsonl/stringer.js'; Note that some modules export a default function while others use named exports. Filters and streamers export their factory as a named property (e.g., pick.pick, streamArray.streamArray), so you can use either style: // default import — the module itself is the factory import pick from 'stream-json/filters/pick.js'; chain([source, parser(), pick({filter: 'data'}), streamValues()]); // named import — destructure the named export import {pick} from 'stream-json/filters/pick.js'; chain([source, parser(), pick({filter: 'data'}), streamValues()]);"
+      "text": "stream-json 3.x is ESM-only (\"type\": \"module\") — import is the native and only supported way to load it. Use the .js extension in all import paths: import {parser} from 'stream-json/parser.js'; import chain from 'stream-chain'; import pick from 'stream-json/filters/pick.js'; import replace from 'stream-json/filters/replace.js'; import ignore from 'stream-json/filters/ignore.js'; import filter from 'stream-json/filters/filter.js'; import streamValues from 'stream-json/streamers/stream-values.js'; import streamArray from 'stream-json/streamers/stream-array.js'; import streamObject from 'stream-json/streamers/stream-object.js'; import stringer from 'stream-json/stringer.js'; import emitter from 'stream-json/emitter.js'; import Assembler from 'stream-json/assembler.js'; import disassembler from 'stream-json/disassembler.js'; import batch from 'stream-json/utils/batch.js'; import verifier from 'stream-json/utils/verifier.js'; import emit from 'stream-json/utils/emit.js'; import jsonlParser from 'stream-json/jsonl/parser.js'; import jsonlStringer from 'stream-json/jsonl/stringer.js'; Every module exports its factory both as the default export and under its own name (the default-export + named-mirror convention), so either import style works: // default import — the module itself is the factory import pick from 'stream-json/filters/pick.js'; chain([source, parser(), pick({filter: 'data'}), streamValues()]); // named import — destructure the named export import {pick} from 'stream-json/filters/pick.js'; chain([source, parser(), pick({filter: 'data'}), streamValues()]);"
     },
     {
       "id": 69,
@@ -2604,7 +2604,7 @@
       "title": "Introduction",
       "heading": "Introduction",
       "anchor": "",
-      "text": "Signature: text → nothing — a sink; raises a positional error on invalid input (Since 1.2.0) This utility is a Writable stream. It is based on Parser, but its only purpose is to raise an error with an exact location (offset, line, position) when its input is not a valid JSON. Use it to troubleshoot when Parser fails to parse."
+      "text": "Signature: text → nothing — a sink; raises a positional error on invalid input (Since 1.2.0) This utility validates JSON text: verifier() returns a composable function for chain(); verifier.asStream() wraps it as a Writable stream. It is based on Parser, but its only purpose is to raise an error with an exact location (offset, line, position) when its input is not a valid JSON. Use it to troubleshoot when Parser fails to parse."
     },
     {
       "id": 325,
@@ -2780,7 +2780,7 @@
       "title": "Introduction",
       "heading": "jsoncParser(options)",
       "anchor": "jsoncparseroptions",
-      "text": "The factory function. Returns a composable function for use in chain(). The JSONC parser uses the same charCodeAt tokenizer as the standard Parser; the named export jsoncParser is the raw inner tokenizer (no fixUtf8Stream() front), and the default/parser is gen(fixUtf8Stream(), jsoncParser()): import chain from 'stream-chain'; import {parser: jsoncParser} from 'stream-json/jsonc/parser.js'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('settings.jsonc'), jsoncParser()]); pipeline.on('data', token => console.log(token));"
+      "text": "The factory function. Returns a composable function for use in chain(). The JSONC parser uses the same charCodeAt tokenizer as the standard Parser; the named export jsoncParser is the raw inner tokenizer (no fixUtf8Stream() front), and the default/parser is gen(fixUtf8Stream(), jsoncParser()): import chain from 'stream-chain'; import {parser as jsoncParser} from 'stream-json/jsonc/parser.js'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('settings.jsonc'), jsoncParser()]); pipeline.on('data', token => console.log(token));"
     },
     {
       "id": 347,
@@ -2820,7 +2820,7 @@
       "title": "Introduction",
       "heading": "Trailing commas",
       "anchor": "trailing-commas",
-      "text": "The JSONC parser accepts trailing commas in arrays and objects without error. By default they are consumed silently (no token). With streamCommas, every comma — separator and trailing — is surfaced as a valueless comma token at its position, so a parse → stringify round-trip can reproduce it faithfully: import chain from 'stream-chain'; import {parser: jsoncParser} from 'stream-json/jsonc/parser.js'; import {Readable} from 'node:stream'; const pipeline = chain([Readable.from(['{\"a\": 1, \"b\": [2, 3,],}']), jsoncParser({streamCommas: true})]); pipeline.on('data', token => console.log(token.name)); // emits comma tokens, including the two trailing ones"
+      "text": "The JSONC parser accepts trailing commas in arrays and objects without error. By default they are consumed silently (no token). With streamCommas, every comma — separator and trailing — is surfaced as a valueless comma token at its position, so a parse → stringify round-trip can reproduce it faithfully: import chain from 'stream-chain'; import {parser as jsoncParser} from 'stream-json/jsonc/parser.js'; import {Readable} from 'node:stream'; const pipeline = chain([Readable.from(['{\"a\": 1, \"b\": [2, 3,],}']), jsoncParser({streamCommas: true})]); pipeline.on('data', token => console.log(token.name)); // emits comma tokens, including the two trailing ones"
     },
     {
       "id": 352,
@@ -2852,7 +2852,7 @@
       "title": "Introduction",
       "heading": "Introduction",
       "anchor": "introduction",
-      "text": "import chain from 'stream-chain'; import {parser: jsoncParser} from 'stream-json/jsonc/parser.js'; import {stringer: jsoncStringer} from 'stream-json/jsonc/stringer.js'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('settings.jsonc'), jsoncParser(), jsoncStringer()]); let result = ''; pipeline.on('data', chunk => (result += chunk)); pipeline.on('end', () => console.log(result));"
+      "text": "import chain from 'stream-chain'; import {parser as jsoncParser} from 'stream-json/jsonc/parser.js'; import {stringer as jsoncStringer} from 'stream-json/jsonc/stringer.js'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('settings.jsonc'), jsoncParser(), jsoncStringer()]); let result = ''; pipeline.on('data', chunk => (result += chunk)); pipeline.on('end', () => console.log(result));"
     },
     {
       "id": 356,
@@ -2868,7 +2868,7 @@
       "title": "Introduction",
       "heading": "jsoncStringer(options)",
       "anchor": "jsoncstringeroptions",
-      "text": "The factory function. Returns a flushable function for use in chain(): import chain from 'stream-chain'; import {parser: jsoncParser} from 'stream-json/jsonc/parser.js'; import {stringer: jsoncStringer} from 'stream-json/jsonc/stringer.js'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('settings.jsonc'), jsoncParser(), jsoncStringer()]); let result = ''; pipeline.on('data', chunk => (result += chunk)); pipeline.on('end', () => console.log(result));"
+      "text": "The factory function. Returns a flushable function for use in chain(): import chain from 'stream-chain'; import {parser as jsoncParser} from 'stream-json/jsonc/parser.js'; import {stringer as jsoncStringer} from 'stream-json/jsonc/stringer.js'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('settings.jsonc'), jsoncParser(), jsoncStringer()]); let result = ''; pipeline.on('data', chunk => (result += chunk)); pipeline.on('end', () => console.log(result));"
     },
     {
       "id": 358,
@@ -2908,7 +2908,7 @@
       "title": "Introduction",
       "heading": "Round-tripping",
       "anchor": "round-tripping",
-      "text": "When used with the JSONC parser, the stringer preserves whitespace and comments. By default, commas are auto-inserted by the stringer, so their placement may differ from the original and trailing commas are normalized away. For byte-faithful round-trips — e.g. streaming edits of large JSONC files that don't fit in memory — parse with streamCommas: true and stringify with useCommas: true; commas (including trailing commas) are then reproduced exactly at their original positions. Colons are always auto-inserted. import chain from 'stream-chain'; import {parser: jsoncParser} from 'stream-json/jsonc/parser.js'; import {stringer: jsoncStringer} from 'stream-json/jsonc/stringer.js'; import {Readable} from 'node:stream'; const input = '{\\n // name\\n \"a\": 1\\n}'; const pipeline = chain([Readable.from([input]), jsoncParser(), jsoncStringer()]); let result = ''; pipeline.on('data', chunk => (result += chunk)); pipeline.on('end', () => console.log(result)); // Comments and whitespace are preserved in the output"
+      "text": "When used with the JSONC parser, the stringer preserves whitespace and comments. By default, commas are auto-inserted by the stringer, so their placement may differ from the original and trailing commas are normalized away. For byte-faithful round-trips — e.g. streaming edits of large JSONC files that don't fit in memory — parse with streamCommas: true and stringify with useCommas: true; commas (including trailing commas) are then reproduced exactly at their original positions. Colons are always auto-inserted. import chain from 'stream-chain'; import {parser as jsoncParser} from 'stream-json/jsonc/parser.js'; import {stringer as jsoncStringer} from 'stream-json/jsonc/stringer.js'; import {Readable} from 'node:stream'; const input = '{\\n // name\\n \"a\": 1\\n}'; const pipeline = chain([Readable.from([input]), jsoncParser(), jsoncStringer()]); let result = ''; pipeline.on('data', chunk => (result += chunk)); pipeline.on('end', () => console.log(result)); // Comments and whitespace are preserved in the output"
     },
     {
       "id": 363,
@@ -3308,7 +3308,7 @@
       "title": "Introduction",
       "heading": "API",
       "anchor": "api",
-      "text": "withParser() takes two arguments: fn is a factory function, which takes an options object and returns a stream in object mode. options — combined Parser and component options. Passed to both the parser and fn(). Returns a flushable function (or a Duplex stream via withParser.asStream()) wrapping a parser() + fn() pipeline via stream-chain. The stream variant sets text-mode writable and object-mode readable. The implementation: import {asStream: makeStream, gen} from 'stream-chain'; import parser from '../parser.js'; const withParser = (fn, options) => gen(parser(options), fn(options)); const asStream = (fn, options) => makeStream(withParser(fn, options), {writableObjectMode: false, readableObjectMode: true}); withParser() returns a generator function for use in chain(). withParser.asStream() wraps it as a Duplex stream. withParser.asWebStream() wraps it as a Web {readable, writable} pair."
+      "text": "withParser() takes two arguments: fn is a factory function, which takes an options object and returns a stream in object mode. options — combined Parser and component options. Passed to both the parser and fn(). Returns a flushable function (or a Duplex stream via withParser.asStream()) wrapping a parser() + fn() pipeline via stream-chain. The stream variant sets text-mode writable and object-mode readable. The implementation: import {asStream as makeStream, gen} from 'stream-chain'; import parser from '../parser.js'; const withParser = (fn, options) => gen(parser(options), fn(options)); const asStream = (fn, options) => makeStream(withParser(fn, options), {writableObjectMode: false, readableObjectMode: true}); withParser() returns a generator function for use in chain(). withParser.asStream() wraps it as a Duplex stream. withParser.asWebStream() wraps it as a Web {readable, writable} pair."
     },
     {
       "id": 413,

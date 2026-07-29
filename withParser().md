@@ -28,7 +28,7 @@ Returns a flushable function (or a Duplex stream via `withParser.asStream()`) wr
 The implementation:
 
 ```js
-import {asStream: makeStream, gen} from 'stream-chain';
+import {asStream as makeStream, gen} from 'stream-chain';
 import parser from '../parser.js';
 
 const withParser = (fn, options) => gen(parser(options), fn(options));

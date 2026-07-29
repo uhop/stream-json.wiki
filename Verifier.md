@@ -1,6 +1,6 @@
 **Signature:** `text` → nothing — a sink; raises a positional error on invalid input
 
-_(Since 1.2.0)_ This utility is a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream. It is based on [Parser](Parser), but its only purpose is to raise an error with an exact location (offset, line, position) when its input is not a valid JSON. Use it to troubleshoot when [Parser](Parser) fails to parse.
+_(Since 1.2.0)_ This utility validates JSON text: `verifier()` returns a composable function for `chain()`; `verifier.asStream()` wraps it as a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream. It is based on [Parser](Parser), but its only purpose is to raise an error with an exact location (offset, line, position) when its input is not a valid JSON. Use it to troubleshoot when [Parser](Parser) fails to parse.
 
 # Introduction
 
