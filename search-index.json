@@ -945,15 +945,15 @@
     {
       "id": 117,
       "page": "Home",
-      "title": "Dashboard",
-      "heading": "Dashboard",
-      "anchor": "dashboard",
+      "title": "stream-json",
+      "heading": "stream-json",
+      "anchor": "stream-json",
       "text": "[![Node.js CI][node-ci-img]][node-ci-url] [![NPM version][npm-img]][npm-url] [npm-img]: https://img.shields.io/npm/v/stream-json.svg [npm-url]: https://npmjs.org/package/stream-json [node-ci-img]: https://github.com/uhop/stream-json/actions/workflows/tests.yml/badge.svg [node-ci-url]: https://github.com/uhop/stream-json/actions/workflows/tests.yml stream-json parses and processes JSON as a stream of tokens, so you can work with documents far larger than memory. This page routes you to the right doc; for the 30-second pitch, see the README."
     },
     {
       "id": 118,
       "page": "Home",
-      "title": "Dashboard",
+      "title": "stream-json",
       "heading": "Search",
       "anchor": "search",
       "text": "🔍 Search this wiki — ranked, deep-linked search via wiki-search; install the bookmarklet to search in place. Fallback: GitHub wiki search."
@@ -961,7 +961,7 @@
     {
       "id": 119,
       "page": "Home",
-      "title": "Dashboard",
+      "title": "stream-json",
       "heading": "Start here",
       "anchor": "start-here",
       "text": "New to stream-json? Read in this order: Concepts — the model: parse to tokens, narrow, assemble — and what the library can and cannot do. Intro by examples — the common pipelines as runnable code. Recipes — ready-made solutions to common tasks. Performance — once it works, how to keep it fast."
@@ -969,7 +969,7 @@
     {
       "id": 120,
       "page": "Home",
-      "title": "Dashboard",
+      "title": "stream-json",
       "heading": "Components",
       "anchor": "components",
       "text": "Parser — turns JSON text into a token stream (the source of every pipeline). The main module wraps it with emit()>); Verifier pinpoints errors in invalid input. Filters — edit the token stream by path: pick keeps a subobject, ignore drops one, replace substitutes, filter selects while preserving shape. Streamers — tokens into objects, one item at a time: streamArray, streamObject, streamValues; shared options (including objectFilter) in StreamBase. Assemblers — tokens into one whole value: Assembler, or FlexAssembler for custom containers (Map / Set) at chosen paths. Output — Stringer (tokens → JSON text), Disassembler (value → tokens), Emitter (tokens → named events). Utilities — emit()>), withParser()>), Batch. File I/O (Node-only) — read or write a file as one fused pipeline: parseFile, stringerToFile, verifyFile."
@@ -977,7 +977,7 @@
     {
       "id": 121,
       "page": "Home",
-      "title": "Dashboard",
+      "title": "stream-json",
       "heading": "Other formats",
       "anchor": "other-formats",
       "text": "JSONC (JSON with Comments) — parser, stringer, verifier, with faithful comma round-trip. The filters and streamers work on JSONC tokens too. JSONL — use stream-chain's JSONL. The old jsonl/Parser / jsonl/Stringer pages (now deprecated in this package) carry migration notes."
@@ -985,7 +985,7 @@
     {
       "id": 122,
       "page": "Home",
-      "title": "Dashboard",
+      "title": "stream-json",
       "heading": "Tuning & reference",
       "anchor": "tuning--reference",
       "text": "For when it works and you want speed, depth, or history: Performance — keeping pipelines on the fast path. Benchmarks — the measured comparisons. Supported runtimes — Node / Bun / Deno / browser policy. FAQ — common questions (including why import paths need the .js extension). Release history — what changed and when. Migrating: 2.x → 3.x, 1.x → 2.x, 0.x → 1.x."
@@ -993,7 +993,7 @@
     {
       "id": 123,
       "page": "Home",
-      "title": "Dashboard",
+      "title": "stream-json",
       "heading": "Companion projects",
       "anchor": "companion-projects",
       "text": "stream-chain — the pipeline substrate stream-json is built on; also home to streaming JSONL. stream-csv-as-json — huge CSV in a stream-json-compatible token format. stream-fork — splits a stream to several destinations. stream-join — merges side channels — with stream-fork, the tools for complex pipeline topologies."
@@ -1001,7 +1001,7 @@
     {
       "id": 124,
       "page": "Home",
-      "title": "Dashboard",
+      "title": "stream-json",
       "heading": "Credits",
       "anchor": "credits",
       "text": "tests/sample.json.gz combines several public datasets (Japanese birth/marriage statistics, US HUD metadata catalog, and a synthetic sample with non-ASCII data). tests/sample.jsonl.gz is the first 100 rows of the CDC \"Database of COVID-19 Research Articles\" (7/9/2020 snapshot), converted to JSONL."
