@@ -4,6 +4,8 @@
 
 Use [Ignore](Ignore) to remove values entirely instead of replacing them.
 
+Like [Filter](Filter), it needs packed keys (`keyValue`) from upstream to track paths and recreate parents &mdash; [Parser](Parser)'s default. Replayed parent keys are always packed; see [FilterBase](FilterBase) for the streamed form.
+
 # Introduction
 
 ```js

@@ -4,6 +4,8 @@ All provided streamers (`streamArray`, `streamObject`, `streamValues`) are built
 
 `streamBase` operates on token streams produced by a parser or filters. It uses an internal [Assembler](Assembler) to reconstruct JavaScript objects from tokens and supports early rejection via `objectFilter`.
 
+Streamers read only packed tokens &mdash; `keyValue`, `stringValue`, `numberValue` &mdash; because `Assembler` ignores streamed chunks. That is [Parser](Parser)'s default; `withParser()` keeps `packKeys: true` even under `packValues: false`, but strings and numbers must be packed too.
+
 # API
 
 This document describes the user-facing interface only. If you want to build your own streamer, inspect the source code for more insights.

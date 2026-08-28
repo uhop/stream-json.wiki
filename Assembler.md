@@ -2,6 +2,8 @@
 
 `Assembler` receives a token stream and assembles JavaScript objects. It is used as a building block for streamers.
 
+It reads only packed tokens (`keyValue`, `stringValue`, `numberValue`); streamed chunks (`startXXX`, `stringChunk`, `numberChunk`, `endXXX`) are ignored, so the upstream parser must pack keys, strings, and numbers &mdash; its default.
+
 # Introduction
 
 ```js

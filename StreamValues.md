@@ -18,6 +18,8 @@ Each item arrives wrapped as `{key, value}` with `key` a running counter. To get
 
 As every streamer, it assumes that individual objects can fit in memory, but the whole file, or any other source, should be streamed.
 
+It reads only packed tokens (`keyValue`, `stringValue`, `numberValue`) &mdash; the parser's default. See [StreamBase](StreamBase).
+
 # Introduction
 
 The prelude:

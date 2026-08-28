@@ -2,6 +2,8 @@
 
 `FlexAssembler` is like [Assembler](Assembler) but can substitute custom containers (Map, Set, custom classes) at specific paths. It falls back to plain `{}`/`[]` where no rule matches.
 
+Like `Assembler`, it reads only packed tokens (`keyValue`, `stringValue`, `numberValue`); the upstream parser must pack keys, strings, and numbers &mdash; its default.
+
 # Introduction
 
 ```js

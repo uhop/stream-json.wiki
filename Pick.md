@@ -4,6 +4,8 @@
 
 When `Pick` matches more than one subobject, its output is a sequence of separate sub-trees — structurally the same token stream a [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) source produces. Pipe it through [StreamValues](StreamValues) to get each picked sub-tree as an assembled object. [StreamArray](StreamArray) / [StreamObject](StreamObject) are suitable only when `Pick` selects exactly one array- or object-shaped value.
 
+Key-based paths (string and regexp filters, or functions that read keys from the stack) need packed keys (`keyValue`) from upstream &mdash; [Parser](Parser)'s default. `Pick` does not recreate parents, so it needs nothing else.
+
 # Introduction
 
 ```js

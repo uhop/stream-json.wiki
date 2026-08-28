@@ -22,6 +22,7 @@ pipeline.on('data', data => console.log(data));
 
 - `fn` is a factory function, which takes an options object and returns a stream in [object mode](https://nodejs.org/api/stream.html#stream_object_mode).
 - `options` — combined [Parser](Parser#options) and component options. Passed to both the parser and `fn()`.
+  - The component-level `withParser()`, `withParserAsStream()`, and `withParserAsWebStream()` methods prepend `packKeys: true` to this bag, so the parser packs keys even under `packValues: false` &mdash; filters and streamers need them. The bare utility adds nothing.
 
 Returns a flushable function (or a Duplex stream via `withParser.asStream()`) wrapping a `parser() + fn()` pipeline via [stream-chain](https://www.npmjs.com/package/stream-chain). The stream variant sets text-mode writable and object-mode readable.
 

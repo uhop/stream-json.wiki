@@ -54,7 +54,7 @@ All filter factories accept an options object with the following properties:
     // it fits ['a'], ['a', 0], ['a', 1], and ['ab']
     ```
 
-  - Function. The filter is applied using `filter(stack, chunk)`, where `chunk` is a data item being filtered. The function is called in the context of current filter object. It should return a truthy/falsy value.
+  - Function. It is called as `filter(stack, chunk)`, where `chunk` is a data item being filtered. It returns a truthy or falsy value.
   - The default: `() => true`.
 
 - `once` is a flag. When it is truthy, a filter object will make a selection (depending on its definition of selection) only once. Otherwise, all selections are included. The default: `false`.
@@ -65,11 +65,10 @@ All filter factories accept an options object with the following properties:
   - An array of tokens, or a single token object, forming a semantically valid JSON value.
   - Anything else, including `null`, means no replacement: the value is removed.
   - The default for `replace`: none (the value is removed). Specify `replacement` explicitly to substitute with a different value.
-- Streaming flags control how delayed keys are replayed. Both are for compatibility with `Parser`. See [Parser's options](Parser#options).
-  - `streamValues` is assigned first.
-  - `streamKeys` is assigned next. When its effective value is falsy, no `startKey`, `stringChunk`, nor `endKey` are produced. Only `keyValue` is issued.
-  - The default: `true`.
-- `packKeys` — when `true`, the filter expects packed `keyValue` tokens from upstream. The `replace` and `ignore` components require packed keys: property keys are tracked on the stack only when they arrive as `keyValue` tokens (see [Stack and path](#stack-and-path)); unpacked (streamed-only) keys are not tracked, so key-based paths cannot match.
+- Key replay: when a filter recreates a parent object (see [makeStackDiffer](#makestackdifferpreviousstack)), it replays the parent's key in the forms it received it. `keyValue` is always replayed, because a key is tracked only when it arrived packed; the streamed form (`startKey`, `stringChunk`, `endKey`) is replayed when streamed keys have been received from upstream.
+  - `streamValues` seeds `streamKeys`; `streamKeys` overrides the mirroring: `true` always replays the streamed form, `false` never does.
+  - `packKeys` is accepted for compatibility but has no effect on a filter; in a `withParser()` options bag it still configures the parser. Deprecated; to be removed in the next major.
+- Input requirement: property keys are tracked on the stack only when they arrive as `keyValue` tokens (see [Stack and path](#stack-and-path)); unpacked (streamed-only) keys are not tracked, so key-based paths cannot match and parents cannot be recreated. `Parser` packs keys by default; keep `packKeys: true` on it when you disable `packValues` (`withParser()` and its variants set it for you).
 
 # Important details
 
@@ -118,6 +117,6 @@ Arguments:
 
 - `previousStack` _(optional)_ — initial stack the differ should treat as the "already emitted" position. Defaults to `[]` (root). Pass the stack state from the previous emit when chaining diffs.
 
-The returned function takes `(stack, chunk, options)` and returns a `Many<Token>` of the bridging structural tokens, where `options` is the filter's `FilterBaseOptions` (so the differ honors `streamKeys`, `streamValues`, `packKeys`, and `pathSeparator`).
+The returned function takes `(stack, chunk, options)` and returns a `Many<Token>` of the bridging structural tokens, where `options` is the filter's `FilterBaseOptions` (so the differ honors `streamKeys`, `streamValues`, and `pathSeparator`; it always replays `keyValue`).
 
 This is a low-level utility — most users compose existing filters (`pick`, `replace`, `ignore`, `filter`) instead. Reach for it when writing a custom filter on top of `filterBase` that needs to recreate parent containers between non-adjacent matches.

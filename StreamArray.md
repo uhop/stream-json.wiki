@@ -16,6 +16,8 @@ As every streamer, it assumes that individual objects can fit in memory, but the
 
 _Warning:_ it cannot be used with a stream of objects produced by a [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) source, or [Pick](Pick) if it picks more than one object. For a stream of multiple top-level values use [StreamValues](StreamValues).
 
+It reads only packed tokens (`keyValue`, `stringValue`, `numberValue`) &mdash; the parser's default. See [StreamBase](StreamBase).
+
 # Introduction
 
 ```js
