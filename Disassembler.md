@@ -19,6 +19,8 @@ In this example, we read objects from a database, convert them to a stream of to
 
 _(Since 1.5.0)_ `Disassembler` supports logic defined by [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify): skipping non-JSON properties or replacing them with `null` when appropriate, supporting `toJSON()` method, and `replacer`.
 
+`bigint` values become number tokens carrying all their digits. JSON puts no bound on a number's magnitude or precision, so where `JSON.stringify()` throws on a `bigint`, `Disassembler` emits a valid number. On the way back, [Parser](Parser) keeps numbers as text and [Assembler](Assembler)'s `numberAsString` option preserves them past the `Number` range.
+
 # API
 
 `disassembler()` returns a function for use in a `chain()` pipeline. `disassembler.asStream()` wraps it as a `Duplex` stream. It operates in [object mode](http://nodejs.org/api/stream.html#stream_object_mode) and is modeled on [Parser](Parser).
