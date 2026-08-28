@@ -10,7 +10,7 @@
 
 `stream-json` parses and processes JSON as a stream of tokens, so you can work with documents far larger than memory. This page routes you to the right doc; for the 30-second pitch, see the [README](https://github.com/uhop/stream-json#readme).
 
-**Intended input:** data you own or trust &mdash; database dumps, exports, logs, files from your own systems. `stream-json` is not designed for hostile input; do not feed it JSON from the open internet or from untrusted users. See [Concepts](Concepts#your-source-usually-a-file).
+**Intended input:** data you own or trust &mdash; database dumps, exports, logs, files from your own systems. `stream-json` is not designed for hostile input; do not feed it JSON or JSONC from the open internet or from untrusted users. See [Concepts](Concepts#your-source-usually-a-file).
 
 # Search
 

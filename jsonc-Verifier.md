@@ -4,6 +4,8 @@ This utility is a JSONC counterpart of the standard [Verifier](Verifier). Its on
 
 Use it to troubleshoot when [jsonc/Parser](jsonc-Parser) fails to parse.
 
+Like the parser, it is meant for JSONC you wrote &mdash; configuration and your own files &mdash; not for input from the open internet or from untrusted users.
+
 # Introduction
 
 The simple example (streaming from a file):

@@ -1,8 +1,8 @@
 **Signature:** `tokens` → `text`
 
-This is a JSONC stringer that converts a token stream (including `whitespace`, `comment`, and `comma` tokens from the [JSONC Parser](jsonc-Parser)) back into JSONC text.
+This is a JSONC stringer that converts a token stream (including `whitespace`, comment, and `comma` tokens from the [JSONC Parser](jsonc-Parser)) back into JSONC text.
 
-Base tokens are handled identically to [Stringer](Stringer). Whitespace and comment tokens are output verbatim; with `useCommas`, `comma` tokens are rendered too.
+Base tokens are handled identically to [Stringer](Stringer). Whitespace and comment tokens are output verbatim &mdash; comments from their `commentChunk`s by default, or from `commentValue` with `useCommentValues`; with `useCommas`, `comma` tokens are rendered too.
 
 # Introduction
 
@@ -47,8 +47,9 @@ All standard [Stringer options](Stringer#options) are supported:
 - `useValues`, `useKeyValues`, `useStringValues`, `useNumberValues`
 - `makeArray`
 
-Plus a JSONC-specific option:
+Plus JSONC-specific options:
 
+- `useCommentValues` — render comments from packed `commentValue` tokens instead of `commentChunk`s (requires the parser's `packComments`). Default: `false`.
 - `useCommas` — render streamed `comma` tokens (from the parser's `streamCommas`) as `,` instead of auto-generating separators. Default: `false`. A separator is still auto-inserted before a value when no `comma` token preceded it, so the output stays valid even if a comma was dropped by an upstream transform.
 
 ## Static methods and properties
