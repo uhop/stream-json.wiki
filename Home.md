@@ -10,6 +10,8 @@
 
 `stream-json` parses and processes JSON as a stream of tokens, so you can work with documents far larger than memory. This page routes you to the right doc; for the 30-second pitch, see the [README](https://github.com/uhop/stream-json#readme).
 
+**Intended input:** data you own or trust &mdash; database dumps, exports, logs, files from your own systems. `stream-json` is not designed for hostile input; do not feed it JSON from the open internet or from untrusted users. See [Concepts](Concepts#your-source-usually-a-file).
+
 # Search
 
 &#128269; **[Search this wiki](https://uhop.github.io/wiki-search/app/?wiki=uhop/stream-json)** &mdash; ranked, deep-linked search via [wiki-search](https://github.com/uhop/wiki-search); [install the bookmarklet](https://uhop.github.io/wiki-search/) to search in place. Fallback: [GitHub wiki search](https://github.com/search?q=repo%3Auhop%2Fstream-json&type=wikis).

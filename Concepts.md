@@ -48,6 +48,8 @@ The other filters &mdash; [Replace](Replace), [Ignore](Ignore), [Filter](Filter)
 
 In most cases the source is a file. The simplest path is [parseFile](parseFile), a file-edge component that reads and parses in one stage; or use `fs.createReadStream(path)` followed by `parser()`. Any stream works as a source &mdash; an HTTP response, a socket, your own generator &mdash; but a local file is the common case.
 
+Whatever the source, it should be data you own or trust &mdash; a dump, an export, a log, a file from your own systems. `stream-json` is not designed for hostile input: do not point it at JSON from the open internet or from untrusted users. Untrusted JSON needs validation of its own before it reaches a pipeline.
+
 # Constant memory
 
 You never load the whole document. `stream-json` is built on [stream-chain](https://www.npmjs.com/package/stream-chain), which handles [backpressure](https://nodejs.org/en/learn/modules/backpressuring-in-streams) for you, so memory stays flat whether the file is 10&nbsp;KB or 10&nbsp;TB. Nothing to configure. This holds even with the file-edge components ([parseFile](parseFile) / [stringerToFile](stringerToFile)) at both ends and no stream in between: they read and write fixed-size blocks on demand, so the source never outruns the sink.

@@ -2,7 +2,7 @@
 
 `FlexAssembler` is like [Assembler](Assembler) but can substitute custom containers (Map, Set, custom classes) at specific paths. It falls back to plain `{}`/`[]` where no rule matches.
 
-Like `Assembler`, it reads only packed tokens (`keyValue`, `stringValue`, `numberValue`); the upstream parser must pack keys, strings, and numbers &mdash; its default.
+Like `Assembler`, it reads only packed tokens (`keyValue`, `stringValue`, `numberValue`); the upstream parser must pack keys, strings, and numbers &mdash; its default. It materializes exactly as `JSON.parse` does: a `__proto__` key becomes an own property of the object; the object's prototype is never touched.
 
 # Introduction
 
