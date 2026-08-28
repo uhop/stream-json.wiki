@@ -61,9 +61,9 @@ All filter factories accept an options object with the following properties:
   - It can be used as an optimization feature when we know that our stream contains exactly one object we want to do our action on.
 - `maxDepth` is the maximum JSON nesting depth a filter evaluates. When a token is nested deeper than this, the filter throws a `RangeError` instead of matching its path — a guard for untrusted input with unbounded nesting. The default: `1024`. Pass `Infinity` to remove the limit.
 - `replacement` is what should be used instead of skipped objects. Not all filters use this option. Its value can be one of the following types:
-  - Function. It is called as `replacement(stack, chunk, options)`, where `chunk` is a data item being filtered. It returns an array of tokens (see [Parser](Parser#stream-of-tokens)) forming a semantically valid JSON value, or `none` (from `stream-chain`) to remove the value.
-  - An array of tokens, or a single token object, forming a semantically valid JSON value.
-  - Anything else, including `null`, means no replacement: the value is removed.
+  - Function. It is called as `replacement(stack, chunk, options)`, where `chunk` is a data item being filtered. Its result is interpreted like the static values below; `none` (from `stream-chain`) removes the value.
+  - An array of tokens, or a single token object, forming a semantically valid JSON value (see [Parser](Parser#stream-of-tokens)).
+  - Any other JavaScript value &mdash; a number, string, boolean, `null`, array, or plain object &mdash; is disassembled into tokens once and substituted as that JSON value, shaped by the same packing/streaming options as the parser. An empty array is an empty token list and removes the value (kept for compatibility); for an empty JSON array pass `[{name: 'startArray'}, {name: 'endArray'}]`.
   - The default for `replace`: none (the value is removed). Specify `replacement` explicitly to substitute with a different value.
 - Key replay: when a filter recreates a parent object (see [makeStackDiffer](#makestackdifferpreviousstack)), it replays the parent's key in the forms it received it. `keyValue` is always replayed, because a key is tracked only when it arrived packed; the streamed form (`startKey`, `stringChunk`, `endKey`) is replayed when streamed keys have been received from upstream.
   - `streamValues` seeds `streamKeys`; `streamKeys` overrides the mirroring: `true` always replays the streamed form, `false` never does.

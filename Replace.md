@@ -25,7 +25,7 @@ pipeline.on('data', data => console.log(data));
 
 `/\bmeta\b/i` matches a `meta` key at **any** depth — and, since `\b` is a word boundary, also keys like `'-meta'` or `'meta-data'`. Anchor the pattern to say what you mean: `/^meta\b/` matches only the top-level `meta` property, `/^data\.\d+\.meta\b/` a `meta` inside elements of a top-level `data` array. The path is the filter stack joined with `pathSeparator` — see [FilterBase](FilterBase#stack-and-path).
 
-The same example, but we want to replace all `meta` with `0`:
+The same example, but we want to replace all `meta` with `0` &mdash; any JSON-compatible JavaScript value works as a replacement, it is disassembled into tokens for you:
 
 ```js
 import {replace} from 'stream-json/filters/replace.js';
@@ -34,18 +34,12 @@ import {streamArray} from 'stream-json/streamers/stream-array.js';
 import chain from 'stream-chain';
 import fs from 'node:fs';
 
-const pipeline = chain([
-  fs.createReadStream('sample.json'),
-  parser(),
-  replace({
-    filter: /\bmeta\b/i,
-    replacement: [{name: 'startNumber'}, {name: 'numberChunk', value: '0'}, {name: 'endNumber'}, {name: 'numberValue', value: '0'}]
-  }),
-  streamArray()
-]);
+const pipeline = chain([fs.createReadStream('sample.json'), parser(), replace({filter: /\bmeta\b/i, replacement: 0}), streamArray()]);
 
 pipeline.on('data', data => console.log(data));
 ```
+
+A replacement can also be a token, an array of tokens, or a function returning any of these &mdash; `replacement: [{name: 'startNumber'}, {name: 'numberChunk', value: '0'}, {name: 'endNumber'}, {name: 'numberValue', value: '0'}]` is the same `0` spelled as tokens.
 
 Like before but we want to remove all `meta` properties entirely — use [Ignore](Ignore) for this:
 
@@ -74,7 +68,7 @@ pipeline.on('data', data => console.log(data));
   - Called only for checkable tokens: `startObject`, `startArray`, `startString`, `startNumber`, `stringValue`, `numberValue`, `nullValue`, `trueValue`, `falseValue`.
 - `pathSeparator`
 - `once`
-- `replacement` — tokens to substitute (function, token array, or single token object). Default: none (the value is removed, like [Ignore](Ignore)).
+- `replacement` — what to substitute: any JSON-compatible JavaScript value (a number, string, boolean, `null`, array, or plain object &mdash; disassembled into tokens once, shaped by the same packing/streaming options as the parser), a token or an array of tokens, or a function returning any of these (or `none` to remove). An empty array is an empty token list and removes the value; for an empty JSON array pass its two tokens. Default: none (the value is removed, like [Ignore](Ignore)).
 - Streaming options: `streamValues`, `streamKeys`.
 
 See [FilterBase](FilterBase) for full definitions.
