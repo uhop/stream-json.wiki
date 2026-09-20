@@ -70,12 +70,19 @@ const emit = (readable, options) => {
     },
     options?.strategy
   );
-  readable.pipeTo(writable).catch(() => {});
+  readable.pipeTo(writable).catch(error => target.dispatchEvent(new CustomEvent('error', {detail: error})));
   return target;
 };
 ```
 
-Pipe errors are swallowed by the `.catch(() => {})`; if you need observable errors, drain the readable yourself in a `for await` loop (see below) and handle exceptions in the loop body.
+Since `emit()` owns the pipe, a stream failure would otherwise be invisible &mdash; token events would simply stop. It arrives as an `'error'` event whose `detail` is the error, the counterpart of the Node stream's `'error'`:
+
+```js
+const target = emit(pipeline.readable);
+target.addEventListener('error', ev => console.error(ev.detail));
+```
+
+Tokens stop after it, and `'error'` with no listener is silent, as any unhandled event is. A `RangeError` from a filter's or `FlexAssembler`'s `maxDepth` guard reaches the consumer this way. The `for await` form below is the alternative where you would rather handle exceptions in the loop body than register a listener.
 
 # Zero-allocation alternative for hot paths
 
