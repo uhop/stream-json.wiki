@@ -41,7 +41,7 @@ pipeline.on('end', () => console.log(`Found ${objectCounter} objects.`));
 
 The module exports a `parser` factory function. It produces a rigid token stream whose order is strictly defined — it is impossible to get a token out of sequence. All data items (strings, numbers, even object keys) are streamed in chunks and can be of any size.
 
-The named export `jsonParser` is the **raw inner tokenizer** — the bare `flushable()` state machine without the `fixUtf8Stream()` front. `parser` is `gen(fixUtf8Stream(), jsonParser())`; reach for the raw `jsonParser` only to embed the tokenizer in a custom pipeline that handles cross-chunk UTF-8 itself. The same gen/raw split applies to the JSONC parser (`jsoncParser`), the JSONL parser (`jsonlParser`), and the verifiers (`jsonVerifier`/`jsoncVerifier`).
+The named export `jsonParser` is the **raw inner tokenizer** — the bare `flushable()` state machine without the `fixUtf8Stream()` front. `parser` is `gen(fixUtf8Stream(), jsonParser())`; reach for the raw `jsonParser` only to embed the tokenizer in a custom pipeline that handles cross-chunk UTF-8 and a leading byte-order mark itself. The same gen/raw split applies to the JSONC parser (`jsoncParser`), the JSONL parser (`jsonlParser`), and the verifiers (`jsonVerifier`/`jsoncVerifier`).
 
 When individual data items fit in memory, the parser can pack them into single tokens for easier inspection.
 
@@ -53,6 +53,7 @@ When individual data items fit in memory, the parser can pack them into single t
   - It allows streaming any number of values one after another. An empty stream produces no values.
   - Values are separated by any amount of whitespace (spaces, tabs, newlines, carriage returns) — or by nothing at all where the boundary is unambiguous: `[1][2]` and `1"a"` are both two values. Anything else between values (e.g. a comma) is an error.
   - For strict line-delimited JSONL, a dedicated line splitter is much faster than tokenizing — use [stream-chain's JSONL](https://github.com/uhop/stream-chain/wiki/jsonl) directly.
+- `ignoreBOM` keeps a byte-order mark (U+FEFF) that starts the input. By default, the parser drops it, as [RFC 8259 &sect;8.1](https://www.rfc-editor.org/rfc/rfc8259#section-8.1) allows; when `ignoreBOM` is truthy, the BOM stays and the parser reports it as an error. A U+FEFF later in the input is never dropped. The default: `false`.
 - Packing options control packing values. Each flag effectively defaults to `true`; `packValues` is a cascading initializer for the three individual flags (details and tables below).
   - `packValues` serves as the initial value for packing strings, numbers, and keys.
   - `packKeys` specifies, if we need to pack keys and send them as a value.

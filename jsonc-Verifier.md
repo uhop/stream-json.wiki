@@ -30,6 +30,7 @@ The module returns a factory function. `jsoncVerifier.asStream()` returns a [Wri
 `options` is an optional object described in details in [node.js' Stream documentation](http://nodejs.org/api/stream.html). Additionally, the following custom flags are recognized, which can be truthy or falsy:
 
 - `jsonStreaming` controls the parsing algorithm. If truthy, a stream of JSON objects is parsed as described in [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) as "Concatenated JSON". Technically it will recognize "Line delimited JSON" as well. Otherwise, it will follow [the JSON standard](http://www.json.org/) assuming a singular value (extended with JSONC features). The default: `false`.
+- `ignoreBOM` keeps a byte-order mark (U+FEFF) that starts the input. By default, the verifier drops it, as [RFC 8259 &sect;8.1](https://www.rfc-editor.org/rfc/rfc8259#section-8.1) allows; when `ignoreBOM` is truthy, the BOM stays and the verifier reports it as an error. The default: `false`.
 
 By default, the JSONC Verifier follows a strict JSONC format: standard JSON extended with comments and trailing commas.
 

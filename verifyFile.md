@@ -34,6 +34,7 @@ Options:
 
 - `readBlockSize` — read-block size in bytes. Default `65536` (64 KB).
 - `jsonStreaming` — accept JSON Streaming (concatenated/line-delimited JSON). Default `false`. Same semantics as [Verifier](Verifier).
+- `ignoreBOM` — keep a byte-order mark (U+FEFF) that starts the file, which the verifier then reports as an error. Default `false`: the BOM is dropped. Same semantics as [Verifier](Verifier).
 
 # Error shape
 
