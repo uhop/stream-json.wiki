@@ -43,7 +43,7 @@ A functional pipeline (`gen(...)`) doesn't auto-start — it's driven by an exte
 
 `gen` returns an async generator function shaped `(value) → AsyncGenerator<Token>`; to **run** it on a value you have to drive AND flush:
 
-- `pipe(...stages)` returns a single-shot driver that constructs a fresh `gen`, calls it with the value, then sends `none` through to flush all flushable stages (notably `stringerToFile`'s writer, which only closes the file on flush).
+- `pipe(...stages)` returns a single-shot driver that constructs a fresh `gen`, calls it with the value, then sends `none` through to flush all flushable stages (notably `stringerToFile`'s writer, which writes its buffered tail only on flush).
 - `drain(asyncGen)` consumes the resulting async generator and returns the **last yielded value** (or `undefined` if nothing was yielded). Perfect for sink-terminated pipelines.
 
 ```js

@@ -22,7 +22,7 @@ import {stringerToFile} from 'stream-json/file/jsonc/stringer.js';
 
 # How it works
 
-`stringerToFile(path, options)` returns `gen(stringer(options), asyncBlockWriter(path, options))` — an `fList` that drops as the last stage in a `gen([…])` chain. The `asyncBlockWriter` is a flushable: it accumulates the stringer's per-token string output into an in-memory buffer and writes whole `writeBlockSize`-sized blocks to a `FileHandle` via `fh.write`. The handle is closed on the writer's `final()` — which is signaled by passing `none` through the pipe. `pipe(...)` from `stream-chain/utils/pipe.js` does the flush after the data pass so the file terminates cleanly without ceremony.
+`stringerToFile(path, options)` returns `gen(stringer(options), asyncBlockWriter(path, options))` — an `fList` that drops as the last stage in a `gen([…])` chain. The `asyncBlockWriter` is a flushable: it accumulates the stringer's per-token string output into an in-memory buffer and writes whole `writeBlockSize`-sized blocks to a `FileHandle` via `fh.write`. The handle is closed on the writer's `final()` — which is signaled by passing `none` through the pipe — or, when the pipeline ends without a flush, by the writer's `close()`. `pipe(...)` from `stream-chain/utils/pipe.js` does the flush after the data pass so the file terminates cleanly without ceremony.
 
 # `stringerToFile(path, options?)`
 
@@ -44,6 +44,21 @@ Also exported as `stringer` (matching the file name `file/stringer.js`), so `imp
 const c = pipe(parseFile(), pick({filter: 'items'}), streamArray(), stringerToFile('out.json'));
 await drain(c('in.json'));
 ```
+
+# When the pipeline ends without a flush
+
+If the pipeline ends without the flush (another stage throws, an early `break`), the pipeline closes the file without writing the buffered tail. A `stop` before the sink is a clean end: the sink is flushed, so the output it buffered reaches the file. The returned function also has a `close()` method that does the same; it does nothing after a clean flush, and every call to the sink after it throws. Call it yourself when you drive the sink some other way, or when something outside the pipeline can fail while it is suspended:
+
+```js
+const sink = stringerToFile('out.json');
+try {
+  await drain(pipe(parseFile(), sink)('in.json'));
+} finally {
+  await sink.close();
+}
+```
+
+For how a `gen()` pipeline ends, see [Ending a pipeline](https://github.com/uhop/stream-chain/wiki/gen#ending-a-pipeline) in the stream-chain wiki.
 
 # Performance
 

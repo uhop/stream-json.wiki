@@ -3044,7 +3044,7 @@
       "title": "Introduction",
       "heading": "constructor(options)",
       "anchor": "constructoroptions",
-      "text": "options is an optional object described in detail in node.js' Stream documentation. Additionally, the following custom flags are recognized: reviver is an optional function, which takes two arguments and returns a value. See JSON.parse() for more details. (Since 1.7.2) checkErrors is an optional boolean value. If it is truthy, every call to JSON.parse() is checked for an exception, which is passed to a callback. Otherwise, JSON.parse() errors are ignored for performance reasons. Default: false. (Since 1.8.0) errorIndicator is an optional value. If it is specified it supersedes checkError. When it is present, every call to JSON.parse() is checked for an exception and processed like that: If errorIndicator is undefined the error is completely suppressed. No value is produced and the global key is not advanced. If errorIndicator is a function, it is called with an error object. Its result is used this way: - If it is undefined skip as above. - Any other value is returned as a value. Any other value of errorIndicator is returned as a value. Default: none."
+      "text": "options is an optional object described in detail in node.js' Stream documentation. Additionally, the following custom flags are recognized: reviver is an optional function, which takes two arguments and returns a value. See JSON.parse() for more details. (Since 1.7.2) checkErrors is accepted for compatibility and has no effect since 2.0.0: a line that fails to parse throws unless errorIndicator or ignoreErrors is set. ignoreErrors is an optional boolean value. If it is truthy, lines that fail to parse are skipped. Default: false. ignoreBOM is an optional boolean value. If it is truthy, a byte-order mark (U+FEFF) that starts the input is kept, and the first line then fails to parse. Default: false: the BOM is dropped. (Since 1.8.0) errorIndicator is an optional value. If it is specified it supersedes ignoreErrors. When it is present, every call to JSON.parse() is checked for an exception and processed like that: If errorIndicator is undefined the error is completely suppressed. No value is produced and the global key is not advanced. If errorIndicator is a function, it is called with an error object. Its result is used this way: - If it is undefined skip as above. - Any other value is returned as a value. Any other value of errorIndicator is returned as a value. Default: none."
     },
     {
       "id": 380,
@@ -3188,7 +3188,7 @@
       "title": "Introduction",
       "heading": "Driving with pipe and drain",
       "anchor": "driving-with-pipe-and-drain",
-      "text": "gen returns an async generator function shaped (value) → AsyncGenerator ; to run it on a value you have to drive AND flush: pipe(...stages) returns a single-shot driver that constructs a fresh gen, calls it with the value, then sends none through to flush all flushable stages (notably stringerToFile's writer, which only closes the file on flush). drain(asyncGen) consumes the resulting async generator and returns the last yielded value (or undefined if nothing was yielded). Perfect for sink-terminated pipelines. import {pipe} from 'stream-chain/utils/pipe.js'; import {drain} from 'stream-chain/utils/drain.js'; await drain(pipe(parseFile() / … /)('input.json')); If you want to keep using the Node-stream substrate, the idiomatic chain([createReadStream(path), parser()]) still works — parseFile is an addition for the pure-functional path, not a replacement."
+      "text": "gen returns an async generator function shaped (value) → AsyncGenerator ; to run it on a value you have to drive AND flush: pipe(...stages) returns a single-shot driver that constructs a fresh gen, calls it with the value, then sends none through to flush all flushable stages (notably stringerToFile's writer, which writes its buffered tail only on flush). drain(asyncGen) consumes the resulting async generator and returns the last yielded value (or undefined if nothing was yielded). Perfect for sink-terminated pipelines. import {pipe} from 'stream-chain/utils/pipe.js'; import {drain} from 'stream-chain/utils/drain.js'; await drain(pipe(parseFile() / … /)('input.json')); If you want to keep using the Node-stream substrate, the idiomatic chain([createReadStream(path), parser()]) still works — parseFile is an addition for the pure-functional path, not a replacement."
     },
     {
       "id": 398,
@@ -3228,7 +3228,7 @@
       "title": "Introduction",
       "heading": "How it works",
       "anchor": "how-it-works",
-      "text": "stringerToFile(path, options) returns gen(stringer(options), asyncBlockWriter(path, options)) — an fList that drops as the last stage in a gen([…]) chain. The asyncBlockWriter is a flushable: it accumulates the stringer's per-token string output into an in-memory buffer and writes whole writeBlockSize-sized blocks to a FileHandle via fh.write. The handle is closed on the writer's final() — which is signaled by passing none through the pipe. pipe(...) from stream-chain/utils/pipe.js does the flush after the data pass so the file terminates cleanly without ceremony."
+      "text": "stringerToFile(path, options) returns gen(stringer(options), asyncBlockWriter(path, options)) — an fList that drops as the last stage in a gen([…]) chain. The asyncBlockWriter is a flushable: it accumulates the stringer's per-token string output into an in-memory buffer and writes whole writeBlockSize-sized blocks to a FileHandle via fh.write. The handle is closed on the writer's final() — which is signaled by passing none through the pipe — or, when the pipeline ends without a flush, by the writer's close(). pipe(...) from stream-chain/utils/pipe.js does the flush after the data pass so the file terminates cleanly without ceremony."
     },
     {
       "id": 403,
@@ -3250,12 +3250,20 @@
       "id": 405,
       "page": "stringerToFile",
       "title": "Introduction",
+      "heading": "When the pipeline ends without a flush",
+      "anchor": "when-the-pipeline-ends-without-a-flush",
+      "text": "If the pipeline ends without the flush (another stage throws, an early break), the pipeline closes the file without writing the buffered tail. A stop before the sink is a clean end: the sink is flushed, so the output it buffered reaches the file. The returned function also has a close() method that does the same; it does nothing after a clean flush, and every call to the sink after it throws. Call it yourself when you drive the sink some other way, or when something outside the pipeline can fail while it is suspended: const sink = stringerToFile('out.json'); try { await drain(pipe(parseFile(), sink)('in.json')); } finally { await sink.close(); } For how a gen() pipeline ends, see Ending a pipeline in the stream-chain wiki."
+    },
+    {
+      "id": 406,
+      "page": "stringerToFile",
+      "title": "Introduction",
       "heading": "Performance",
       "anchor": "performance",
       "text": "See bench/file-roundtrip.js. The merged round-trip (pipe(parseFile(), stringerToFile())) is roughly 1.6× faster than the idiomatic chain([createReadStream, parser(), stringer()]).pipe(createWriteStream) (≈30 ms vs ≈50 ms median for a 100 KB fixture on Intel i3‑10110U, Node 26). The win comes from avoiding the Node Duplex boundary between the stringer and the file write side."
     },
     {
-      "id": 406,
+      "id": 407,
       "page": "stringerToFile",
       "title": "Introduction",
       "heading": "Related",
@@ -3263,7 +3271,7 @@
       "text": "parseFile — symmetric input-edge source. Stringer — the underlying token-to-text flushable."
     },
     {
-      "id": 407,
+      "id": 408,
       "page": "verifyFile",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3271,7 +3279,7 @@
       "text": "Signature: file path → Promise — rejects with a positional error on invalid input (Since 3.3.0) verifyFile() is a Node-only, file-based JSON validator. It's a standalone async function (not a chain stage): it returns a Promise that resolves on valid input and rejects with a {message, line, pos, offset} error on invalid input."
     },
     {
-      "id": 408,
+      "id": 409,
       "page": "verifyFile",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3279,7 +3287,7 @@
       "text": "import {verifyFile} from 'stream-json/file/verifier.js'; try { await verifyFile('candidate.json'); console.log('valid'); } catch (e) { console.log('invalid at line', e.line, 'pos', e.pos, 'offset', e.offset, ':', e.message); } JSONC variant (accepts comments and trailing commas): import {verifyFile} from 'stream-json/file/jsonc/verifier.js';"
     },
     {
-      "id": 409,
+      "id": 410,
       "page": "verifyFile",
       "title": "Introduction",
       "heading": "How it works",
@@ -3287,7 +3295,7 @@
       "text": "Internally verifyFile constructs a one-shot pipeline pipe(asyncBlockReader(options), jsonVerifier(options))(path) and drains it. The verifier validates structure only — no tokens are emitted; line/pos/offset tracking stays byte-exact for error reporting. On valid input the drained pipeline resolves with undefined; on invalid input the verifier throws and the throw propagates out of the for-await."
     },
     {
-      "id": 410,
+      "id": 411,
       "page": "verifyFile",
       "title": "Introduction",
       "heading": "verifyFile(path, options?)",
@@ -3295,7 +3303,7 @@
       "text": "path — the file to validate. Returns Promise . Options: readBlockSize — read-block size in bytes. Default 65536 (64 KB). jsonStreaming — accept JSON Streaming (concatenated/line-delimited JSON). Default false. Same semantics as Verifier. ignoreBOM — keep a byte-order mark (U+FEFF) that starts the file, which the verifier then reports as an error. Default false: the BOM is dropped. Same semantics as Verifier."
     },
     {
-      "id": 411,
+      "id": 412,
       "page": "verifyFile",
       "title": "Introduction",
       "heading": "Error shape",
@@ -3303,7 +3311,7 @@
       "text": "The rejection mirrors Verifier's error: { message: 'unexpected character', line: 1, // 1-based line pos: 6, // 1-based column within the line offset: 5 // 0-based byte offset } Standard Node errors (e.g. ENOENT) also propagate as-is."
     },
     {
-      "id": 412,
+      "id": 413,
       "page": "verifyFile",
       "title": "Introduction",
       "heading": "Performance",
@@ -3311,7 +3319,7 @@
       "text": "verifyFile is at parity with the idiomatic chain([createReadStream(path), verifier.asStream()]) path in our benchmarks (3.6ms median for a 100 KB fixture on Intel i3‑10110U, Node 26). The value is ergonomic — one import, one call — not raw throughput."
     },
     {
-      "id": 413,
+      "id": 414,
       "page": "verifyFile",
       "title": "Introduction",
       "heading": "Related",
@@ -3319,7 +3327,7 @@
       "text": "Verifier — the underlying token-validating flushable. parseFile — file-based parser; same starter shape."
     },
     {
-      "id": 414,
+      "id": 415,
       "page": "withParser()",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3327,7 +3335,7 @@
       "text": "Signature: combinator — builds text → X from a tokens → X component by prepending a parser withParser() is a helper, which creates a stream instance using a factory function, a Parser instance, and pipes its output into the created stream. This utility is exposed as a static method on most streams provided by stream-json."
     },
     {
-      "id": 415,
+      "id": 416,
       "page": "withParser()",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3335,7 +3343,7 @@
       "text": "import withParser from 'stream-json/utils/with-parser.js'; import {pick} from 'stream-json/filters/pick.js'; import fs from 'node:fs'; const pipeline = fs.createReadStream('sample.json').pipe(withParser.asStream(pick, {filter: 'data'})); pipeline.on('data', data => console.log(data));"
     },
     {
-      "id": 416,
+      "id": 417,
       "page": "withParser()",
       "title": "Introduction",
       "heading": "API",
@@ -3343,7 +3351,7 @@
       "text": "withParser() takes two arguments: fn is a factory function, which takes an options object and returns a stream in object mode. options — combined Parser and component options. Passed to both the parser and fn(). The component-level withParser(), withParserAsStream(), and withParserAsWebStream() methods prepend packKeys: true to this bag, so the parser packs keys even under packValues: false — filters and streamers need them. The bare utility adds nothing. Returns a flushable function (or a Duplex stream via withParser.asStream()) wrapping a parser() + fn() pipeline via stream-chain. The stream variant sets text-mode writable and object-mode readable. The implementation: import {asStream as makeStream, gen} from 'stream-chain'; import parser from '../parser.js'; const withParser = (fn, options) => gen(parser(options), fn(options)); const asStream = (fn, options) => makeStream(withParser(fn, options), {writableObjectMode: false, readableObjectMode: true}); withParser() returns a generator function for use in chain(). withParser.asStream() wraps it as a Duplex stream. withParser.asWebStream() wraps it as a Web {readable, writable} pair."
     },
     {
-      "id": 417,
+      "id": 418,
       "page": "withParser()",
       "title": "Introduction",
       "heading": "Web Streams",

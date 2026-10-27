@@ -81,8 +81,10 @@ In many real cases, while files are huge, individual data items can fit in memor
 
 - `reviver` is an optional function, which takes two arguments and returns a value.
   - See [JSON.parse()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse) for more details.
-- _(Since 1.7.2)_ `checkErrors` is an optional boolean value. If it is truthy, every call to `JSON.parse()` is checked for an exception, which is passed to a callback. Otherwise, `JSON.parse()` errors are ignored for performance reasons. Default: `false`.
-- _(Since 1.8.0)_ `errorIndicator` is an optional value. If it is specified it supersedes `checkError`. When it is present, every call to `JSON.parse()` is checked for an exception and processed like that:
+- _(Since 1.7.2)_ `checkErrors` is accepted for compatibility and has no effect since 2.0.0: a line that fails to parse throws unless `errorIndicator` or `ignoreErrors` is set.
+- `ignoreErrors` is an optional boolean value. If it is truthy, lines that fail to parse are skipped. Default: `false`.
+- `ignoreBOM` is an optional boolean value. If it is truthy, a byte-order mark (U+FEFF) that starts the input is kept, and the first line then fails to parse. Default: `false`: the BOM is dropped.
+- _(Since 1.8.0)_ `errorIndicator` is an optional value. If it is specified it supersedes `ignoreErrors`. When it is present, every call to `JSON.parse()` is checked for an exception and processed like that:
   - If `errorIndicator` is `undefined` the error is completely suppressed. No value is produced and the global `key` is not advanced.
   - If `errorIndicator` is a function, it is called with an error object. Its result is used this way:
     - If it is `undefined` &rArr; skip as above.
