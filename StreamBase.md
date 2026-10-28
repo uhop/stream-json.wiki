@@ -49,10 +49,7 @@ const pipeline = chain([
   zlib.createGunzip(),
   parser(),
   streamArray(),
-  data => {
-    if (data.value.department === 'accounting') return data;
-    // return undefined by default skipping this item
-  }
+  data => (data.value.department === 'accounting' ? data : chain.none)
 ]);
 ```
 

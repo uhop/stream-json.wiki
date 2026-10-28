@@ -14,7 +14,7 @@
 
 `StreamValues` is a usual companion for [Pick](Pick), which streams selected subobjects individually. It is also the standard way to terminate a token stream into a stream of plain JavaScript values — e.g. to hand each one to third-party code.
 
-Each item arrives wrapped as `{key, value}` with `key` a running counter. To get bare values, append a functional stage: `chain([…, streamValues(), data => data.value])`. One caveat: a functional stage that returns `null`/`undefined` drops the item, so keep the wrapper when top-level `null` values matter.
+Each item arrives wrapped as `{key, value}` with `key` a running counter. To get bare values, append a functional stage: `chain([…, streamValues(), data => data.value])`. One caveat: in a stream `chain()`, a functional stage that returns `null` or `undefined` drops the item, so keep the wrapper there when top-level `null` values matter (`gen()` and `pipe()` pass them through).
 
 As every streamer, it assumes that individual objects can fit in memory, but the whole file, or any other source, should be streamed.
 
