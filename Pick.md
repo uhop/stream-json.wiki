@@ -128,7 +128,7 @@ await drain(run('dump.json'));
 
 The rest of the input isn't parsed, so a syntax error after the selection isn't reported.
 
-Only the stages in the same pipeline as `pick` stop. A parser that runs as its own stream, as in `parser.asStream()` piped into `pick.asStream()`, parses the input to its end. To skip the parsing, put the parser in the same pipeline: use `parseFile()`, `pick.withParser()`, or `parser()` and `pick()` in one `chain()`.
+Only the stages in the same pipeline as `pick` stop. A parser that runs as its own stream, as in `parser.asStream()` piped into `pick.asStream()`, parses the input to its end. To skip the parsing, put the parser in the same pipeline: use `parseFile()`, `pick.withParser()`, or `parser()` and `pick()` in one `chain()`. To check the whole document, keep the parser in its own stream, or leave out `once`.
 
 How the run ends depends on what drives the pipeline:
 
