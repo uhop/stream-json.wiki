@@ -33,7 +33,7 @@ Additionally, it supports the following options:
 
 - _(since 1.5.0)_ `replacer` can be one of two optional objects:
   - It can be a function, which takes two parameters and returns a value.
-  - It can be an array of strings or numbers to define a whitelist for object properties.
+  - It can be an array of strings or numbers to define a whitelist for object properties. As in `JSON.stringify()`, the keys are written in the array's order, and each is read like any property, so an inherited one counts.
   - See [JSON.stringify()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) for more details.
 
 ## Static methods and properties

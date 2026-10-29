@@ -444,7 +444,7 @@
       "title": "Introduction",
       "heading": "disassembler(options)",
       "anchor": "disassembleroptions",
-      "text": "Like Parser, it supports all packing and streaming options described in Parser. Additionally, it supports the following options: (since 1.5.0) replacer can be one of two optional objects: It can be a function, which takes two parameters and returns a value. It can be an array of strings or numbers to define a whitelist for object properties. See JSON.stringify() for more details."
+      "text": "Like Parser, it supports all packing and streaming options described in Parser. Additionally, it supports the following options: (since 1.5.0) replacer can be one of two optional objects: It can be a function, which takes two parameters and returns a value. It can be an array of strings or numbers to define a whitelist for object properties. As in JSON.stringify(), the keys are written in the array's order, and each is read like any property, so an inherited one counts. See JSON.stringify() for more details."
     },
     {
       "id": 55,
