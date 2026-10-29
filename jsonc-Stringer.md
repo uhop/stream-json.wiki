@@ -2,7 +2,7 @@
 
 This is a JSONC stringer that converts a token stream (including `whitespace`, comment, and `comma` tokens from the [JSONC Parser](jsonc-Parser)) back into JSONC text.
 
-Base tokens are handled identically to [Stringer](Stringer). Whitespace and comment tokens are output verbatim &mdash; comments from their `commentChunk`s by default, or from `commentValue` with `useCommentValues`; with `useCommas`, `comma` tokens are rendered too.
+Base tokens are handled identically to [Stringer](Stringer), including the escape of a lone surrogate in a string or a key; comment text has no escapes and is written as it came. Whitespace and comment tokens are output verbatim &mdash; comments from their `commentChunk`s by default, or from `commentValue` with `useCommentValues`; with `useCommas`, `comma` tokens are rendered too.
 
 # Introduction
 

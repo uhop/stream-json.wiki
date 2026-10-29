@@ -8,6 +8,8 @@ To output [JSONL](http://jsonlines.org/) instead of regular JSON, use [stream-ch
 
 `Stringer` accepts multiple top-level values (e.g. the output of a `jsonStreaming` parser): they are written back-to-back as [Concatenated JSON](https://en.wikipedia.org/wiki/JSON_Streaming), with a space before bare numbers so adjacent values cannot merge — the input `{"a":1} [2] "x" 3` comes out as `{"a":1}[2]"x" 3`. Use `makeArray: true` to wrap the values into a single valid JSON array instead: `[{"a":1},[2],"x",3]`.
 
+A lone surrogate in a string or a key (half of a surrogate pair, with no partner) is written as a `\uXXXX` escape, as `JSON.stringify` writes it, so the output is always valid UTF-8.
+
 # Introduction
 
 ```js
