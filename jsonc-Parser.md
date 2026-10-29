@@ -27,7 +27,7 @@ In addition to all [standard parser tokens](Parser#token-types), the JSONC parse
 | -------------- | ------------------------------------------------ | --------------------------------------------------------------- |
 | `whitespace`   | the whitespace characters                        | contiguous whitespace between tokens                            |
 | `startComment` | —                                                | a comment begins; with `streamComments`                         |
-| `commentChunk` | a piece of the comment text, delimiters included | may be split across input chunks                                |
+| `commentChunk` | a piece of the comment text, delimiters included | may be split across input chunks, never inside a surrogate pair |
 | `endComment`   | —                                                | the comment ended                                               |
 | `commentValue` | the full comment including delimiters            | `// ...\n` or `/* ... */`; with `packComments`                  |
 | `comma`        | —                                                | a `,` (separator or trailing); emitted only with `streamCommas` |

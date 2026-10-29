@@ -148,6 +148,8 @@ By default every key, string, and number appears in **both** forms: streamed as 
 
 All value chunks (`stringChunk` and `numberChunk`) should be concatenated in order to produce a final value. Empty string values may have no chunks. String chunks may have empty values.
 
+A surrogate pair is never split between two `stringChunk` tokens, so a sink that encodes each chunk on its own, such as Node's `fs.WriteStream`, writes the same bytes as for the joined string.
+
 **Important:** values of `numberChunk` and `numberValue` are strings, not numbers. It is up to a downstream code to convert it to a number using `parseInt(x)`, `parseFloat(x)` or simply `x => +x`. Numbers are kept as text so values of any magnitude and precision survive intact (think `BigInt`-range integers — see [Assembler](Assembler)'s `numberAsString` option) and a round-trip through [Stringer](Stringer) reproduces the source exactly.
 
 The literal tokens (`nullValue`, `trueValue`, `falseValue`) carry their value even though `name` already identifies it: every `xxxValue` token holds its value in `value`, so downstream code can treat all packed tokens uniformly.
