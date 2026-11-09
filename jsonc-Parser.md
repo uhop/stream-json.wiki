@@ -60,6 +60,7 @@ All standard [Parser options](Parser#options) are supported:
 - `packValues`, `packKeys`, `packStrings`, `packNumbers`
 - `streamValues`, `streamKeys`, `streamStrings`, `streamNumbers`
 - `jsonStreaming`
+- `maxDepth`
 - `ignoreBOM`
 
 Plus JSONC-specific options:

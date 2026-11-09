@@ -82,7 +82,7 @@ const target = emit(pipeline.readable);
 target.addEventListener('error', ev => console.error(ev.detail));
 ```
 
-Tokens stop after it, and `'error'` with no listener is silent, as any unhandled event is. A `RangeError` from a filter's or `FlexAssembler`'s `maxDepth` guard reaches the consumer this way. The `for await` form below is the alternative where you would rather handle exceptions in the loop body than register a listener.
+Tokens stop after it, and `'error'` with no listener is silent, as any unhandled event is. A `RangeError` from a `maxDepth` guard (the parser's, a filter's, or `FlexAssembler`'s) reaches the consumer this way. The `for await` form below is the alternative where you would rather handle exceptions in the loop body than register a listener.
 
 # Zero-allocation alternative for hot paths
 

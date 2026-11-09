@@ -52,7 +52,7 @@ Whatever the source, it should be data you own or trust &mdash; a dump, an expor
 
 # Constant memory
 
-You never load the whole document. `stream-json` is built on [stream-chain](https://www.npmjs.com/package/stream-chain), which handles [backpressure](https://nodejs.org/en/learn/modules/backpressuring-in-streams) for you, so memory stays flat whether the file is 10&nbsp;KB or 10&nbsp;TB. Nothing to configure. This holds even with the file-edge components ([parseFile](parseFile) / [stringerToFile](stringerToFile)) at both ends and no stream in between: they read and write fixed-size blocks on demand, so the source never outruns the sink.
+You never load the whole document. `stream-json` is built on [stream-chain](https://www.npmjs.com/package/stream-chain), which handles [backpressure](https://nodejs.org/en/learn/modules/backpressuring-in-streams) for you, so memory stays flat whether the file is 10&nbsp;KB or 10&nbsp;TB. Nothing to configure. Nesting is the one part that grows: the parser keeps an entry per open object or array, and `maxDepth` (default `1024`) caps how many. This holds even with the file-edge components ([parseFile](parseFile) / [stringerToFile](stringerToFile)) at both ends and no stream in between: they read and write fixed-size blocks on demand, so the source never outruns the sink.
 
 # Other formats
 

@@ -35,7 +35,7 @@ Same API surface as [Assembler](Assembler): `connectTo`, `tapChain`, `consume`, 
 - `objectRules` — array of rules for objects. See [Rules](#rules) below.
 - `arrayRules` — array of rules for arrays. See [Rules](#rules) below.
 - `pathSeparator` — separator for string and RegExp filters. Default: `'.'`.
-- `maxDepth` &mdash; the maximum JSON nesting depth when rules are configured. When a container of either kind (object or array) starts nested deeper than this, the assembler throws a `RangeError`. It guards against untrusted input with unbounded nesting. Without rules, nothing is matched and the limit never applies. Default: `1024`. Pass `Infinity` to remove the limit.
+- `maxDepth` &mdash; the maximum JSON nesting depth when rules are configured. When a container of either kind (object or array) starts nested deeper than this, the assembler throws a `RangeError`. It guards against untrusted input with unbounded nesting. Without rules, nothing is matched and the limit never applies. Default: `1024`. Pass `Infinity` to remove the limit, and pass it to the [Parser](Parser) as well, which has its own `maxDepth`.
 - `reviver` — optional reviver function, same as [Assembler](Assembler). Composes with custom containers: the reviver transforms each value before the adder places it.
 - `numberAsString` — if truthy, numbers are kept as strings. Default: `false`.
 - _(since 3.0)_ `onDone` — optional function called as `onDone(asm)` each time a top-level value is fully assembled. Replaces the 2.x `'done'` event.

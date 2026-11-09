@@ -31,7 +31,7 @@ import {parseFile} from 'stream-json/file/jsonc/parser.js';
 Combined parser and read-block options.
 
 - `readBlockSize` — read-block size in bytes. Default `65536` (64 KB). A memory/syscall knob — throughput-neutral in our benchmarks.
-- All `parser()` options pass through: `packKeys`, `packStrings`, `packNumbers`, `streamKeys`, `streamStrings`, `streamNumbers`, `packValues`, `streamValues`, `jsonStreaming`, `ignoreBOM`. See the [Parser](Parser) wiki for details.
+- All `parser()` options pass through: `packKeys`, `packStrings`, `packNumbers`, `streamKeys`, `streamStrings`, `streamNumbers`, `packValues`, `streamValues`, `jsonStreaming`, `maxDepth`, `ignoreBOM`. See the [Parser](Parser) wiki for details.
 
 Also exported as `parser` (matching the file name `file/parser.js`), so `import {parser} from 'stream-json/file/parser.js'` works too.
 

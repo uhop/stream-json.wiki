@@ -32,6 +32,7 @@ The module returns a factory function. `verifier.asStream()` returns a [Writable
 `options` is an optional object described in details in [node.js' Stream documentation](http://nodejs.org/api/stream.html). Additionally, the following custom flags are recognized, which can be truthy or falsy:
 
 - `jsonStreaming` controls the parsing algorithm. If truthy, a stream of JSON objects is parsed as described in [JSON Streaming](https://en.wikipedia.org/wiki/JSON_Streaming) as "Concatenated JSON". Technically it will recognize "Line delimited JSON" as well. Otherwise, it will follow [the JSON standard](http://www.json.org/) assuming a singular value. The default: `false`.
+- `maxDepth` is the maximum nesting depth of objects and arrays. A container nested deeper than this fails verification with a `RangeError` that carries the same `line`, `pos`, and `offset` as other errors. The default: `1024`. Pass `Infinity` to remove the limit.
 - `ignoreBOM` keeps a byte-order mark (U+FEFF) that starts the input. By default, the verifier drops it, as [RFC 8259 &sect;8.1](https://www.rfc-editor.org/rfc/rfc8259#section-8.1) allows; when `ignoreBOM` is truthy, the BOM stays and the verifier reports it as an error. The default: `false`.
 
 By default, `Verifier` follows a strict JSON format.
