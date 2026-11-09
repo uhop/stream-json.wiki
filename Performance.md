@@ -130,6 +130,14 @@ Prefer the leanest a stage actually needs. A plain function handles zero or one 
 
 For line-delimited JSON, a dedicated splitter that `JSON.parse`s each line is much faster than running the full tokenizer with `parser({jsonStreaming: true})` + [StreamValues](StreamValues). That component lives in [stream-chain](https://github.com/uhop/stream-chain/wiki/jsonl); stream-json's JSONL is a deprecated re-export of it.
 
+# Documents to avoid
+
+`stream-json` expects data you own or trust. A document from anywhere else can be built to be expensive, and the following costs are known and accepted. Validate an untrusted document before it reaches a pipeline.
+
+- **Very deep nesting.** Path filters and `FlexAssembler` rules do work at each level, so their cost grows with depth. Past `maxDepth`, they throw a `RangeError`.
+- **Very long paths under a RegExp filter.** A RegExp filter is tested against the whole joined path for every value it checks, so a long key makes every value under it expensive. A string filter's check does not depend on the length of the path.
+- **Slow expressions and predicates.** A filter runs the RegExp or the function you pass, and its cost is yours.
+
 # Where to go next
 
 - **[Concepts](Concepts)** &mdash; the token model these tunings operate on.

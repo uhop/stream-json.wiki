@@ -87,6 +87,8 @@ When using a string or a regular expression as a filter function, the stack is c
 
 Be aware of this behavior when crafting filters.
 
+A RegExp filter is tested against the whole joined path for every value it checks, so its cost grows with the length of the path, including the length of its keys. The cost of the expression itself is yours too, as is the cost of a predicate. For long paths, prefer a string filter: its check does not depend on the length of the path. For more information, see [Documents to avoid](Performance#documents-to-avoid).
+
 Property keys can be arbitrary strings. Sometimes it can mess up paths and textual filters. In order to avoid it, you can choose a different `pathSeparator`. It can be any string you like, just make sure it works with your filters.
 
 ```js
