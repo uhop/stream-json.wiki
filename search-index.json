@@ -1036,7 +1036,7 @@
       "title": "stream-json",
       "heading": "Credits",
       "anchor": "credits",
-      "text": "tests/sample.json.gz combines several public datasets (Japanese birth/marriage statistics, US HUD metadata catalog, and a synthetic sample with non-ASCII data). tests/sample.jsonl.gz is the first 100 rows of the CDC \"Database of COVID-19 Research Articles\" (7/9/2020 snapshot), converted to JSONL."
+      "text": "tests/data/sample.json.gz combines several public datasets (Japanese birth/marriage statistics, US HUD metadata catalog, and a synthetic sample with non-ASCII data). tests/data/sample.jsonl.gz is the first 100 rows of the CDC \"Database of COVID-19 Research Articles\" (7/9/2020 snapshot), converted to JSONL."
     },
     {
       "id": 129,
@@ -2628,7 +2628,7 @@
       "title": "Supported runtimes",
       "heading": "Node.js",
       "anchor": "nodejs",
-      "text": "Every Node release line still receiving official support — the current release plus the active LTS lines — tracked against endoflife.date/nodejs. Once a line reaches end-of-life it stops being a target. The exact minimum is declared in package.json (engines) and may rise to adopt new language features as older lines fall out of support; CI runs the test suite across the supported lines."
+      "text": "Every Node release line still receiving official support — the current release plus the active LTS lines — tracked against endoflife.date/nodejs. Once a line reaches end-of-life it stops being a target. The minimum may rise to adopt new language features as older lines fall out of support. CI runs the test suite across the supported lines."
     },
     {
       "id": 328,
@@ -2644,7 +2644,7 @@
       "title": "Supported runtimes",
       "heading": "Browsers",
       "anchor": "browsers",
-      "text": "Via the stream-json/web/... entry points (Web Streams; no Node-stream code pulled into the bundle). --- We deliberately do not pin a specific Node version in prose, so this page does not go stale. For the precise floor at any release, check the engines field in package.json."
+      "text": "Via the stream-json/web/... entry points (Web Streams; no Node-stream code pulled into the bundle). --- We deliberately do not pin a specific Node version in prose, so this page does not go stale. For the lines tested at any release, see the matrix in tests.yml."
     },
     {
       "id": 330,

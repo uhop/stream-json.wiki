@@ -4,7 +4,7 @@
 
 ## Node.js
 
-Every Node release line still receiving official support &mdash; the current release plus the active LTS lines &mdash; tracked against [endoflife.date/nodejs](https://endoflife.date/nodejs). Once a line reaches end-of-life it stops being a target. The exact minimum is declared in `package.json` (`engines`) and may rise to adopt new language features as older lines fall out of support; CI runs the test suite across the supported lines.
+Every Node release line still receiving official support &mdash; the current release plus the active LTS lines &mdash; tracked against [endoflife.date/nodejs](https://endoflife.date/nodejs). Once a line reaches end-of-life it stops being a target. The minimum may rise to adopt new language features as older lines fall out of support. CI runs the test suite across the supported lines.
 
 ## Bun and Deno
 
@@ -16,4 +16,4 @@ Via the `stream-json/web/...` entry points (Web Streams; no Node-stream code pul
 
 ---
 
-We deliberately do not pin a specific Node version in prose, so this page does not go stale. For the precise floor at any release, check the `engines` field in [`package.json`](https://github.com/uhop/stream-json/blob/master/package.json).
+We deliberately do not pin a specific Node version in prose, so this page does not go stale. For the lines tested at any release, see the matrix in [`tests.yml`](https://github.com/uhop/stream-json/blob/master/.github/workflows/tests.yml).

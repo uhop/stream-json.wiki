@@ -60,6 +60,6 @@ For when it works and you want speed, depth, or history:
 
 # Credits
 
-`tests/sample.json.gz` combines several public datasets (Japanese birth/marriage statistics, US HUD metadata catalog, and a synthetic sample with non-ASCII data).
+`tests/data/sample.json.gz` combines several public datasets (Japanese birth/marriage statistics, US HUD metadata catalog, and a synthetic sample with non-ASCII data).
 
-`tests/sample.jsonl.gz` is the first 100 rows of the CDC "Database of COVID-19 Research Articles" (7/9/2020 snapshot), converted to JSONL.
+`tests/data/sample.jsonl.gz` is the first 100 rows of the CDC "Database of COVID-19 Research Articles" (7/9/2020 snapshot), converted to JSONL.
