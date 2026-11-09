@@ -61,6 +61,7 @@ All standard [Parser options](Parser#options) are supported:
 - `streamValues`, `streamKeys`, `streamStrings`, `streamNumbers`
 - `jsonStreaming`
 - `maxDepth`
+- `maxPackedLength`, which also covers packed comments
 - `ignoreBOM`
 
 Plus JSONC-specific options:
