@@ -39,7 +39,7 @@ import jsonlStringer from 'stream-json/jsonl/stringer.js';
 const processSection = (source, sectionName) =>
   chain([
     source,
-    pick({filter: new RegExp('\\b' + sectionName + '\\b')}),
+    pick({filter: new RegExp('^\\d+\\.' + sectionName + '$')}),
     streamValues(),
     data => (console.log(sectionName.toUpperCase() + ':', data), data.value)
     // , jsonlStringer(),
