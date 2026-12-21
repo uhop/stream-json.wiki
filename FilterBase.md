@@ -104,13 +104,13 @@ Filters do not check if an array of replacement items is valid or not. Malformed
 
 # `makeStackDiffer`
 
-Named export from `stream-json/filters/filter-base.js`. Returns a function that emits the structural tokens (`startObject`, `startArray`, `startKey` + `stringChunk` + `endKey`, `endObject`, `endArray`) required to reconstruct the surrounding JSON envelope between two stack positions. Used internally by `filter` and `replace` to bridge non-contiguous matches; exposed for consumers building custom filters on top of `filterBase`.
+Named export from `stream-json/filters/filter-base.js`. Returns a function that emits the structural tokens (`startObject`, `startArray`, `startKey` + `stringChunk` + `endKey`, `endObject`, `endArray`) required to reconstruct the surrounding JSON envelope between two stack positions. Used internally by `filter`, `ignore`, and `replace` to bridge non-contiguous matches; exposed for consumers building custom filters on top of `filterBase`.
 
 ```js
 import {makeStackDiffer} from 'stream-json/filters/filter-base.js';
 
 const differ = makeStackDiffer(/* previousStack */ []);
-// differ(stack, chunk, options) → Many<Token>
+// differ(stack, chunk, options, keyLevel) → Many<Token>
 // Call it on each match site; the returned tokens carry the structural
 // envelope (open object/array, key tokens) needed to land `chunk` at
 // the right depth in the output stream.
@@ -120,6 +120,8 @@ Arguments:
 
 - `previousStack` _(optional)_ — initial stack the differ should treat as the "already emitted" position. Defaults to `[]` (root). Pass the stack state from the previous emit when chaining diffs.
 
-The returned function takes `(stack, chunk, options)` and returns a `Many<Token>` of the bridging structural tokens, where `options` is the filter's `FilterBaseOptions` (so the differ honors `streamKeys`, `streamValues`, and `pathSeparator`; it always replays `keyValue`).
+The returned function takes `(stack, chunk, options, keyLevel)` and returns a `Many<Token>` of the bridging structural tokens, where `options` is the filter's `FilterBaseOptions` (so the differ honors `streamKeys`, `streamValues`, and `pathSeparator`; it always replays `keyValue`).
+
+`keyLevel` is the fifth argument that `filterBase` passes to a transition: the shallowest stack level whose key arrived since the previous call, even when the key repeats the one before it. From that level down, the differ treats the position as new, so a repeated key is replayed. The default, `Infinity`, compares the stacks alone.
 
 This is a low-level utility — most users compose existing filters (`pick`, `replace`, `ignore`, `filter`) instead. Reach for it when writing a custom filter on top of `filterBase` that needs to recreate parent containers between non-adjacent matches.
