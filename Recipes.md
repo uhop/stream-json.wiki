@@ -7,3 +7,4 @@ This is the collection of useful recipes:
 - [Counting array items](https://github.com/uhop/stream-json/wiki/Recipe:-counting-array-items): count the items of a huge array without building objects.
 - [Custom streamer](https://github.com/uhop/stream-json/wiki/Recipe:-custom-streamer): stream a structure that the provided streamers don't cover.
 - [stream-json for jq users](https://github.com/uhop/stream-json/wiki/Recipe:-stream-json-for-jq-users): map common jq filters to pipelines.
+- [Migrating from Oboe.js](https://github.com/uhop/stream-json/wiki/Migrating-from-oboe): replace Oboe.js patterns and callbacks.
