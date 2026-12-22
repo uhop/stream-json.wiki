@@ -77,6 +77,8 @@ pipeline.on('end', () => console.log('done'));
 
 `streamArray.withParser()` combines a JSON parser with [StreamArray](StreamArray) in one step. Each array element is emitted as `{key, value}` without keeping the whole array in memory.
 
+If the document is nothing but that array and you need no filters, [ArraySplitter](ArraySplitter) emits the same items faster.
+
 For `async`/`await`, Node.js streams are async-iterable:
 
 ```js

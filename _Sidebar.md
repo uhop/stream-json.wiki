@@ -42,6 +42,7 @@
 - [withParser()](<withParser()>)
 - [FlexAssembler](FlexAssembler)
 - [Batch](Batch)
+- [ArraySplitter](ArraySplitter)
 
 **File I/O** (Node-only)
 

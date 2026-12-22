@@ -32,7 +32,7 @@ New to `stream-json`? Read in this order:
 - **Streamers** &mdash; tokens into objects, one item at a time: [streamArray](StreamArray), [streamObject](StreamObject), [streamValues](StreamValues); shared options (including `objectFilter`) in [StreamBase](StreamBase).
 - **Assemblers** &mdash; tokens into one whole value: [Assembler](Assembler), or [FlexAssembler](FlexAssembler) for custom containers (`Map` / `Set`) at chosen paths.
 - **Output** &mdash; [Stringer](Stringer) (tokens &rarr; JSON text), [Disassembler](Disassembler) (value &rarr; tokens), [Emitter](Emitter) (tokens &rarr; named events).
-- **Utilities** &mdash; [emit()](<emit()>), [withParser()](<withParser()>), [Batch](Batch).
+- **Utilities** &mdash; [emit()](<emit()>), [withParser()](<withParser()>), [Batch](Batch), and [arraySplitter](ArraySplitter), a fast path from the text of a plain array to its elements.
 - **File I/O** (Node-only) &mdash; read or write a file as one fused pipeline: [parseFile](parseFile), [stringerToFile](stringerToFile), [verifyFile](verifyFile).
 
 # Other formats

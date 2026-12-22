@@ -96,6 +96,18 @@ chain([source, streamArray(), data => (data.value.important ? data : chain.none)
 
 When you drive the [Assembler](Assembler) yourself, you can skip its `consume()` wrapper and dispatch tokens directly: `data => asm[data.name]?.(data.value)`.
 
+# Split a plain array without tokens
+
+When a document is one big array and you want its elements whole, you can skip the tokens. [ArraySplitter](ArraySplitter) finds each element and calls `JSON.parse()` on it, and its items are those of `parser()` + `streamArray()`:
+
+```js
+import {arraySplitter} from 'stream-json/utils/array-splitter.js';
+
+chain([source, arraySplitter(), ({value}) => value.price]);
+```
+
+It replaces the parser, so token filters cannot run before it. Drop the properties you don't need in the next stage.
+
 # Read and write files in one pass
 
 For file input or output, the Node-only file edges &mdash; [parseFile](parseFile) and [stringerToFile](stringerToFile) &mdash; fold the file handles into the pipeline as its only I/O edges and fuse everything between into a single executor, with no per-item stream boundary. That is measurably faster than wiring `createReadStream` / `createWriteStream` with `on('data')` &mdash; see [Benchmarks](Benchmarks). They are backpressured end to end, so memory stays flat even with a file edge at both ends (see [Concepts](Concepts#constant-memory)).
@@ -135,7 +147,7 @@ For line-delimited JSON, a dedicated splitter that `JSON.parse`s each line is mu
 `stream-json` expects data you own or trust. A document from anywhere else can be built to be expensive, and the following costs are known and accepted. Validate an untrusted document before it reaches a pipeline.
 
 - **Very deep nesting.** The parsers and verifiers keep an entry per open container, and path filters and `FlexAssembler` rules do work at each level, so cost and memory grow with depth. Past `maxDepth`, each of them throws a `RangeError`.
-- **Very long packed values.** With packing on, the parser holds a key, string, or number until it ends. Past `maxPackedLength`, it throws a `RangeError`. To pass a huge value through, turn its packing off and consume the chunks.
+- **Very long packed values.** With packing on, the parser holds a key, string, or number until it ends. Past `maxPackedLength`, it throws a `RangeError`. To pass a huge value through, turn its packing off and consume the chunks. `arraySplitter` holds a whole element the same way, up to `maxItemLength`.
 - **Very long paths under a RegExp filter.** A RegExp filter is tested against the whole joined path for every value it checks, so a long key makes every value under it expensive. A string filter's check does not depend on the length of the path.
 - **Slow expressions and predicates.** A filter runs the RegExp or the function you pass, and its cost is yours.
 

@@ -42,6 +42,19 @@ Compares two ways to process JSONL (one JSON value per line):
 
 **Takeaway:** for strict JSONL/NDJSON input where individual items fit in memory, always prefer [jsonl/Parser](jsonl-Parser). Use the streaming parser only when you need token-level access or when items are too large to parse in one shot. See also [Performance &sect; JSONL](Performance#jsonl-aka-ndjson).
 
+## Array splitter vs Parser + StreamArray
+
+**File:** `bench/array-splitter.js`
+
+Compares two ways to stream the elements of a plain ~100 KB array in 16 KB chunks:
+
+- `parser({streamValues: false})` + `streamArray()` &mdash; streaming tokenizer + assembler.
+- [ArraySplitter](ArraySplitter) &mdash; finds each element + native `JSON.parse()`.
+
+**Typical result:** `arraySplitter` is ~2.5&ndash;3&times; faster.
+
+**Takeaway:** for a document that is one array, use [ArraySplitter](ArraySplitter) unless you need filters or another feature that works on tokens.
+
 ## Assembler vs FlexAssembler
 
 **File:** `bench/assembler-flex.js`
