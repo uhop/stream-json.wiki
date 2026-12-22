@@ -6,3 +6,4 @@ This is the collection of useful recipes:
 - [Verifying while parsing](https://github.com/uhop/stream-json/wiki/Recipe:-verifying-while-parsing): locate an error in a source that can be read only once.
 - [Counting array items](https://github.com/uhop/stream-json/wiki/Recipe:-counting-array-items): count the items of a huge array without building objects.
 - [Custom streamer](https://github.com/uhop/stream-json/wiki/Recipe:-custom-streamer): stream a structure that the provided streamers don't cover.
+- [stream-json for jq users](https://github.com/uhop/stream-json/wiki/Recipe:-stream-json-for-jq-users): map common jq filters to pipelines.

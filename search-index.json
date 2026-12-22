@@ -2336,6 +2336,54 @@
     },
     {
       "id": 291,
+      "page": "Recipe:-stream-json-for-jq-users",
+      "title": "Problem",
+      "heading": "Problem",
+      "anchor": "problem",
+      "text": "You know jq, and you want to do the same thing in a Node.js program with a file that is too large to load whole. This page maps common jq filters to pipelines."
+    },
+    {
+      "id": 292,
+      "page": "Recipe:-stream-json-for-jq-users",
+      "title": "Problem",
+      "heading": "Solution",
+      "anchor": "solution",
+      "text": "The examples use this sample.json file: { \"meta\": {\"total\": 3, \"page\": 1}, \"users\": [ {\"name\": \"Alex\", \"age\": 34, \"city\": \"Austin\"}, {\"name\": \"Dana\", \"age\": 28}, {\"name\": \"Kai\", \"age\": 41, \"city\": null} ] } A jq filter such as .users[] | select(.age > 30) becomes a list of stages after the parser. Some stages work on tokens, and a streamer turns tokens into JavaScript values: import fs from 'node:fs'; import chain, {none} from 'stream-chain'; import {parser} from 'stream-json'; import {pick} from 'stream-json/filters/pick.js'; import {streamArray} from 'stream-json/streamers/stream-array.js'; const pipeline = chain([fs.createReadStream('sample.json'), parser(), pick({filter: 'users'}), streamArray(), item => (item.value.age > 30 ? item : none)]); for await (const {value} of pipeline) console.log(JSON.stringify(value));"
+    },
+    {
+      "id": 293,
+      "page": "Recipe:-stream-json-for-jq-users",
+      "title": "Problem",
+      "heading": "Read values",
+      "anchor": "read-values",
+      "text": "To read values, put these stages after parser(). Each one ends with a streamer, or with a function that follows it: jq filter Stages ------------------------------- ------------------------------------------------------------------------------------- . streamValues() .meta pick({filter: 'meta'}), streamValues() .meta.total pick({filter: 'meta.total'}), streamValues() .users[] pick({filter: 'users'}), streamArray() .users[1] pick({filter: 'users.1', once: true}), streamValues() .users[:2][] pick({filter: 'users'}), streamArray(), take(2) .users[].name pick({filter: /^users\\.\\d+\\.name$/}), streamValues() .users[] \\ select(.age > 30) pick({filter: 'users'}), streamArray(), item => (item.value.age > 30 ? item : none) .meta \\ toentries[] pick({filter: 'meta'}), streamObject() A streamer produces {key, value} objects, because a stream can't carry a bare null. For toentries[], the whole object is the result. For the other filters, the result is value. Each result is built whole in memory. For a huge array or object, use streamArray() or streamObject(), because streamValues() builds it as a single value."
+    },
+    {
+      "id": 294,
+      "page": "Recipe:-stream-json-for-jq-users",
+      "title": "Problem",
+      "heading": "Edit a document",
+      "anchor": "edit-a-document",
+      "text": "To edit a document without assembling it, put a token filter before Stringer, which writes the tokens as JSON text: jq filter Stages -------------- ---------------------------------------------------------- del(.meta) ignore({filter: 'meta'}), stringer() .meta = null replace({filter: 'meta', replacement: null}), stringer() {users} filter({filter: 'users'}), stringer() pick(.users) filter({filter: 'users'}), stringer() The two tools use the word pick differently. In jq, pick(.users) keeps the surrounding object, and its counterpart is Filter. The pick() filter of stream-json returns the value alone, and its counterpart is .users."
+    },
+    {
+      "id": 295,
+      "page": "Recipe:-stream-json-for-jq-users",
+      "title": "Problem",
+      "heading": "Imports",
+      "anchor": "imports",
+      "text": "The stages come from these modules: import {none} from 'stream-chain'; import take from 'stream-chain/utils/take.js'; import {filter} from 'stream-json/filters/filter.js'; import {ignore} from 'stream-json/filters/ignore.js'; import {pick} from 'stream-json/filters/pick.js'; import {replace} from 'stream-json/filters/replace.js'; import {streamArray} from 'stream-json/streamers/stream-array.js'; import {streamObject} from 'stream-json/streamers/stream-object.js'; import {streamValues} from 'stream-json/streamers/stream-values.js'; import {stringer} from 'stream-json/stringer.js';"
+    },
+    {
+      "id": 296,
+      "page": "Recipe:-stream-json-for-jq-users",
+      "title": "Problem",
+      "heading": "Differences",
+      "anchor": "differences",
+      "text": "Missing properties: jq returns null for a property that doesn't exist. A pipeline returns nothing. For example, .users[].city gives three results in jq and two in a pipeline, because Dana has no city property. Assignment: .meta = null adds the property in jq when it is missing. The replace() filter changes only a property that exists. Paths: a path is a string of keys and array indexes joined with a period, such as users.0.name. To match any index, use a regular expression that starts with ^ and ends with $. If your keys contain periods, set the pathSeparator option. Many documents in one input: jq reads them all by default. For the same behavior, use parser({jsonStreaming: true}). Aggregates: for length, see Recipe: counting array items. For reduce, keep the total in a variable of the for await loop."
+    },
+    {
+      "id": 297,
       "page": "Recipe:-streaming-basics",
       "title": "Problem",
       "heading": "Problem",
@@ -2343,7 +2391,7 @@
       "text": "You have a large JSON file and want to process it without loading everything into memory. This recipe covers the three most common shapes: a top-level array, a top-level object, and JSONL (line-delimited JSON)."
     },
     {
-      "id": 292,
+      "id": 298,
       "page": "Recipe:-streaming-basics",
       "title": "Problem",
       "heading": "Array of objects",
@@ -2351,7 +2399,7 @@
       "text": "The most common case. The file contains [obj1, obj2, ...] and you want each object one at a time."
     },
     {
-      "id": 293,
+      "id": 299,
       "page": "Recipe:-streaming-basics",
       "title": "Problem",
       "heading": "Event-based",
@@ -2359,7 +2407,7 @@
       "text": "import fs from 'node:fs'; import chain from 'stream-chain'; import streamArray from 'stream-json/streamers/stream-array.js'; const pipeline = chain([fs.createReadStream('users.json'), streamArray.withParser()]); pipeline.on('data', ({key, value}) => { // key = array index (0, 1, 2, ...) // value = parsed JavaScript object console.log(User #${key}:, value.name); }); pipeline.on('end', () => console.log('done'));"
     },
     {
-      "id": 294,
+      "id": 300,
       "page": "Recipe:-streaming-basics",
       "title": "Problem",
       "heading": "Async iteration",
@@ -2367,7 +2415,7 @@
       "text": "Node.js streams are async-iterable, so you can use for await: import fs from 'node:fs'; import chain from 'stream-chain'; import streamArray from 'stream-json/streamers/stream-array.js'; const pipeline = chain([fs.createReadStream('users.json'), streamArray.withParser()]); for await (const {key, value} of pipeline) { console.log(User #${key}:, value.name); } This is the closest equivalent to Python's ijson.items() pattern."
     },
     {
-      "id": 295,
+      "id": 301,
       "page": "Recipe:-streaming-basics",
       "title": "Problem",
       "heading": "Picking a nested array",
@@ -2375,7 +2423,7 @@
       "text": "If the array is not at the top level — for example {\"results\": [...]} — add Pick between the parser and the streamer. Filters operate on tokens, so they must sit between the parser (text → tokens) and the streamer (tokens → objects): import fs from 'node:fs'; import chain from 'stream-chain'; import {pick} from 'stream-json/filters/pick.js'; import streamArray from 'stream-json/streamers/stream-array.js'; // text → parser (injected by pick.withParser) → pick → streamArray → objects const pipeline = chain([fs.createReadStream('response.json'), pick.withParser({filter: 'results'}), streamArray()]); for await (const {key, value} of pipeline) { console.log(value); } The pick.withParser() helper injects a parser before the filter, so the pipeline can consume text directly. The equivalent long form is: import {parser} from 'stream-json/parser.js'; const pipeline = chain([fs.createReadStream('response.json'), parser(), pick({filter: 'results'}), streamArray()]);"
     },
     {
-      "id": 296,
+      "id": 302,
       "page": "Recipe:-streaming-basics",
       "title": "Problem",
       "heading": "Object with many keys",
@@ -2383,7 +2431,7 @@
       "text": "The file contains {\"key1\": val1, \"key2\": val2, ...} and you want each property one at a time. import fs from 'node:fs'; import chain from 'stream-chain'; import streamObject from 'stream-json/streamers/stream-object.js'; const pipeline = chain([fs.createReadStream('config.json'), streamObject.withParser()]); for await (const {key, value} of pipeline) { // key = property name (string) // value = parsed value console.log(${key}:, value); }"
     },
     {
-      "id": 297,
+      "id": 303,
       "page": "Recipe:-streaming-basics",
       "title": "Problem",
       "heading": "JSONL (line-delimited JSON)",
@@ -2391,7 +2439,7 @@
       "text": "The file contains one JSON value per line — common for log files, database exports, and data pipelines. import fs from 'node:fs'; import jsonlParser from 'stream-chain/jsonl/parserStream.js'; const pipeline = fs.createReadStream('events.jsonl').pipe(jsonlParser()); for await (const {key, value} of pipeline) { // key = line index (0, 1, 2, ...) // value = parsed object console.log(value); } If you need custom error handling for malformed lines, use the stream-json wrapper instead: import jsonlParser from 'stream-json/jsonl/parser.js'; const pipeline = fs.createReadStream('events.jsonl').pipe(jsonlParser.asStream({errorIndicator: null})); for await (const {key, value} of pipeline) { // malformed lines are silently skipped (errorIndicator: null) console.log(value); }"
     },
     {
-      "id": 298,
+      "id": 304,
       "page": "Recipe:-streaming-basics",
       "title": "Problem",
       "heading": "Writing results back",
@@ -2399,7 +2447,7 @@
       "text": "To save processed data as JSONL: import fs from 'node:fs'; import chain from 'stream-chain'; import streamArray from 'stream-json/streamers/stream-array.js'; import jsonlStringer from 'stream-chain/jsonl/stringerStream.js'; chain([fs.createReadStream('input.json'), streamArray.withParser(), ({value}) => value, jsonlStringer(), fs.createWriteStream('output.jsonl')]);"
     },
     {
-      "id": 299,
+      "id": 305,
       "page": "Recipe:-streaming-basics",
       "title": "Problem",
       "heading": "Tips",
@@ -2407,7 +2455,7 @@
       "text": "Error handling. Always listen for 'error' events on the pipeline, or wrap for await in a try/catch. Malformed JSON will emit an error. Backpressure. chain() handles backpressure automatically. If your processing is slower than reading, the file stream will pause. Filtering. Add Pick, Ignore, or Replace to the pipeline to select or transform parts of the stream before assembling objects. Performance. See Performance for tuning tips. For JSONL, the dedicated parser is significantly faster than parser({jsonStreaming: true}) + streamValues()."
     },
     {
-      "id": 300,
+      "id": 306,
       "page": "Recipe:-verifying-while-parsing",
       "title": "Problem",
       "heading": "Problem",
@@ -2415,7 +2463,7 @@
       "text": "You want the exact location of an error in malformed JSON. You can read the source only once, because it is the body of an HTTP upload. Parser reports errors without a location, and the usual second pass with Verifier needs a source that can be read again. The question comes from discussion #181."
     },
     {
-      "id": 301,
+      "id": 307,
       "page": "Recipe:-verifying-while-parsing",
       "title": "Problem",
       "heading": "Solution",
@@ -2423,7 +2471,7 @@
       "text": "Send the text to both Verifier and the parser with stream-fork. It is a separate package: install it with npm install stream-fork. In this example, request is an HTTP request body, and any other readable stream of text works the same way: import chain from 'stream-chain'; import fork from 'stream-fork'; import {parser} from 'stream-json'; import {streamArray} from 'stream-json/streamers/stream-array.js'; import verifier from 'stream-json/utils/verifier.js'; const check = verifier.asStream(); check.on('error', error => console.error(Malformed JSON at line ${error.line}, position ${error.pos})); const items = chain([parser(), streamArray()]); items.on('data', ({value}) => console.log(value)); items.on('error', error => console.error(error.message)); request.pipe(fork([check, items], {ignoreErrors: true})); Verifier reports the location, and the parser delivers the items from the chunks that come before the error."
     },
     {
-      "id": 302,
+      "id": 308,
       "page": "Recipe:-verifying-while-parsing",
       "title": "Problem",
       "heading": "Discussion",
@@ -2431,15 +2479,15 @@
       "text": "The parser discards everything it found in the chunk that holds the error, including complete items.- With the ignoreErrors option, the fork drops a failed branch and keeps reading. The upload finishes, and you can still send a response. By the time the error arrives, your code has already received the earlier items. If a malformed document must leave no trace, hold the results, or write them in a transaction, until the items stream emits 'end'. The text is scanned twice, once in each branch. If you can read the source again, run Verifier only after the parser fails."
     },
     {
-      "id": 303,
+      "id": 309,
       "page": "Recipes",
       "title": "Recipes",
       "heading": "Recipes",
       "anchor": "",
-      "text": "This is the collection of useful recipes: Streaming basics — parse a large JSON array, object, or JSONL file with minimal memory. Splitting objects by keys into substreams. One source, two pipelines: get small properties as objects and stream a huge array in one read. Verifying while parsing: locate an error in a source that can be read only once. Counting array items: count the items of a huge array without building objects. Custom streamer: stream a structure that the provided streamers don't cover."
+      "text": "This is the collection of useful recipes: Streaming basics — parse a large JSON array, object, or JSONL file with minimal memory. Splitting objects by keys into substreams. One source, two pipelines: get small properties as objects and stream a huge array in one read. Verifying while parsing: locate an error in a source that can be read only once. Counting array items: count the items of a huge array without building objects. Custom streamer: stream a structure that the provided streamers don't cover. stream-json for jq users: map common jq filters to pipelines."
     },
     {
-      "id": 304,
+      "id": 310,
       "page": "Release-history",
       "title": "Release history",
       "heading": "Release history",
@@ -2447,7 +2495,7 @@
       "text": "Version Notes ------- ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- 3.9.1 Fixed once in ignore and replace. When the match followed a sibling container, the closing brackets before the match were lost, so the fields after it landed in the wrong object. Found by Aditay Kumar. Fixed repeated keys in ignore, replace, and filter. When a property repeated the key before it, its key was dropped and the output was not valid JSON. Found by Chris Purcell (L3Digital LLC). A filterBase transition now receives a fifth argument, keyLevel, and a makeStackDiffer differ takes it as an optional fourth one: a custom filter passes it on to get the same fix, and without it works as before. See FilterBase. Fixed JSONC input in the plain stringer and the streamers. stringer wrote undefined for whitespace, comment, and comma tokens, and streamArray and streamObject rejected a document that opens with a comment or whitespace. All of them now skip such tokens, so jsoncParser() followed by the plain stringer() turns JSONC into JSON. Faster filters. A whole parse, filter, and stringify job runs 11% (ignore) and 14% (pick) faster than in 3.9.0, measured with nano-bench on 500 records with nested objects and arrays. Behavior change: a filter called directly, outside a pipeline, can return a bare token where it returned a Many of one. The typings already allowed both; check with isMany() before you call getManyValues(). Nothing changes inside chain(). Security policy. A wrong value in the output is a bug, reported as an issue. Internal: JSONTestSuite runs against the parsers and verifiers (#231), property tests for filter edits and for JSONC through the stringer, stream-chain ^4.4.3, dependency sweep. Thx Aditay Kumar, Chris Purcell, and Dickson Wu (#231). 3.9.0 maxDepth on the parsers and verifiers. parser, verifier, their JSONC variants, parseFile, and verifyFile take the same maxDepth as path filters and FlexAssembler rules. The default is 1024. A deeper container throws a RangeError, and a verifier's error carries line, pos, and offset. Infinity opts out. The cap bounds the nesting stack, which grew without a limit: 64 MB of held about 1.1 GB. maxPackedLength on the parsers. The parser holds a packed key, string, number, or JSONC comment while it waits for more input. That value now stops at 2 28 (256 Mi) UTF-16 code units, below V8's own limit of 536,870,888. Past it, the parser throws a RangeError, and Infinity opts out. Streamed values are not held. Breaking: a document nested deeper than 1024 now fails in a pipeline without a filter. A separately built parser behind a filter or FlexAssembler given maxDepth: Infinity needs the option too, and withParser() passes it to both. A single packed token longer than 256 Mi code units now fails on every runtime. Lower memory for RegExp filters. The 3.7.0 matcher kept a joined path for every nesting level, so a crafted 8 MB document exhausted a 2 GiB heap. It now keeps the current path and its parent: about 300 MB on the same document, with no significant cost on ordinary documents. Reported by whguswo. Security policy. The cost of processing a crafted document is out of scope for security reports. [Performance lists the known costly documents. Internal: stream-chain ^4.4.2, style and type checks moved to a pull-request workflow, dependency sweep. Thx whguswo. 3.8.0 close() on stringerToFile. Both variants gain close(), the writer's release, as stream-chain's file sink has: idempotent, a no-op after a clean flush. A leading BOM is accepted again. ignoreBOM reaches the parsers' and verifiers' decoders and the file components, which no longer drop a BOM twice; one leading BOM is dropped as RFC 8259 section 8.1 allows, ignoreBOM: true keeps it, and U+FEFF anywhere else is still an error (#226). once acts on the match only. The match is the value a filter's own action selects; after it, pick and filter drop the rest and ignore and replace pass it through; four state-machine bugs are fixed. Behavior change: pick({once}) now ends the pipeline with stream-chain's stop, so the rest of the input is not parsed and a syntax error after the match goes unreported (61–133× faster in a trial on dumps with the metadata first); keep the parser in its own stream to check the whole document. Unicode-safe chunks and escapes. The parsers no longer split a surrogate pair between two stringChunk or JSONC commentChunk tokens, three causes in all, so a sink that encodes each chunk alone, such as Node's fs.WriteStream, no longer writes two U+FFFD; both stringers write a lone surrogate as a \\uXXXX escape, as JSON.stringify does. Replacers follow JSON.stringify. A function replacer gets the holder as this and visits keys in traversal order (#229). Behavior change: an array replacer writes keys in the list's order and reads each like any property, inherited ones included (2.1× faster with a 3-key list over 60 keys). Fixed filter({acceptObjects: true}) closing accepted containers twice (#228), and the Web emit() swallowing a stream failure: it now dispatches an 'error' event. The deprecated JSONL parser's typings gained ignoreErrors and ignoreBOM. Internal: stream-chain ^4.4.1; property tests widened to full Unicode, long strings, byte splits, and documents generated from JSON's grammar; a test refuses a RegExp lookbehind in src; dependency sweep. Thx nemphys (#226), mayankdhingra02 (#229), and mkantautas (#228). 3.7.0 maxDepth guard for FlexAssembler rules. A rule whose filter is a string or a RegExp joined the whole key stack at every container start, so a deeply nested document cost O(depth ) CPU and stalled the event loop (GHSA-jj87-hc4r-jwfw, moderate, reported by zx). FlexAssembler now takes the same maxDepth option the path filters got in 3.5.0 — default 1024, a RangeError past it, Infinity to opt out — and once rules are configured the cap covers containers of both kinds, because a rule keeps path state at every level whatever kind it matches. Path matching no longer joins. A string filter keeps prefix-match state per level, a RegExp an accumulated flat path, and a function filter still receives the parts array untouched: pick and FlexAssembler with a string filter run about 2× faster at depth 8 and 35–90× faster at depth 1000, RegExp about 10% and 25×. Semantics are unchanged — a fast-check property test holds every filter kind against the previous join behavior, separators and all. Behavior change: the options.filter handed to a replacement function, and CompiledRule.filter on FlexAssembler, now carry the filter as authored rather than a compiled predicate; nothing in the library called either. New SECURITY.md states the threat model, the in-scope and out-of-scope report shapes, and that advisories here are scored AV:L. Thx zx. Internal: the shared matcher is src/core/utils/path-matcher.js; two benches added (filter-paths, assembler-flex-paths); dev-dependency sweep. 3.6.0 Two security fixes. Assembler and FlexAssembler now create an own property for a proto key, exactly as JSON.parse does, instead of replacing the assembled object's prototype (GHSA-mjw6-4jj6-33hc). The JSONC parser and verifier no longer rescan a comment from its start on every input chunk — a long comment delivered in chunks cost quadratic time (GHSA-hqr4-qq8f-hg3x). JSONC comments mirror chunked strings: startComment / commentChunk / endComment behind streamComments, and the packed commentValue behind the new packComments (both default on; both off consumes comments silently) — the former comment token is renamed to commentValue; the JSONC stringer renders either form (useCommentValues selects the packed one). replace accepts plain values: any JSON-compatible value as replacement is disassembled into tokens for you, and a replacement function may return one too; replacement: null now means JSON null, while an empty array still removes the value. Filters replay parent keys packed again (#216): filter, ignore, and replace re-emit keys in the forms they received them, so parser() → filter → streamer works without packKeys: true; packKeys on a filter is now a deprecated no-op. bigint values are emitted by the disassembler as number tokens with all digits. Docs: every component that requires packed tokens now says so, and a prominent intended-input note — data you own or trust, nothing from the open internet. Internal: property-based tests (tape-six-fast-check) for chunk-boundary invariance and the two round-trips; the Bun feature-probe skips dropped (Bun 1.4 fixed both gaps); devDependency sweep. Thx Ryan Cruz (GHSA-mjw6-4jj6-33hc), Iain (GHSA-hqr4-qq8f-hg3x), WorldSEnder (the plain-value replacement idea, #215), and Mike Tunnicliffe (#216). 3.5.0 maxDepth guard for path filters. pick / replace / ignore / filter now accept a maxDepth option that caps JSON nesting depth; a token nested deeper throws a RangeError instead of being matched. The default is 1024, so deeply nested untrusted input no longer drives the path-matching cost without bound — documents nested beyond 1024 levels now throw unless you pass maxDepth: Infinity. The option lives on FilterBase, so all four filters and their withParser variants inherit it. Thx ataberk.xyz. Internal: dev-dependency sweep. 3.4.0 pipe / drain delegated to stream-chain. The generic pipeline drivers pipe / drain and the file-edge block primitives asyncBlockReader / asyncBlockWriter — incubated here in 3.3.0's File-I/O work — now live in their canonical home, stream-chain (stream-chain/utils/); the JSON-specific file components (parseFile, stringerToFile, verifyFile) import them from there. stream-json/utils/{pipe,drain} remain as deprecated re-exports (use stream-chain/utils/{pipe,drain}.js; removal in the next major). No behavior change — stream-chain's copies are byte-identical. Internal: the local duplicate impls (core/utils/{pipe,drain}.js, file/internal/{block-reader,block-writer}.js) were deleted; stream-chain bumped to ^4.2.5 — which fixes verifyFile's error reporting (on a malformed file the original {message, line, pos, offset} now propagates intact across Node/Bun/Deno instead of being wrapped in an AggregateError) and releases the stringerToFile file handle if a block write fails. Docs overhaul: README reworked to the elevator-pitch shape; new Concepts and Intro wiki pages; Home turned into a router with a Sidebar to match; a new Supported runtimes page; version-neutral Node references (the engine floor lives in package.json); and example \"drop\" returns switched from null to chain.none. 3.3.0 File I/O components (Node-only, src/file/): parseFile(path) turns a path into a token stream and stringerToFile(path) writes one back, both via a bounded-memory async block reader/writer; verifyFile(path) is a standalone async validator (Promise ). JSONC variants under file/jsonc/. New pipe(...) one-shot driver (auto-flushes sinks so the file handle closes) and drain(asyncGen) helpers, web-safe, in utils/. Faithful JSONC round-trip: the JSONC parser can surface every comma as a valueless comma token (streamCommas) and the stringer renders them back (useCommas), so streaming edits of large JSONC files preserve comma placement — including trailing commas — byte-for-byte; both default off, and useCommas still auto-inserts a separator when a comma token was dropped upstream. JSONL delegated to stream-chain: jsonl/parser and jsonl/stringer are now thin re-exports of stream-chain 4.2.1's bundled node/jsonl / web/jsonl factories and are deprecated (slated for removal in a future major) — use stream-chain's JSONL directly; the standalone checkedParse helper was removed in the de-fork. Faster JSONC parsing: comment and whitespace scanning moved to charCodeAt. Internal: stream-chain bumped to ^4.2.1; export-shape cleanup across modules. 3.2.0 Faster pure-JS parser. The SAX tokenizer was rewritten around charCodeAt structural classification with whole-lexeme fast paths for short strings, keys, and numbers (escape-aware inline string scan; the number grammar keeps its regex, which wins there), backed by the proven incremental regex state machine — copied verbatim — as the fallback for escapes, long or cross-chunk lexemes, and true/false/null. 1.9–2.3× faster on typical object data (up to 3× on number-heavy arrays); token output is byte-identical, verified across 4,700+ equivalence checks including adversarial chunk-boundary splits. TypeScript: generics across assemblers, streamers (streamArray , streamValues , streamObject ), withParser , and FlexAssembler; tokens reorganized as a discriminated union with a new exported TokenName type; any tightened to unknown on reviver/value surfaces. Internal: char-code literals named (ASCII); stream-chain bumped to 4.1.1 (its nextMany O(n)→O(1) executor fix); test fixtures relocated to tests/data/; LICENSE normalized to canonical BSD-3-Clause (compatibility clause moved to CONTRIBUTING.md). 3.1.0 Web Streams parity sweep on stream-chain 4.1.x. New: jsonl/stringer Web counterpart (TransformStream via stream-chain/jsonl/stringerWebStream); emitter and utils/emit for Web — EventTarget with .writable attached, CustomEvent per token (addEventListener(name, ev => ev.detail)); Assembler.connectTo / FlexAssembler.connectTo accept either Node Readable or Web ReadableStream (substrate detected via getReader). Web wrappers gained .withParser (parity with Node); batch.asWebStream now attaches batchSize. Internal: 16 core/.d.ts files cleaned of node:stream leaks (types match runtime substrate contract); tests/node/test-browser-safe.js extended to .d.ts files + a bare-specifier allowlist; 220-test Web mirror (Node/Deno 598, Bun 598, browser via Playwright 296). 3.0.0 ESM-only release on stream-chain 4.x. Requires Node.js 22+. CJS require() access is dropped; tri-tree source layout (core/ + Node + web/) with new stream-json/web entry; Assembler/FlexAssembler no longer extend EventEmitter (use onDone callback); deprecated Utf8Stream removed. See Migrating from 2.x to 3.x. 2.1.0 new: jsonc/Verifier — validates JSONC text with exact error locations. Parser performance improvements (pre-allocated token singletons). 2.0.0 functional rewrite using stream-chain 3.4.x. New: JSONC parser/stringer, FlexAssembler. See Migrating from 1.x to 2.x. 1.9.1 fixed a race condition in disassembler implementation. Thx, Noam Okman. 1.9.0 fixed a slight deviation from the JSON standard. Thx Peter Burns. 1.8.0 added an option to indicate/ignore JSONL errors. Thx, AK. 1.7.5 fixed a stringer bug with ASCII control symbols. Thx, Kraicheck. 1.7.4 updated dependency (stream-chain), bugfix: inconsistent object/array braces. Thx Xiao Li. 1.7.3 added an assembler option to treat numbers as strings. 1.7.2 added an error check for JSONL parsing. Thx Marc-Andre Boily. 1.7.1 minor bugfix and improved error reporting. 1.7.0 added utils/Utf8Stream to sanitize utf8 input, all parsers support it automatically. Thx john30 for the suggestion. 1.6.1 the technical release, no need to upgrade. 1.6.0 added jsonl/Parser and jsonl/Stringer. 1.5.0 Disassembler and streamers now follow JSON.stringify() and JSON.parse() protocols respectively including replacer and reviver. 1.4.1 bugfix: Stringer with makeArray should produce empty array if no input. 1.4.0 added makeArray functionality to Stringer. Thx all who asked for it! 1.3.3 bugfix: very large/infinite streams with garbage didn't fail. Thx Arne Marschall. 1.3.2 bugfix: filters could fail with packed-only token streams. Thx Trey Brisbane. 1.3.1 bugfix: reverted the last bugfix in Verifier, a bugfix in tests, thx Guillermo Ares. 1.3.0 added Batch, a bugfix in Verifier. 1.2.1 the technical release. 1.2.0 added Verifier. 1.1.4 fixed Filter going haywire, thx @codebling. 1.1.3 fixed Parser streaming numbers when shouldn't, thx Grzegorz Lachowski. 1.1.2 fixed Stringer not escaping some symbols, thx Pavel Bardov. 1.1.1 minor updates in docs and comments. 1.1.0 added Disassembler. 1.0.3 minor tweaks, added TypeScript typings and the badge. 1.0.2 minor tweaks, documentation improvements. 1.0.1 reorg to fix export problems. 1.0.0 the first 1.0 release. 0.6.1 the technical release. 0.6.0 added Stringer to convert event streams back to JSON. 0.5.3 bug fix to allow empty JSON Streaming. 0.5.2 bug fixes in Filter. 0.5.1 corrected README. 0.5.0 added support for JSON Streaming. 0.4.2 refreshed dependencies. 0.4.1 added StreamObject by Sam Noedel. 0.4.0 new high-performant Combo component, switched to the previous parser. 0.3.0 new even faster parser, bug fixes. 0.2.2 refreshed dependencies. 0.2.1 added utilities to filter objects on the fly. 0.2.0 new faster parser, formal unit tests, added utilities to assemble objects on the fly. 0.1.0 bug fixes, more documentation. 0.0.5 bug fixes. 0.0.4 improved grammar. 0.0.3 the technical release. 0.0.2 bug fixes. 0.0.1 the initial release."
     },
     {
-      "id": 305,
+      "id": 311,
       "page": "Replace",
       "title": "Introduction",
       "heading": "Introduction",
@@ -2455,7 +2503,7 @@
       "text": "Signature: tokens → tokens Replace is a token item filter based on FilterBase. It replaces matching subobjects in a stream, passing the rest through unchanged. Its filter is not called for subobjects of replaced objects. Use Ignore to remove values entirely instead of replacing them. Like Filter, it needs packed keys (keyValue) from upstream to track paths and recreate parents — Parser's default. Replayed parent keys are always packed; see FilterBase for the streamed form."
     },
     {
-      "id": 306,
+      "id": 312,
       "page": "Replace",
       "title": "Introduction",
       "heading": "Introduction",
@@ -2463,7 +2511,7 @@
       "text": "import {replace} from 'stream-json/filters/replace.js'; import {streamArray} from 'stream-json/streamers/stream-array.js'; import chain from 'stream-chain'; import fs from 'node:fs'; // our data stream consists of items like that: // {total: 123456789, meta: {...}, data: [...]} // we want to replace all 'meta' properties with 'null' const pipeline = chain([fs.createReadStream('sample.json'), replace.withParser({filter: /\\bmeta\\b/i}), streamArray()]); pipeline.on('data', data => console.log(data)); /\\bmeta\\b/i matches a meta key at any depth — and, since \\b is a word boundary, also keys like '-meta' or 'meta-data'. Anchor the pattern to say what you mean: /^meta\\b/ matches only the top-level meta property, /^data\\.\\d+\\.meta\\b/ a meta inside elements of a top-level data array. The path is the filter stack joined with pathSeparator — see FilterBase. The same example, but we want to replace all meta with 0 — any JSON-compatible JavaScript value works as a replacement, it is disassembled into tokens for you: import {replace} from 'stream-json/filters/replace.js'; import {parser} from 'stream-json/parser.js'; import {streamArray} from 'stream-json/streamers/stream-array.js'; import chain from 'stream-chain'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('sample.json'), parser(), replace({filter: /\\bmeta\\b/i, replacement: 0}), streamArray()]); pipeline.on('data', data => console.log(data)); A replacement can also be a token, an array of tokens, or a function returning any of these — replacement: [{name: 'startNumber'}, {name: 'numberChunk', value: '0'}, {name: 'endNumber'}, {name: 'numberValue', value: '0'}] is the same 0 spelled as tokens. Like before but we want to remove all meta properties entirely — use Ignore for this: import {ignore} from 'stream-json/filters/ignore.js'; import {parser} from 'stream-json/parser.js'; import {streamArray} from 'stream-json/streamers/stream-array.js'; import chain from 'stream-chain'; import fs from 'node:fs'; const pipeline = chain([ fs.createReadStream('sample.json'), parser(), // packs keys by default, otherwise {packKeys: true} ignore({filter: /\\bmeta\\b/i}), streamArray() ]); pipeline.on('data', data => console.log(data));"
     },
     {
-      "id": 307,
+      "id": 313,
       "page": "Replace",
       "title": "Introduction",
       "heading": "API",
@@ -2471,7 +2519,7 @@
       "text": "replace uses the full set of FilterBase options plus: filter — selects which subobjects to replace. Called only for checkable tokens: startObject, startArray, startString, startNumber, stringValue, numberValue, nullValue, trueValue, falseValue. pathSeparator once replacement — what to substitute: any JSON-compatible JavaScript value (a number, string, boolean, null, array, or plain object — disassembled into tokens once, shaped by the same packing/streaming options as the parser), a token or an array of tokens, or a function returning any of these (or none to remove). An empty array is an empty token list and removes the value; for an empty JSON array pass its two tokens. Default: none (the value is removed, like Ignore). Streaming options: streamValues, streamKeys. See FilterBase for full definitions."
     },
     {
-      "id": 308,
+      "id": 314,
       "page": "Replace",
       "title": "Introduction",
       "heading": "Static methods and properties",
@@ -2479,7 +2527,7 @@
       "text": "Static methods and properties"
     },
     {
-      "id": 309,
+      "id": 315,
       "page": "Replace",
       "title": "Introduction",
       "heading": "replace(options)",
@@ -2487,7 +2535,7 @@
       "text": "replace() is the factory function. It takes options described above and returns a filter function for use in chain(): import chain from 'stream-chain'; import {parser} from 'stream-json/parser.js'; import {replace} from 'stream-json/filters/replace.js'; import fs from 'node:fs'; const pipeline = chain([ fs.createReadStream('sample.json'), parser(), // packs keys by default replace({filter: /\\bmeta\\b/, replacement: [{name: 'nullValue', value: null}]}) ]); let metaCounter = 0; pipeline.on('data', data => data.name === 'keyValue' && data.value === 'meta' && ++metaCounter); pipeline.on('end', () => console.log(Found ${metaCounter} objects. Should be 0.));"
     },
     {
-      "id": 310,
+      "id": 316,
       "page": "Replace",
       "title": "Introduction",
       "heading": "replace.asStream(options)",
@@ -2495,7 +2543,7 @@
       "text": "Returns a Duplex stream (object-mode both sides) wrapping replace() for .pipe() usage."
     },
     {
-      "id": 311,
+      "id": 317,
       "page": "Replace",
       "title": "Introduction",
       "heading": "withParser()",
@@ -2503,7 +2551,7 @@
       "text": "withParser() takes one argument: options — combined Parser and filter options. Passed to both the parser and replace(). Returns a Duplex stream (text-mode writable, object-mode readable) wrapping a parser() + replace() pipeline via stream-chain. Built with the withParser()>) utility. import {replace} from 'stream-json/filters/replace.js'; import fs from 'node:fs'; const pipeline = fs.createReadStream('sample.json').pipe(replace.withParserAsStream({filter: /\\bmeta\\b/})); let objectCounter = 0; pipeline.on('data', data => data.name === 'startObject' && ++objectCounter); pipeline.on('end', () => console.log(Found ${objectCounter} objects.));"
     },
     {
-      "id": 312,
+      "id": 318,
       "page": "Replace",
       "title": "Introduction",
       "heading": "Web Streams",
@@ -2511,7 +2559,7 @@
       "text": "replace ships in two substrate-specific entries with the same factory shape: Node — stream-json/filters/replace.js. Has asStream, asWebStream, withParser, withParserAsStream, withParserAsWebStream. Web — stream-json/web/filters/replace.js. Has asWebStream, withParser, withParserAsWebStream. Pulls in no Node-stream imports. Both factories return the same flushable, so chain on either substrate auto-wraps it. Use chain from stream-chain on Node and from stream-chain/web on Web. // Web import {chain} from 'stream-chain/web'; import {parser} from 'stream-json/web/parser.js'; import {replace} from 'stream-json/web/filters/replace.js'; const pipeline = chain([source, parser.asWebStream(), replace({filter: /\\bmeta\\b/i, replacement: [{name: 'nullValue', value: null}]})]); for await (const tok of pipeline.readable) console.log(tok);"
     },
     {
-      "id": 313,
+      "id": 319,
       "page": "StreamArray",
       "title": "Introduction",
       "heading": "Introduction",
@@ -2519,7 +2567,7 @@
       "text": "Signature: tokens → {key, value} items StreamArray assumes that an input token stream represents an array of objects and streams out assembled JavaScript objects: [1, \"a\", [], {}, true] // StreamArray will produce an object stream: {key: 0, value: 1} {key: 1, value: 'a'} {key: 2, value: []} {key: 3, value: {}} {key: 4, value: true} If the whole document is one array and you need no filters, ArraySplitter produces the same items faster. As every streamer, it assumes that individual objects can fit in memory, but the whole file, or any other source, should be streamed. Warning: it cannot be used with a stream of objects produced by a JSON Streaming source, or Pick if it picks more than one object. For a stream of multiple top-level values use StreamValues. It reads only packed tokens (keyValue, stringValue, numberValue) — the parser's default. See StreamBase."
     },
     {
-      "id": 314,
+      "id": 320,
       "page": "StreamArray",
       "title": "Introduction",
       "heading": "Introduction",
@@ -2527,7 +2575,7 @@
       "text": "import {streamArray} from 'stream-json/streamers/stream-array.js'; import fs from 'node:fs'; const pipeline = fs.createReadStream('sample.json').pipe(streamArray.withParserAsStream()); pipeline.on('data', data => console.log(data));"
     },
     {
-      "id": 315,
+      "id": 321,
       "page": "StreamArray",
       "title": "Introduction",
       "heading": "API",
@@ -2535,7 +2583,7 @@
       "text": "Being based on StreamBase, StreamArray has no special API."
     },
     {
-      "id": 316,
+      "id": 322,
       "page": "StreamArray",
       "title": "Introduction",
       "heading": "Static methods and properties",
@@ -2543,7 +2591,7 @@
       "text": "Static methods and properties"
     },
     {
-      "id": 317,
+      "id": 323,
       "page": "StreamArray",
       "title": "Introduction",
       "heading": "streamArray(options)",
@@ -2551,7 +2599,7 @@
       "text": "streamArray() is the factory function. It takes options described above and returns a function for use in chain(): import chain from 'stream-chain'; import {parser} from 'stream-json'; import {streamArray} from 'stream-json/streamers/stream-array.js'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('sample.json'), parser(), streamArray()]); let objectCounter = 0; pipeline.on('data', () => ++objectCounter); pipeline.on('end', () => console.log(Found ${objectCounter} objects.));"
     },
     {
-      "id": 318,
+      "id": 324,
       "page": "StreamArray",
       "title": "Introduction",
       "heading": "streamArray.asStream(options)",
@@ -2559,7 +2607,7 @@
       "text": "Returns a Duplex stream (object-mode both sides) wrapping streamArray() for .pipe() usage."
     },
     {
-      "id": 319,
+      "id": 325,
       "page": "StreamArray",
       "title": "Introduction",
       "heading": "withParser()",
@@ -2567,7 +2615,7 @@
       "text": "withParser() takes one argument: options — combined Parser and streamer options. Passed to both the parser and streamArray(). Returns a Duplex stream (text-mode writable, object-mode readable) wrapping a parser() + streamArray() pipeline via stream-chain. Built with the withParser()>) utility. import {streamArray} from 'stream-json/streamers/stream-array.js'; import fs from 'node:fs'; const pipeline = fs.createReadStream('sample.json').pipe(streamArray.withParserAsStream()); let objectCounter = 0; pipeline.on('data', () => ++objectCounter); pipeline.on('end', () => console.log(Found ${objectCounter} objects.));"
     },
     {
-      "id": 320,
+      "id": 326,
       "page": "StreamArray",
       "title": "Introduction",
       "heading": "Web Streams",
@@ -2575,7 +2623,7 @@
       "text": "streamArray ships in two substrate-specific entries with the same factory shape: Node — stream-json/streamers/stream-array.js. Has asStream, asWebStream, withParser, withParserAsStream, withParserAsWebStream. Web — stream-json/web/streamers/stream-array.js. Has asWebStream, withParser, withParserAsWebStream. Pulls in no Node-stream imports. Both factories return the same flushable, so chain on either substrate auto-wraps it. Use chain from stream-chain on Node and from stream-chain/web on Web. // Web import {chain} from 'stream-chain/web'; import {parser} from 'stream-json/web/parser.js'; import {streamArray} from 'stream-json/web/streamers/stream-array.js'; const pipeline = chain([source, parser(), streamArray()]); for await (const item of pipeline.readable) console.log(item); Or the parser-included shortcut: const {readable, writable} = streamArray.withParserAsWebStream(); sourceReadable.pipeTo(writable); for await (const item of readable) console.log(item);"
     },
     {
-      "id": 321,
+      "id": 327,
       "page": "StreamBase",
       "title": "API",
       "heading": "API",
@@ -2583,7 +2631,7 @@
       "text": "Signature: tokens → {key, value} items All provided streamers (streamArray, streamObject, streamValues) are built on streamBase. It is a factory that produces configurable token-to-object streamer functions. streamBase operates on token streams produced by a parser or filters. It uses an internal Assembler to reconstruct JavaScript objects from tokens and supports early rejection via objectFilter. Streamers read only packed tokens — keyValue, stringValue, numberValue — because Assembler ignores streamed chunks. That is Parser's default; withParser() keeps packKeys: true even under packValues: false, but strings and numbers must be packed too."
     },
     {
-      "id": 322,
+      "id": 328,
       "page": "StreamBase",
       "title": "API",
       "heading": "API",
@@ -2591,7 +2639,7 @@
       "text": "This document describes the user-facing interface only. If you want to build your own streamer, inspect the source code for more insights."
     },
     {
-      "id": 323,
+      "id": 329,
       "page": "StreamBase",
       "title": "API",
       "heading": "Options",
@@ -2599,7 +2647,7 @@
       "text": "All streamer factories accept an options object with the following properties: objectFilter is an optional function. If specified, it is used to inspect incomplete objects as they are being assembled. It is called in the context of a streamer with one argument: an internal Assembler instance. A filter function can return three values: - Truthy. This response means that we should include this object in an output stream. The object will be assembled from an input stream without further checks. - false. This response means that we should not output this object. A partially assembled object will be discarded, and the rest of the object will be ignored without further checks. - Anything else (usually undefined) signifies that the filter has not enough information to make a decision, the next token should be processed, and the filter will be called again on the same object. If not specified (the default), all objects are going to be included in an output stream. includeUndecided is a flag. It controls how to handle objects, which were not decided one way or another. If it is truthy, an undecided object (already fully assembled) will be included in the output. Otherwise (the default), an undecided object will be discarded. The same options object is passed to Assembler. See its documentation to understand what properties can be specified."
     },
     {
-      "id": 324,
+      "id": 330,
       "page": "StreamBase",
       "title": "API",
       "heading": "Important details",
@@ -2607,7 +2655,7 @@
       "text": "objectFilter and token stream filters serve different purposes. The latter edit a token stream, while the former governs assembling individual already selected values. In the end, objectFilter is an optimization feature. For example, we want to read in all employee records and select only employees whose department is \"accounting\". A simple way (preferred in some cases) is to use stream-chain facilities: import chain from 'stream-chain'; import {parser} from 'stream-json'; import {streamArray} from 'stream-json/streamers/stream-array.js'; import fs from 'node:fs'; import zlib from 'node:zlib'; const pipeline = chain([ fs.createReadStream('sample.json.gz'), zlib.createGunzip(), parser(), streamArray(), data => (data.value.department === 'accounting' ? data : chain.none) ]); Potentially a more efficient way to do the same while assembling objects: import chain from 'stream-chain'; import {parser} from 'stream-json'; import {streamArray} from 'stream-json/streamers/stream-array.js'; import fs from 'node:fs'; import zlib from 'node:zlib'; const pipeline = chain([ fs.createReadStream('sample.json.gz'), zlib.createGunzip(), parser(), streamArray({ objectFilter: asm => { const value = asm.current; // the value we are working on // the value can be incomplete, check if we have necessary properties if (value && typeof value.department == 'string') { // we have 'department' value and can make the final decision now return value.department === 'accounting'; // depending on the return value above we made a final decision: // we accepted or rejected an object, // now it will be speedily assembled or skipped. } // return undefined by default meaning \"we are undecided yet\" } }) ]); Now an object can be discarded before being fully assembled. It can save some CPU and memory. OTOH, in the first case our filter is called once per object, while in the second case it can be called multiple times. So there is a trade-off, which should be decided on a case-by-case basis possibly using trials."
     },
     {
-      "id": 325,
+      "id": 331,
       "page": "StreamBase",
       "title": "API",
       "heading": "Examples",
@@ -2615,7 +2663,7 @@
       "text": "Examples"
     },
     {
-      "id": 326,
+      "id": 332,
       "page": "StreamBase",
       "title": "API",
       "heading": "Combined streamer for arrays and objects",
@@ -2623,7 +2671,7 @@
       "text": "Stefan です needed to make a dynamic decision on what kind of container is used for streaming: an array or a dictionary object (see Issue #81). Arrays should be streamed element by element, while dictionary objects should be passed as a whole. stream-json provides two separate streamers: StreamArray and StreamObject, but they do not provide the exact functionality and the user should choose them statically. He ended up writing his own custom streamer (see the comment) included here for convenience (slightly reworked to add exports). Note: This example uses the v1 class-based API. In v2, streamBase is a function factory — for a working example, see Recipe: custom streamer. import streamBase from 'stream-json/streamers/stream-base.js'; / Streamer for stream-json that streams objects or arrays. - If it's an object: Only a single value (the full assembled object) will be emitted. - If it's an array: Values of the array will be emitted. The code is basically combining StreamArray and StreamObject and adjusted to our needs. / class StreamArrayOrObject extends StreamBase { static make(options) { return new StreamArrayOrObject(options); } constructor(options) { super(options); this.level = 1; } wait(chunk, , callback) { if (chunk.name === 'startObject') { this.lastKey = null; // We're assembling the object in this.object this.object = {}; } else if (chunk.name === 'startArray') { this.counter = 0; } else { return callback(new Error('Top-level object should be an array or object.')); } this.transform = this.filter; return this.transform(chunk, , callback); } push(discard) { if (this.object) { // Object in this.object if (this.lastKey === null) { this.lastKey = this.assembler.key; } else { if (!discard) { // Assemble object from keys and values this.object[this.lastKey] = this.assembler.current[this.lastKey]; } this.assembler.current = {}; this.lastKey = null; } } else { // Otherwise we're streaming an array if (this.assembler.current.length) { this.counter += 1; if (discard) { this.assembler.current.pop(); } else { // Push array values directly this.push(this.assembler.current.pop()); } } } } flush(callback) { // Push single object before end of stream this.object && this.push(this.object); callback(); } } StreamArrayOrObject.streamArrayOrObject = StreamArrayOrObject.make; StreamArrayOrObject.make.Constructor = StreamArrayOrObject; module.exports = StreamArrayOrObject;"
     },
     {
-      "id": 327,
+      "id": 333,
       "page": "StreamObject",
       "title": "Introduction",
       "heading": "Introduction",
@@ -2631,7 +2679,7 @@
       "text": "Signature: tokens → {key, value} items StreamObject assumes that a token stream represents an object and streams out its top-level properties as assembled JavaScript objects. {\"a\": 1, \"b\": \"a\", \"c\": [{\"lang\": \"de\"}], \"d\": {\"foo\": null}, \"e\": true} // StreamObject will produce an object stream: {key: 'a', value: 1} {key: 'b', value: 'a'} {key: 'c', value: [{lang: 'de'}]} {key: 'd', value: {foo: null}} {key: 'e', value: true} Only top-level properties are streamed — nested containers arrive fully assembled as that property's value. As every streamer, it assumes that individual objects can fit in memory, but the whole file, or any other source, should be streamed. Warning: it cannot be used with a stream of objects produced by a JSON Streaming source, or Pick if it picks more than one object. For a stream of multiple top-level values use StreamValues. It reads only packed tokens (keyValue, stringValue, numberValue) — the parser's default. See StreamBase."
     },
     {
-      "id": 328,
+      "id": 334,
       "page": "StreamObject",
       "title": "Introduction",
       "heading": "Introduction",
@@ -2639,7 +2687,7 @@
       "text": "import {streamObject} from 'stream-json/streamers/stream-object.js'; import fs from 'node:fs'; const pipeline = fs.createReadStream('sample.json').pipe(streamObject.withParserAsStream()); pipeline.on('data', data => console.log(data));"
     },
     {
-      "id": 329,
+      "id": 335,
       "page": "StreamObject",
       "title": "Introduction",
       "heading": "API",
@@ -2647,7 +2695,7 @@
       "text": "Being based on StreamBase, StreamObject has no special API."
     },
     {
-      "id": 330,
+      "id": 336,
       "page": "StreamObject",
       "title": "Introduction",
       "heading": "Static methods and properties",
@@ -2655,7 +2703,7 @@
       "text": "Static methods and properties"
     },
     {
-      "id": 331,
+      "id": 337,
       "page": "StreamObject",
       "title": "Introduction",
       "heading": "streamObject(options)",
@@ -2663,7 +2711,7 @@
       "text": "streamObject() is the factory function. It takes options described above and returns a function for use in chain(): import chain from 'stream-chain'; import {parser} from 'stream-json'; import {streamObject} from 'stream-json/streamers/stream-object.js'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('sample.json'), parser(), streamObject()]); let objectCounter = 0; pipeline.on('data', () => ++objectCounter); pipeline.on('end', () => console.log(Found ${objectCounter} objects.));"
     },
     {
-      "id": 332,
+      "id": 338,
       "page": "StreamObject",
       "title": "Introduction",
       "heading": "streamObject.asStream(options)",
@@ -2671,7 +2719,7 @@
       "text": "Returns a Duplex stream (object-mode both sides) wrapping streamObject() for .pipe() usage."
     },
     {
-      "id": 333,
+      "id": 339,
       "page": "StreamObject",
       "title": "Introduction",
       "heading": "withParser()",
@@ -2679,7 +2727,7 @@
       "text": "withParser() takes one argument: options — combined Parser and streamer options. Passed to both the parser and streamObject(). Returns a Duplex stream (text-mode writable, object-mode readable) wrapping a parser() + streamObject() pipeline via stream-chain. Built with the withParser()>) utility. import {streamObject} from 'stream-json/streamers/stream-object.js'; import fs from 'node:fs'; const pipeline = fs.createReadStream('sample.json').pipe(streamObject.withParserAsStream()); let objectCounter = 0; pipeline.on('data', () => ++objectCounter); pipeline.on('end', () => console.log(Found ${objectCounter} objects.));"
     },
     {
-      "id": 334,
+      "id": 340,
       "page": "StreamObject",
       "title": "Introduction",
       "heading": "Web Streams",
@@ -2687,7 +2735,7 @@
       "text": "streamObject ships in two substrate-specific entries with the same factory shape: Node — stream-json/streamers/stream-object.js. Has asStream, asWebStream, withParser, withParserAsStream, withParserAsWebStream. Web — stream-json/web/streamers/stream-object.js. Has asWebStream, withParser, withParserAsWebStream. Pulls in no Node-stream imports. Both factories return the same flushable, so chain on either substrate auto-wraps it. Use chain from stream-chain on Node and from stream-chain/web on Web. // Web import {chain} from 'stream-chain/web'; import {parser} from 'stream-json/web/parser.js'; import {streamObject} from 'stream-json/web/streamers/stream-object.js'; const pipeline = chain([source, parser(), streamObject()]); for await (const {key, value} of pipeline.readable) console.log(key, value); Or the parser-included shortcut: const {readable, writable} = streamObject.withParserAsWebStream(); sourceReadable.pipeTo(writable); for await (const item of readable) console.log(item);"
     },
     {
-      "id": 335,
+      "id": 341,
       "page": "StreamValues",
       "title": "Introduction",
       "heading": "Introduction",
@@ -2695,7 +2743,7 @@
       "text": "Signature: tokens → {key, value} items StreamValues assumes that a token stream represents subsequent values and stream them out one by one. 1 \"a\" [] {} true // StreamValues will produce an object stream: {key: 0, value: 1} {key: 1, value: 'a'} {key: 2, value: []} {key: 3, value: {}} {key: 4, value: true} StreamValues is a usual companion for Pick, which streams selected subobjects individually. It is also the standard way to terminate a token stream into a stream of plain JavaScript values — e.g. to hand each one to third-party code. Each item arrives wrapped as {key, value} with key a running counter. To get bare values, append a functional stage: chain([…, streamValues(), data => data.value]). One caveat: in a stream chain(), a functional stage that returns null or undefined drops the item, so keep the wrapper there when top-level null values matter (gen() and pipe() pass them through). As every streamer, it assumes that individual objects can fit in memory, but the whole file, or any other source, should be streamed. It reads only packed tokens (keyValue, stringValue, numberValue) — the parser's default. See StreamBase."
     },
     {
-      "id": 336,
+      "id": 342,
       "page": "StreamValues",
       "title": "Introduction",
       "heading": "Introduction",
@@ -2703,7 +2751,7 @@
       "text": "The prelude: import {streamValues} from 'stream-json/streamers/stream-values.js'; import fs from 'node:fs'; Take a JSON streaming pipeline and pipe it into the parser: const pipeline = fs.createReadStream('sample.json').pipe(streamValues.withParserAsStream()); pipeline.on('data', data => console.log(data)); Alternatively, first create the streaming pipeline and then pipe JSON messages into it: const q = streamValues.withParserAsStream(); q.on('data', data => console.log(data)); fs.createReadStream('samplea.json').pipe(q);"
     },
     {
-      "id": 337,
+      "id": 343,
       "page": "StreamValues",
       "title": "Introduction",
       "heading": "API",
@@ -2711,7 +2759,7 @@
       "text": "Being based on StreamBase, StreamValues has no special API."
     },
     {
-      "id": 338,
+      "id": 344,
       "page": "StreamValues",
       "title": "Introduction",
       "heading": "Static methods and properties",
@@ -2719,7 +2767,7 @@
       "text": "Static methods and properties"
     },
     {
-      "id": 339,
+      "id": 345,
       "page": "StreamValues",
       "title": "Introduction",
       "heading": "streamValues(options)",
@@ -2727,7 +2775,7 @@
       "text": "streamValues() is the factory function. It takes options described above and returns a function for use in chain(): import chain from 'stream-chain'; import {parser} from 'stream-json'; import {streamValues} from 'stream-json/streamers/stream-values.js'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('sample.json'), parser(), streamValues()]); let objectCounter = 0; pipeline.on('data', () => ++objectCounter); pipeline.on('end', () => console.log(Found ${objectCounter} objects.));"
     },
     {
-      "id": 340,
+      "id": 346,
       "page": "StreamValues",
       "title": "Introduction",
       "heading": "streamValues.asStream(options)",
@@ -2735,7 +2783,7 @@
       "text": "Returns a Duplex stream (object-mode both sides) wrapping streamValues() for .pipe() usage."
     },
     {
-      "id": 341,
+      "id": 347,
       "page": "StreamValues",
       "title": "Introduction",
       "heading": "withParser()",
@@ -2743,7 +2791,7 @@
       "text": "withParser() takes one argument: options — combined Parser and streamer options. Passed to both the parser and streamValues(). jsonStreaming is always set to true because otherwise it doesn't make sense to stream just one object. Returns a Duplex stream (text-mode writable, object-mode readable) wrapping a parser({jsonStreaming: true}) + streamValues() pipeline via stream-chain. Built with the withParser()>) utility. import {streamValues} from 'stream-json/streamers/stream-values.js'; import fs from 'node:fs'; const pipeline = fs.createReadStream('sample.json').pipe(streamValues.withParserAsStream()); let objectCounter = 0; pipeline.on('data', () => ++objectCounter); pipeline.on('end', () => console.log(Found ${objectCounter} objects.));"
     },
     {
-      "id": 342,
+      "id": 348,
       "page": "StreamValues",
       "title": "Introduction",
       "heading": "Web Streams",
@@ -2751,7 +2799,7 @@
       "text": "streamValues ships in two substrate-specific entries with the same factory shape: Node — stream-json/streamers/stream-values.js. Has asStream, asWebStream, withParser, withParserAsStream, withParserAsWebStream. Web — stream-json/web/streamers/stream-values.js. Has asWebStream, withParser, withParserAsWebStream. Pulls in no Node-stream imports. Both factories return the same flushable, so chain on either substrate auto-wraps it. Use chain from stream-chain on Node and from stream-chain/web on Web. // Web import {chain} from 'stream-chain/web'; import {parser} from 'stream-json/web/parser.js'; import {streamValues} from 'stream-json/web/streamers/stream-values.js'; const pipeline = chain([source, parser({jsonStreaming: true}), streamValues()]); for await (const item of pipeline.readable) console.log(item); withParserAsWebStream sets jsonStreaming: true automatically: const {readable, writable} = streamValues.withParserAsWebStream(); sourceReadable.pipeTo(writable); for await (const item of readable) console.log(item);"
     },
     {
-      "id": 343,
+      "id": 349,
       "page": "Stringer",
       "title": "Introduction",
       "heading": "Introduction",
@@ -2759,7 +2807,7 @@
       "text": "Signature: tokens → text Stringer consumes a token stream and converts it to text representing a JSON object. stringer() returns a function for use in chain(). stringer.asStream() wraps it as a Duplex stream. It is very useful when you want to edit a stream with filters and custom code, and save it back to a file. If Parser corresponds to JSON.parse(), then Stringer corresponds to JSON.stringify(). However, it will only convert a stream of tokens generated by Parser. Feeding raw objects into Stringer will output empty strings. To output JSONL instead of regular JSON, use stream-chain's JSONL stringer. Stringer accepts multiple top-level values (e.g. the output of a jsonStreaming parser): they are written back-to-back as Concatenated JSON, with a space before bare numbers so adjacent values cannot merge — the input {\"a\":1} [2] \"x\" 3 comes out as {\"a\":1}[2]\"x\" 3. Use makeArray: true to wrap the values into a single valid JSON array instead: [{\"a\":1},[2],\"x\",3]. A lone surrogate in a string or a key (half of a surrogate pair, with no partner) is written as a \\uXXXX escape, as JSON.stringify writes it, so the output is always valid UTF-8."
     },
     {
-      "id": 344,
+      "id": 350,
       "page": "Stringer",
       "title": "Introduction",
       "heading": "Introduction",
@@ -2767,7 +2815,7 @@
       "text": "import {stringer} from 'stream-json/stringer.js'; import {parser} from 'stream-json'; import chain from 'stream-chain'; import {pick} from 'stream-json/filters/pick.js'; import fs from 'node:fs'; import zlib from 'node:zlib'; chain([ fs.createReadStream('data.json.gz'), zlib.createGunzip(), parser(), pick({filter: 'data'}), stringer(), zlib.createGzip(), fs.createWriteStream('edited.json.gz') ]);"
     },
     {
-      "id": 345,
+      "id": 351,
       "page": "Stringer",
       "title": "Introduction",
       "heading": "API",
@@ -2775,7 +2823,7 @@
       "text": "Stringer has no special API. The writable side operates in object mode and the readable side produces text."
     },
     {
-      "id": 346,
+      "id": 352,
       "page": "Stringer",
       "title": "Introduction",
       "heading": "stringer(options)",
@@ -2783,7 +2831,7 @@
       "text": "options is an optional object. The following custom flags are recognized (all truthy/falsy, default false): useValues serves as the initial value for selecting packed or streamed values of strings, numbers, and keys. useKeyValues specifies, if we need to use packed keys or streamed ones. useStringValues specifies, if we need to use packed strings or streamed ones. useNumberValues specifies, if we need to use packed numbers or streamed ones. makeArray (since 1.4.0) forces all incoming JSON objects to be wrapped in an array. If no input, an empty array will be produced. By default Stringer converts chunks to strings and outputs them. But it is possible to force it to use packed values instead of streamed chunks, providing that an upstream sends packed values. In some cases, when no streamed chunks are present in a token stream, we have to force the use of values. Rule of thumb for a long pipeline: mirror the parser. With default parser settings (values streamed and packed) Stringer's defaults just work. If the parser was configured with streamXXX: false (packed only), set the matching useXXXValues: true — there are no chunks left to consume. Filters pass tokens through in the shape they received, so the parser's settings are normally what count end-to-end. Internally each type of value is controlled by a flag: By default, this flag is false. If useValues is set, it is assigned to each flag. If an individual option is set, it is assigned to the flag. Examples: Supplied options useKeyValues useStringValues useNumberValues --------------------------------------------------------------------- -------------- ----------------- ----------------- {} false false false {useValues: true} true true true {useValues: true, useKeyValues: false} false true true {useKeyValues: false, useValues: true} false true true {useStringValues: true} false true false {useKeyValues: true, useStringValues: false, useNumberValues: true} true false true"
     },
     {
-      "id": 347,
+      "id": 353,
       "page": "Stringer",
       "title": "Introduction",
       "heading": "Static methods and properties",
@@ -2791,7 +2839,7 @@
       "text": "Static methods and properties"
     },
     {
-      "id": 348,
+      "id": 354,
       "page": "Stringer",
       "title": "Introduction",
       "heading": "stringer.stringer(options)",
@@ -2799,7 +2847,7 @@
       "text": "Alias of the factory function."
     },
     {
-      "id": 349,
+      "id": 355,
       "page": "Stringer",
       "title": "Introduction",
       "heading": "stringer.asStream(options)",
@@ -2807,7 +2855,7 @@
       "text": "Returns a Duplex stream suitable for .pipe() usage. import stringer from 'stream-json/stringer.js'; import chain from 'stream-chain'; import {parser} from 'stream-json'; import {pick} from 'stream-json/filters/pick.js'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('sample.json'), parser(), pick({filter: 'data'}), stringer()]);"
     },
     {
-      "id": 350,
+      "id": 356,
       "page": "Stringer",
       "title": "Introduction",
       "heading": "Web Streams",
@@ -2815,7 +2863,7 @@
       "text": "stringer ships in two substrate-specific entries with the same factory shape: Node — stream-json/stringer.js. Has asStream (Node Duplex) and asWebStream (Web {readable, writable} pair). Web — stream-json/web/stringer.js. Has asWebStream only. Pulls in no Node-stream imports. Both factories return the same flushable, so chain on either substrate auto-wraps it. Use chain from stream-chain on Node and from stream-chain/web on Web. // Web import {chain} from 'stream-chain/web'; import {parser} from 'stream-json/web/parser.js'; import {pick} from 'stream-json/web/filters/pick.js'; import {stringer} from 'stream-json/web/stringer.js'; const pipeline = chain([source, parser(), pick({filter: 'data'}), stringer()]); let result = ''; for await (const chunk of pipeline.readable) result += chunk; console.log(result);"
     },
     {
-      "id": 351,
+      "id": 357,
       "page": "Supported-runtimes",
       "title": "Supported runtimes",
       "heading": "Supported runtimes",
@@ -2823,7 +2871,7 @@
       "text": "stream-json is pure ESM and runs anywhere modern JavaScript does. You rarely need this page — it is here for the runtime-and-version policy."
     },
     {
-      "id": 352,
+      "id": 358,
       "page": "Supported-runtimes",
       "title": "Supported runtimes",
       "heading": "Node.js",
@@ -2831,7 +2879,7 @@
       "text": "Every Node release line still receiving official support — the current release plus the active LTS lines — tracked against endoflife.date/nodejs. Once a line reaches end-of-life it stops being a target. The minimum may rise to adopt new language features as older lines fall out of support. CI runs the test suite across the supported lines."
     },
     {
-      "id": 353,
+      "id": 359,
       "page": "Supported-runtimes",
       "title": "Supported runtimes",
       "heading": "Bun and Deno",
@@ -2839,7 +2887,7 @@
       "text": "Supported best-effort, latest stable. Running on them is deliberate — multi-platform testing surfaces rare bugs and keeps quality up — but they are younger than Node and publish no LTS windows, so the commitment is lighter: the latest release if feasible, backed by casual testing and your bug reports rather than a guarantee."
     },
     {
-      "id": 354,
+      "id": 360,
       "page": "Supported-runtimes",
       "title": "Supported runtimes",
       "heading": "Browsers",
@@ -2847,7 +2895,7 @@
       "text": "Via the stream-json/web/... entry points (Web Streams; no Node-stream code pulled into the bundle). --- We deliberately do not pin a specific Node version in prose, so this page does not go stale. For the lines tested at any release, see the matrix in tests.yml."
     },
     {
-      "id": 355,
+      "id": 361,
       "page": "Verifier",
       "title": "Introduction",
       "heading": "Introduction",
@@ -2855,7 +2903,7 @@
       "text": "Signature: text → nothing — a sink; raises a positional error on invalid input (Since 1.2.0) This utility validates JSON text: verifier() returns a composable function for chain(); verifier.asStream() wraps it as a Writable stream. It is based on Parser, but its only purpose is to raise an error with an exact location (offset, line, position) when its input is not a valid JSON. Use it to troubleshoot when Parser fails to parse."
     },
     {
-      "id": 356,
+      "id": 362,
       "page": "Verifier",
       "title": "Introduction",
       "heading": "Introduction",
@@ -2863,7 +2911,7 @@
       "text": "The simple example (streaming from a file): import verifier from 'stream-json/utils/verifier.js'; import fs from 'node:fs'; const stream = verifier.asStream(); stream.on('error', error => console.log(error)); fs.createReadStream('sample.json').pipe(stream);"
     },
     {
-      "id": 357,
+      "id": 363,
       "page": "Verifier",
       "title": "Introduction",
       "heading": "Why a separate component",
@@ -2871,7 +2919,7 @@
       "text": "Parser itself reports errors without positions: tracking line/position costs real throughput on huge files, and an exact position rarely helps when the file is too large to edit by hand. Verifier is the opt-in diagnostic that pays that cost only when needed. Typical use is a second pass: when Parser fails on malformed input, re-run the same source through Verifier for the exact location. To verify while processing, fork the source into a parallel branch (e.g. with stream-fork) — Verifier is a sink: it consumes text and emits nothing. For the code, see Recipe: verifying while parsing."
     },
     {
-      "id": 358,
+      "id": 364,
       "page": "Verifier",
       "title": "Introduction",
       "heading": "API",
@@ -2879,7 +2927,7 @@
       "text": "The module returns a factory function. verifier.asStream() returns a Writable stream. verifier() returns a composable function for use in chain(). It uses the same charCodeAt structural classification and whole-lexeme fast paths as the Parser, with exact offset/line/pos tracking. The named export jsonVerifier is the raw inner validator (no fixUtf8Stream() front); the default/verifier is gen(fixUtf8Stream(), jsonVerifier())."
     },
     {
-      "id": 359,
+      "id": 365,
       "page": "Verifier",
       "title": "Introduction",
       "heading": "constructor(options)",
@@ -2887,7 +2935,7 @@
       "text": "options is an optional object described in details in node.js' Stream documentation. Additionally, the following custom flags are recognized, which can be truthy or falsy: jsonStreaming controls the parsing algorithm. If truthy, a stream of JSON objects is parsed as described in JSON Streaming as \"Concatenated JSON\". Technically it will recognize \"Line delimited JSON\" as well. Otherwise, it will follow the JSON standard assuming a singular value. The default: false. maxDepth is the maximum nesting depth of objects and arrays. A container nested deeper than this fails verification with a RangeError that carries the same line, pos, and offset as other errors. The default: 1024. Pass Infinity to remove the limit. ignoreBOM keeps a byte-order mark (U+FEFF) that starts the input. By default, the verifier drops it, as RFC 8259 §8.1 allows; when ignoreBOM is truthy, the BOM stays and the verifier reports it as an error. The default: false. By default, Verifier follows a strict JSON format."
     },
     {
-      "id": 360,
+      "id": 366,
       "page": "Verifier",
       "title": "Introduction",
       "heading": "The error",
@@ -2895,7 +2943,7 @@
       "text": "On malformed input the stream emits 'error' with positional fields — they are part of the API: stream.on('error', error => { error.message; // ERROR at 8 (1, 9): Verifier cannot parse input: unexpected token '}' error.offset; // 8 — 0-based character offset in the input error.line; // 1 — 1-based line number error.pos; // 9 — 1-based position within the line });"
     },
     {
-      "id": 361,
+      "id": 367,
       "page": "Verifier",
       "title": "Introduction",
       "heading": "Static methods and properties",
@@ -2903,7 +2951,7 @@
       "text": "Static methods and properties"
     },
     {
-      "id": 362,
+      "id": 368,
       "page": "Verifier",
       "title": "Introduction",
       "heading": "verifier.verifier(options)",
@@ -2911,7 +2959,7 @@
       "text": "Alias of the factory function."
     },
     {
-      "id": 363,
+      "id": 369,
       "page": "Verifier",
       "title": "Introduction",
       "heading": "verifier.asStream(options)",
@@ -2919,7 +2967,7 @@
       "text": "Returns a Writable stream suitable for .pipe() usage: import chain from 'stream-chain'; import verifier from 'stream-json/utils/verifier.js'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('sample.json'), verifier.asStream()]); pipeline.on('error', error => console.log(error));"
     },
     {
-      "id": 364,
+      "id": 370,
       "page": "Verifier",
       "title": "Introduction",
       "heading": "Web Streams",
@@ -2927,7 +2975,7 @@
       "text": "verifier ships in two substrate-specific entries with the same factory shape: Node — stream-json/utils/verifier.js. Has asStream (Node Duplex) and asWebStream (Web {readable, writable} pair). Web — stream-json/web/utils/verifier.js. Has asWebStream only. Pulls in no Node-stream imports. Both factories return the same flushable, so chain on either substrate auto-wraps it. Errors propagate via the readable stream — await the pipe to surface them. // Web import {chain} from 'stream-chain/web'; import verifier from 'stream-json/web/utils/verifier.js'; const pipeline = chain([source, verifier()]); try { for await (const of pipeline.readable) { // Verifier produces no output; just drain the readable to completion. } console.log('Valid JSON'); } catch (err) { console.error(Invalid at line ${err.line}, pos ${err.pos}: ${err.message}); }"
     },
     {
-      "id": 365,
+      "id": 371,
       "page": "emit()",
       "title": "Introduction",
       "heading": "Introduction",
@@ -2935,7 +2983,7 @@
       "text": "Signature: tokens → events — attaches an event API to an existing pipeline emit() wires a token-producing stream into an event-style subscribe API. It ships in two substrate-specific shapes mirroring Emitter: Node — decorates an existing token-producing Readable in place by attaching a 'data' listener that re-emits each token's name as an EventEmitter event. Returns the same stream so calls can be chained. Web — takes a ReadableStream and returns a fresh EventTarget that's auto-piped from the readable. The Web side can't decorate a ReadableStream in place (no event API to attach), so the return value carries the subscribe surface instead."
     },
     {
-      "id": 366,
+      "id": 372,
       "page": "emit()",
       "title": "Introduction",
       "heading": "Introduction",
@@ -2943,7 +2991,7 @@
       "text": "Introduction"
     },
     {
-      "id": 367,
+      "id": 373,
       "page": "emit()",
       "title": "Introduction",
       "heading": "Node",
@@ -2951,7 +2999,7 @@
       "text": "import {parser} from 'stream-json/parser.js'; import emit from 'stream-json/utils/emit.js'; import fs from 'node:fs'; const pipeline = fs.createReadStream('sample.json').pipe(parser.asStream()); emit(pipeline); let objectCounter = 0; pipeline.on('startObject', () => ++objectCounter); pipeline.on('end', () => console.log(Found ${objectCounter} objects.));"
     },
     {
-      "id": 368,
+      "id": 374,
       "page": "emit()",
       "title": "Introduction",
       "heading": "Web",
@@ -2959,7 +3007,7 @@
       "text": "import {parser} from 'stream-json/web/parser.js'; import emit from 'stream-json/web/utils/emit.js'; const {readable, writable} = parser.asWebStream(); sourceReadable.pipeTo(writable); const target = emit(readable); let objectCounter = 0; target.addEventListener('startObject', () => ++objectCounter); target.addEventListener('keyValue', ev => console.log('key:', ev.detail)); // target is an EventTarget; the underlying readable is being drained in the background. Subscribing happens via addEventListener; event.detail carries the token value (for valued tokens). Structural tokens fire with event.detail === undefined."
     },
     {
-      "id": 369,
+      "id": 375,
       "page": "emit()",
       "title": "Introduction",
       "heading": "API",
@@ -2967,7 +3015,7 @@
       "text": "API"
     },
     {
-      "id": 370,
+      "id": 376,
       "page": "emit()",
       "title": "Introduction",
       "heading": "emit(stream) — Node",
@@ -2975,7 +3023,7 @@
       "text": "Argument is a Node Readable that produces {name, value} tokens. emit() attaches a 'data' listener that re-emits each token as an event on the same stream and returns it for chaining. const emit = stream => { stream.on('data', item => stream.emit(item.name, item.value)); return stream; };"
     },
     {
-      "id": 371,
+      "id": 377,
       "page": "emit()",
       "title": "Introduction",
       "heading": "emit(readable, options) — Web",
@@ -2983,7 +3031,7 @@
       "text": "Argument is a ReadableStream . Returns a fresh EventTarget. The readable is piped through an internal WritableStream that dispatches new CustomEvent(chunk.name, {detail: chunk.value}) per token. options.strategy is an optional QueuingStrategy applied to the internal writable side. const emit = (readable, options) => { const target = new EventTarget(); const writable = new WritableStream( { write(chunk) { target.dispatchEvent(new CustomEvent(chunk.name, {detail: chunk.value})); } }, options?.strategy ); readable.pipeTo(writable).catch(error => target.dispatchEvent(new CustomEvent('error', {detail: error}))); return target; }; Since emit() owns the pipe, a stream failure would otherwise be invisible — token events would simply stop. It arrives as an 'error' event whose detail is the error, the counterpart of the Node stream's 'error': const target = emit(pipeline.readable); target.addEventListener('error', ev => console.error(ev.detail)); Tokens stop after it, and 'error' with no listener is silent, as any unhandled event is. A RangeError from a maxDepth guard (the parser's, a filter's, or FlexAssembler's) reaches the consumer this way. The for await form below is the alternative where you would rather handle exceptions in the loop body than register a listener."
     },
     {
-      "id": 372,
+      "id": 378,
       "page": "emit()",
       "title": "Introduction",
       "heading": "Zero-allocation alternative for hot paths",
@@ -2991,7 +3039,7 @@
       "text": "For high-throughput streams the for await form is strictly cheaper than going through emit() — no CustomEvent per token, no listener-registry indirection, and exceptions propagate normally: import {parser} from 'stream-json/web/parser.js'; const handlers = { startObject: () => {}, keyValue: value => {}, stringValue: value => {}, numberValue: value => {}, endObject: () => {} }; const {readable, writable} = parser.asWebStream(); sourceReadable.pipeTo(writable); for await (const tok of readable) handlers[tok.name]?.(tok.value); Use emit() when the subscribe-style API matters (multiple independent subscribers, dynamic add/remove); use the for await form when raw throughput matters."
     },
     {
-      "id": 373,
+      "id": 379,
       "page": "jsonc-Parser",
       "title": "Introduction",
       "heading": "Introduction",
@@ -2999,7 +3047,7 @@
       "text": "Signature: text → tokens This is a streaming JSONC (JSON with Comments) parser. It is a fork of the standard Parser with support for single-line (//) and multi-line (/ /) comments, trailing commas in arrays and objects, and optional whitespace tokens. See the JSONC specification. It produces the same SAX-like token stream as the standard parser, plus the whitespace token type, comments in the same two forms as strings (streamed startComment / commentChunk / endComment and packed commentValue), and an optional comma token (see Options). All existing components (filters, streamers, assembler, etc.) are compatible with the JSONC parser — they simply ignore tokens they don't recognize. JSONC input is normally configuration you wrote. The parser is not designed for hostile input — do not feed it JSONC from the open internet or from untrusted users."
     },
     {
-      "id": 374,
+      "id": 380,
       "page": "jsonc-Parser",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3007,7 +3055,7 @@
       "text": "import jsoncParser from 'stream-json/jsonc/parser.js'; import fs from 'node:fs'; const pipeline = fs.createReadStream('settings.jsonc').pipe(jsoncParser.asStream()); pipeline.on('data', token => console.log(token));"
     },
     {
-      "id": 375,
+      "id": 381,
       "page": "jsonc-Parser",
       "title": "Introduction",
       "heading": "Tokens",
@@ -3015,7 +3063,7 @@
       "text": "In addition to all standard parser tokens, the JSONC parser emits: Token name Value Meaning -------------- ------------------------------------------------ --------------------------------------------------------------- whitespace the whitespace characters contiguous whitespace between tokens startComment — a comment begins; with streamComments commentChunk a piece of the comment text, delimiters included may be split across input chunks, never inside a surrogate pair endComment — the comment ended commentValue the full comment including delimiters // ...\\n or / ... /; with packComments comma — a , (separator or trailing); emitted only with streamCommas // comment values include the end-of-line character(s). At EOF without a trailing newline, the value has no EOL. / / comment values include the / and / delimiters. Comments mirror strings: the streamed form arrives in chunks and resumes across input chunk boundaries, so a comment of any length costs linear time; the packed form buffers the whole comment. Turn off packComments to process long comments in constant memory."
     },
     {
-      "id": 376,
+      "id": 382,
       "page": "jsonc-Parser",
       "title": "Introduction",
       "heading": "API",
@@ -3023,7 +3071,7 @@
       "text": "API"
     },
     {
-      "id": 377,
+      "id": 383,
       "page": "jsonc-Parser",
       "title": "Introduction",
       "heading": "jsoncParser(options)",
@@ -3031,7 +3079,7 @@
       "text": "The factory function. Returns a composable function for use in chain(). The JSONC parser uses the same charCodeAt tokenizer as the standard Parser; the named export jsoncParser is the raw inner tokenizer (no fixUtf8Stream() front), and the default/parser is gen(fixUtf8Stream(), jsoncParser()): import chain from 'stream-chain'; import {parser as jsoncParser} from 'stream-json/jsonc/parser.js'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('settings.jsonc'), jsoncParser()]); pipeline.on('data', token => console.log(token));"
     },
     {
-      "id": 378,
+      "id": 384,
       "page": "jsonc-Parser",
       "title": "Introduction",
       "heading": "Options",
@@ -3039,7 +3087,7 @@
       "text": "All standard Parser options are supported: packValues, packKeys, packStrings, packNumbers streamValues, streamKeys, streamStrings, streamNumbers jsonStreaming maxDepth maxPackedLength, which also covers packed comments ignoreBOM Plus JSONC-specific options: streamWhitespace — emit whitespace tokens. Default: true. Set to false to skip whitespace tokens (behaves like the standard parser for whitespace). streamComments — emit startComment / commentChunk / endComment tokens. Default: true. packComments — emit commentValue tokens holding the whole comment. Default: true. With both streamComments and packComments off, comments are consumed silently. streamCommas — emit a valueless comma token at the position of every comma (separator or trailing). Default: false. Turn it on for faithful round-trip editing: it lets the JSONC Stringer reproduce comma placement exactly — including trailing commas — via its useCommas option. Off by default because commas are structural: normal processing doesn't need them and the stringer auto-inserts separators."
     },
     {
-      "id": 379,
+      "id": 385,
       "page": "jsonc-Parser",
       "title": "Introduction",
       "heading": "Static methods and properties",
@@ -3047,7 +3095,7 @@
       "text": "Static methods and properties"
     },
     {
-      "id": 380,
+      "id": 386,
       "page": "jsonc-Parser",
       "title": "Introduction",
       "heading": "jsoncParser.parser(options)",
@@ -3055,7 +3103,7 @@
       "text": "Alias of the factory function."
     },
     {
-      "id": 381,
+      "id": 387,
       "page": "jsonc-Parser",
       "title": "Introduction",
       "heading": "jsoncParser.asStream(options)",
@@ -3063,7 +3111,7 @@
       "text": "Returns a Duplex stream (text-mode writable, object-mode readable) wrapping the parser: import jsoncParser from 'stream-json/jsonc/parser.js'; import fs from 'node:fs'; const pipeline = fs.createReadStream('settings.jsonc').pipe(jsoncParser.asStream()); pipeline.on('data', token => console.log(token));"
     },
     {
-      "id": 382,
+      "id": 388,
       "page": "jsonc-Parser",
       "title": "Introduction",
       "heading": "Trailing commas",
@@ -3071,7 +3119,7 @@
       "text": "The JSONC parser accepts trailing commas in arrays and objects without error. By default they are consumed silently (no token). With streamCommas, every comma — separator and trailing — is surfaced as a valueless comma token at its position, so a parse → stringify round-trip can reproduce it faithfully: import chain from 'stream-chain'; import {parser as jsoncParser} from 'stream-json/jsonc/parser.js'; import {Readable} from 'node:stream'; const pipeline = chain([Readable.from(['{\"a\": 1, \"b\": [2, 3,],}']), jsoncParser({streamCommas: true})]); pipeline.on('data', token => console.log(token.name)); // emits comma tokens, including the two trailing ones"
     },
     {
-      "id": 383,
+      "id": 389,
       "page": "jsonc-Parser",
       "title": "Introduction",
       "heading": "Suppressing whitespace and comments",
@@ -3079,7 +3127,7 @@
       "text": "To get a token stream identical to the standard parser (minus trailing comma tolerance), disable all three options: const pipeline = chain([source, jsoncParser({streamWhitespace: false, streamComments: false, packComments: false})]);"
     },
     {
-      "id": 384,
+      "id": 390,
       "page": "jsonc-Parser",
       "title": "Introduction",
       "heading": "Web Streams",
@@ -3087,7 +3135,7 @@
       "text": "jsoncParser ships in two substrate-specific entries with the same factory shape: Node — stream-json/jsonc/parser.js. Has asStream (Node Duplex) and asWebStream (Web {readable, writable} pair). Web — stream-json/web/jsonc/parser.js. Has asWebStream only. Pulls in no Node-stream imports. Both factories return the same flushable, so chain on either substrate auto-wraps it. // Web import {chain} from 'stream-chain/web'; import {parser as jsoncParser} from 'stream-json/web/jsonc/parser.js'; const pipeline = chain([source, jsoncParser()]); for await (const tok of pipeline.readable) console.log(tok);"
     },
     {
-      "id": 385,
+      "id": 391,
       "page": "jsonc-Stringer",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3095,7 +3143,7 @@
       "text": "Signature: tokens → text This is a JSONC stringer that converts a token stream (including whitespace, comment, and comma tokens from the JSONC Parser) back into JSONC text. Base tokens are handled identically to Stringer, including the escape of a lone surrogate in a string or a key; comment text has no escapes and is written as it came. Whitespace and comment tokens are output verbatim — comments from their commentChunks by default, or from commentValue with useCommentValues; with useCommas, comma tokens are rendered too."
     },
     {
-      "id": 386,
+      "id": 392,
       "page": "jsonc-Stringer",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3103,7 +3151,7 @@
       "text": "import chain from 'stream-chain'; import {parser as jsoncParser} from 'stream-json/jsonc/parser.js'; import {stringer as jsoncStringer} from 'stream-json/jsonc/stringer.js'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('settings.jsonc'), jsoncParser(), jsoncStringer()]); let result = ''; pipeline.on('data', chunk => (result += chunk)); pipeline.on('end', () => console.log(result));"
     },
     {
-      "id": 387,
+      "id": 393,
       "page": "jsonc-Stringer",
       "title": "Introduction",
       "heading": "API",
@@ -3111,7 +3159,7 @@
       "text": "API"
     },
     {
-      "id": 388,
+      "id": 394,
       "page": "jsonc-Stringer",
       "title": "Introduction",
       "heading": "jsoncStringer(options)",
@@ -3119,7 +3167,7 @@
       "text": "The factory function. Returns a flushable function for use in chain(): import chain from 'stream-chain'; import {parser as jsoncParser} from 'stream-json/jsonc/parser.js'; import {stringer as jsoncStringer} from 'stream-json/jsonc/stringer.js'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('settings.jsonc'), jsoncParser(), jsoncStringer()]); let result = ''; pipeline.on('data', chunk => (result += chunk)); pipeline.on('end', () => console.log(result));"
     },
     {
-      "id": 389,
+      "id": 395,
       "page": "jsonc-Stringer",
       "title": "Introduction",
       "heading": "Options",
@@ -3127,7 +3175,7 @@
       "text": "All standard Stringer options are supported: useValues, useKeyValues, useStringValues, useNumberValues makeArray Plus JSONC-specific options: useCommentValues — render comments from packed commentValue tokens instead of commentChunks (requires the parser's packComments). Default: false. useCommas — render streamed comma tokens (from the parser's streamCommas) as , instead of auto-generating separators. Default: false. A separator is still auto-inserted before a value when no comma token preceded it, so the output stays valid even if a comma was dropped by an upstream transform."
     },
     {
-      "id": 390,
+      "id": 396,
       "page": "jsonc-Stringer",
       "title": "Introduction",
       "heading": "Static methods and properties",
@@ -3135,7 +3183,7 @@
       "text": "Static methods and properties"
     },
     {
-      "id": 391,
+      "id": 397,
       "page": "jsonc-Stringer",
       "title": "Introduction",
       "heading": "jsoncStringer.stringer(options)",
@@ -3143,7 +3191,7 @@
       "text": "Alias of the factory function."
     },
     {
-      "id": 392,
+      "id": 398,
       "page": "jsonc-Stringer",
       "title": "Introduction",
       "heading": "jsoncStringer.asStream(options)",
@@ -3151,7 +3199,7 @@
       "text": "Returns a Duplex stream (object-mode writable, text-mode readable): import jsoncParser from 'stream-json/jsonc/parser.js'; import jsoncStringer from 'stream-json/jsonc/stringer.js'; import fs from 'node:fs'; const pipeline = fs.createReadStream('settings.jsonc').pipe(jsoncParser.asStream()).pipe(jsoncStringer.asStream()); let result = ''; pipeline.on('data', chunk => (result += chunk)); pipeline.on('end', () => console.log(result));"
     },
     {
-      "id": 393,
+      "id": 399,
       "page": "jsonc-Stringer",
       "title": "Introduction",
       "heading": "Round-tripping",
@@ -3159,7 +3207,7 @@
       "text": "When used with the JSONC parser, the stringer preserves whitespace and comments. By default, commas are auto-inserted by the stringer, so their placement may differ from the original and trailing commas are normalized away. For byte-faithful round-trips — e.g. streaming edits of large JSONC files that don't fit in memory — parse with streamCommas: true and stringify with useCommas: true; commas (including trailing commas) are then reproduced exactly at their original positions. Colons are always auto-inserted. import chain from 'stream-chain'; import {parser as jsoncParser} from 'stream-json/jsonc/parser.js'; import {stringer as jsoncStringer} from 'stream-json/jsonc/stringer.js'; import {Readable} from 'node:stream'; const input = '{\\n // name\\n \"a\": 1\\n}'; const pipeline = chain([Readable.from([input]), jsoncParser(), jsoncStringer()]); let result = ''; pipeline.on('data', chunk => (result += chunk)); pipeline.on('end', () => console.log(result)); // Comments and whitespace are preserved in the output"
     },
     {
-      "id": 394,
+      "id": 400,
       "page": "jsonc-Stringer",
       "title": "Introduction",
       "heading": "Web Streams",
@@ -3167,7 +3215,7 @@
       "text": "jsoncStringer ships in two substrate-specific entries with the same factory shape: Node — stream-json/jsonc/stringer.js. Has asStream (Node Duplex) and asWebStream (Web {readable, writable} pair). Web — stream-json/web/jsonc/stringer.js. Has asWebStream only. Pulls in no Node-stream imports. Both factories return the same flushable, so chain on either substrate auto-wraps it. // Web import {chain} from 'stream-chain/web'; import {parser as jsoncParser} from 'stream-json/web/jsonc/parser.js'; import {stringer as jsoncStringer} from 'stream-json/web/jsonc/stringer.js'; const pipeline = chain([source, jsoncParser(), jsoncStringer()]); let result = ''; for await (const chunk of pipeline.readable) result += chunk; console.log(result);"
     },
     {
-      "id": 395,
+      "id": 401,
       "page": "jsonc-Verifier",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3175,7 +3223,7 @@
       "text": "Signature: text → nothing — a sink; raises a positional error on invalid input This utility is a JSONC counterpart of the standard Verifier. Its only purpose is to raise an error with an exact location (offset, line, position) when its input is not valid JSONC. It accepts single-line (//) and multi-line (/ /) comments and trailing commas in arrays and objects. Use it to troubleshoot when jsonc/Parser fails to parse. Like the parser, it is meant for JSONC you wrote — configuration and your own files — not for input from the open internet or from untrusted users."
     },
     {
-      "id": 396,
+      "id": 402,
       "page": "jsonc-Verifier",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3183,7 +3231,7 @@
       "text": "The simple example (streaming from a file): import jsoncVerifier from 'stream-json/jsonc/verifier.js'; import fs from 'node:fs'; const stream = jsoncVerifier.asStream(); stream.on('error', error => console.log(error)); fs.createReadStream('settings.jsonc').pipe(stream);"
     },
     {
-      "id": 397,
+      "id": 403,
       "page": "jsonc-Verifier",
       "title": "Introduction",
       "heading": "API",
@@ -3191,7 +3239,7 @@
       "text": "The module returns a factory function. jsoncVerifier.asStream() returns a Writable stream. jsoncVerifier() returns a composable function for use in chain(). It uses the same charCodeAt validator as the standard Verifier, extended for comments and trailing commas. The named export jsoncVerifier is the raw inner validator (no fixUtf8Stream() front); the default/verifier is gen(fixUtf8Stream(), jsoncVerifier())."
     },
     {
-      "id": 398,
+      "id": 404,
       "page": "jsonc-Verifier",
       "title": "Introduction",
       "heading": "constructor(options)",
@@ -3199,7 +3247,7 @@
       "text": "options is an optional object described in details in node.js' Stream documentation. Additionally, the following custom flags are recognized, which can be truthy or falsy: jsonStreaming controls the parsing algorithm. If truthy, a stream of JSON objects is parsed as described in JSON Streaming as \"Concatenated JSON\". Technically it will recognize \"Line delimited JSON\" as well. Otherwise, it will follow the JSON standard assuming a singular value (extended with JSONC features). The default: false. maxDepth is the maximum nesting depth of objects and arrays. A container nested deeper than this fails verification with a RangeError that carries the same line, pos, and offset as other errors. The default: 1024. Pass Infinity to remove the limit. ignoreBOM keeps a byte-order mark (U+FEFF) that starts the input. By default, the verifier drops it, as RFC 8259 §8.1 allows; when ignoreBOM is truthy, the BOM stays and the verifier reports it as an error. The default: false. By default, the JSONC Verifier follows a strict JSONC format: standard JSON extended with comments and trailing commas."
     },
     {
-      "id": 399,
+      "id": 405,
       "page": "jsonc-Verifier",
       "title": "Introduction",
       "heading": "Static methods and properties",
@@ -3207,7 +3255,7 @@
       "text": "Static methods and properties"
     },
     {
-      "id": 400,
+      "id": 406,
       "page": "jsonc-Verifier",
       "title": "Introduction",
       "heading": "jsoncVerifier.verifier(options)",
@@ -3215,7 +3263,7 @@
       "text": "Alias of the factory function (the gen pipeline)."
     },
     {
-      "id": 401,
+      "id": 407,
       "page": "jsonc-Verifier",
       "title": "Introduction",
       "heading": "jsoncVerifier.asStream(options)",
@@ -3223,7 +3271,7 @@
       "text": "Returns a Writable stream suitable for .pipe() usage: import chain from 'stream-chain'; import jsoncVerifier from 'stream-json/jsonc/verifier.js'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('settings.jsonc'), jsoncVerifier.asStream()]); pipeline.on('error', error => console.log(error));"
     },
     {
-      "id": 402,
+      "id": 408,
       "page": "jsonc-Verifier",
       "title": "Introduction",
       "heading": "Web Streams",
@@ -3231,7 +3279,7 @@
       "text": "jsoncVerifier ships in two substrate-specific entries with the same factory shape: Node — stream-json/jsonc/verifier.js. Has asStream (Node Duplex) and asWebStream (Web {readable, writable} pair). Web — stream-json/web/jsonc/verifier.js. Has asWebStream only. Pulls in no Node-stream imports. // Web import {chain} from 'stream-chain/web'; import jsoncVerifier from 'stream-json/web/jsonc/verifier.js'; const pipeline = chain([source, jsoncVerifier()]); try { for await (const of pipeline.readable) { // No output; just drain the readable. } console.log('Valid JSONC'); } catch (err) { console.error(Invalid at line ${err.line}, pos ${err.pos}: ${err.message}); }"
     },
     {
-      "id": 403,
+      "id": 409,
       "page": "jsonl-Parser",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3239,7 +3287,7 @@
       "text": "Signature: text → {key, value} items (Since 1.6.0) This is a convenience component for parsing large JSONL (AKA NDJSON) files. It consumes text and produces a stream of JavaScript objects. It is always the first in a pipe chain being directly fed with text from a file, a socket, the standard input, or any other text stream. ⚠️ Deprecated — use stream-chain/jsonl/parser instead. As of stream-chain 4.2.1 this module is a thin re-export of stream-chain's JSONL parser, with the identical {key, value} output and the full reviver / errorIndicator API (plus ignoreErrors). stream-json is a JSON token library; JSONL yields whole objects per line and belongs in stream-chain alongside the other substrate components, so stream-json's JSONL is slated for removal in a future major version. Migrate now by importing from stream-chain directly. For reading JSONL files directly with bounded memory, stream-chain also ships file components — use parseFile() from stream-chain/jsonl/file/parser.js (an async block reader producing {key, value} objects) instead of wiring a file stream into the parser. Functionally, jsonl/Parser replaces a combination of Parser with jsonStreaming set to true, which immediately follows by StreamValues. The only reason for its existence is improved performance. Just like StreamValues it produces a stream of objects like that: StreamValues assumes that a token stream represents subsequent values and streams them out one by one. // From JSONL: // 1 // \"a\" // [] // {} // true // It produces: {key: 0, value: 1} {key: 1, value: 'a'} {key: 2, value: []} {key: 3, value: {}} {key: 4, value: true}"
     },
     {
-      "id": 404,
+      "id": 410,
       "page": "jsonl-Parser",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3247,7 +3295,7 @@
       "text": "The simple example (streaming from a file): import jsonlParser from 'stream-json/jsonl/parser.js'; import fs from 'node:fs'; const pipeline = fs.createReadStream('sample.jsonl').pipe(jsonlParser.asStream()); let objectCounter = 0; pipeline.on('data', () => ++objectCounter); pipeline.on('end', () => console.log(Found ${objectCounter} objects.)); The alternative example: import jsonlParser from 'stream-json/jsonl/parser.js'; import fs from 'node:fs'; const pipeline = fs.createReadStream('sample.jsonl').pipe(jsonlParser.asStream()); let objectCounter = 0; pipeline.on('data', data => ++objectCounter); pipeline.on('end', () => console.log(Found ${objectCounter} objects.)); Functionally equivalent to: import {parser} from 'stream-json/parser.js'; import {streamValues} from 'stream-json/streamers/stream-values.js'; import chain from 'stream-chain'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('sample.jsonl'), parser({jsonStreaming: true}), streamValues()]); let objectCounter = 0; pipeline.on('data', () => ++objectCounter); pipeline.on('end', () => console.log(Found ${objectCounter} objects.));"
     },
     {
-      "id": 405,
+      "id": 411,
       "page": "jsonl-Parser",
       "title": "Introduction",
       "heading": "API",
@@ -3255,7 +3303,7 @@
       "text": "The module returns a factory function. jsonlParser() returns a composable function for use in chain(). jsonlParser.asStream() wraps it as a Duplex stream. The named export jsonlParser is the raw per-line parser — the bare parse function without the fixUtf8Stream() + line-splitting front; the default/parser is gen(fixUtf8Stream(), lines(), jsonlParser()). In many real cases, while files are huge, individual data items can fit in memory. It is better to work with them as a whole, so they can be inspected. jsonl/Parser leverages JSONL format and returns a stream of JavaScript objects exactly like StreamValues."
     },
     {
-      "id": 406,
+      "id": 412,
       "page": "jsonl-Parser",
       "title": "Introduction",
       "heading": "constructor(options)",
@@ -3263,7 +3311,7 @@
       "text": "options is an optional object described in detail in node.js' Stream documentation. Additionally, the following custom flags are recognized: reviver is an optional function, which takes two arguments and returns a value. See JSON.parse() for more details. (Since 1.7.2) checkErrors is accepted for compatibility and has no effect since 2.0.0: a line that fails to parse throws unless errorIndicator or ignoreErrors is set. ignoreErrors is an optional boolean value. If it is truthy, lines that fail to parse are skipped. Default: false. ignoreBOM is an optional boolean value. If it is truthy, a byte-order mark (U+FEFF) that starts the input is kept, and the first line then fails to parse. Default: false: the BOM is dropped. (Since 1.8.0) errorIndicator is an optional value. If it is specified it supersedes ignoreErrors. When it is present, every call to JSON.parse() is checked for an exception and processed like that: If errorIndicator is undefined the error is completely suppressed. No value is produced and the global key is not advanced. If errorIndicator is a function, it is called with an error object. Its result is used this way: - If it is undefined skip as above. - Any other value is returned as a value. Any other value of errorIndicator is returned as a value. Default: none."
     },
     {
-      "id": 407,
+      "id": 413,
       "page": "jsonl-Parser",
       "title": "Introduction",
       "heading": "Static methods and properties",
@@ -3271,7 +3319,7 @@
       "text": "Static methods and properties"
     },
     {
-      "id": 408,
+      "id": 414,
       "page": "jsonl-Parser",
       "title": "Introduction",
       "heading": "jsonlParser.parser(options)",
@@ -3279,7 +3327,7 @@
       "text": "Alias of the factory function."
     },
     {
-      "id": 409,
+      "id": 415,
       "page": "jsonl-Parser",
       "title": "Introduction",
       "heading": "jsonlParser.asStream(options)",
@@ -3287,7 +3335,7 @@
       "text": "Returns a Duplex stream suitable for .pipe() usage: import chain from 'stream-chain'; import jsonlParser from 'stream-json/jsonl/parser.js'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('sample.jsonl'), jsonlParser.asStream()]); let objectCounter = 0; pipeline.on('data', () => ++objectCounter); pipeline.on('end', () => console.log(Found ${objectCounter} objects.));"
     },
     {
-      "id": 410,
+      "id": 416,
       "page": "jsonl-Parser",
       "title": "Introduction",
       "heading": "Web Streams",
@@ -3295,7 +3343,7 @@
       "text": "jsonlParser ships in two substrate-specific entries with the same factory shape: Node — stream-json/jsonl/parser.js. Has asStream (Node Duplex) and asWebStream (Web {readable, writable} pair). Web — stream-json/web/jsonl/parser.js. Has asWebStream only. Pulls in no Node-stream imports. Both factories return the same generator pipeline, so chain on either substrate auto-wraps it. // Web import {chain} from 'stream-chain/web'; import jsonlParser from 'stream-json/web/jsonl/parser.js'; const pipeline = chain([source, jsonlParser()]); for await (const {key, value} of pipeline.readable) console.log(key, value);"
     },
     {
-      "id": 411,
+      "id": 417,
       "page": "jsonl-Stringer",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3303,7 +3351,7 @@
       "text": "Signature: values → text (Since 1.6.0) jsonl/Stringer is a Transform stream. It consumes a stream of JavaScript objects and converts it to a JSONL (AKA NDJSON) file. It is very useful when you want to edit a stream with filters and custom code, and save it back to a file. ⚠️ Deprecated — use stream-chain/jsonl/stringerStream instead. This module is a thin delegation to stream-chain's JSONL stringer (same result, plus prefix / suffix / space / emptyValue options). stream-json is a JSON token library; JSONL yields whole objects per line and belongs in stream-chain alongside the other substrate components, so stream-json's JSONL is slated for removal in a future major version. Migrate now by importing from stream-chain directly. For writing a JSONL file directly, stream-chain also ships stringerToFile() from stream-chain/jsonl/file/stringer.js (a block-writing file sink) — use it instead of piping the stringer into a file write. jsonl/Stringer has three major differences with Stringer: It consumes a stream of JavaScript objects, while Stringer consumes a stream of raw tokens. It produces a valid JSONL file, where all values are separated by newline symbols. It is faster."
     },
     {
-      "id": 412,
+      "id": 418,
       "page": "jsonl-Stringer",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3311,7 +3359,7 @@
       "text": "import jsonlStringer from 'stream-json/jsonl/stringer.js'; import jsonlParser from 'stream-json/jsonl/parser.js'; import chain from 'stream-chain'; import fs from 'node:fs'; import zlib from 'node:zlib'; chain([ fs.createReadStream('data.jsonl.gz'), zlib.createGunzip(), jsonlParser(), // select only active values data => (data.value.active ? data.value : chain.none), jsonlStringer(), zlib.createGzip(), fs.createWriteStream('edited.jsonl.gz') ]);"
     },
     {
-      "id": 413,
+      "id": 419,
       "page": "jsonl-Stringer",
       "title": "Introduction",
       "heading": "API",
@@ -3319,7 +3367,7 @@
       "text": "jsonl/Stringer has no special API. It is based on Transform with its writable part operating in object mode and its readable part operating in text mode."
     },
     {
-      "id": 414,
+      "id": 420,
       "page": "jsonl-Stringer",
       "title": "Introduction",
       "heading": "constructor(options)",
@@ -3327,7 +3375,7 @@
       "text": "options is an optional object described in details in node.js' Stream documentation. Additionally, the following optional custom flags are recognized: replacer can be one of two optional objects: It can be a function, which takes two parameters and returns a value. It can be an array of strings or numbers to define a whitelist for object properties. See JSON.stringify() for more details."
     },
     {
-      "id": 415,
+      "id": 421,
       "page": "jsonl-Stringer",
       "title": "Introduction",
       "heading": "Static methods and properties",
@@ -3335,7 +3383,7 @@
       "text": "Static methods and properties"
     },
     {
-      "id": 416,
+      "id": 422,
       "page": "jsonl-Stringer",
       "title": "Introduction",
       "heading": "jsonlStringer.stringer(options)",
@@ -3343,7 +3391,7 @@
       "text": "Alias of the factory function."
     },
     {
-      "id": 417,
+      "id": 423,
       "page": "jsonl-Stringer",
       "title": "Introduction",
       "heading": "jsonlStringer.asStream(options)",
@@ -3351,7 +3399,7 @@
       "text": "Same as jsonlStringer(options) — since jsonlStringer already returns a stream, this is an identity alias for API consistency. import jsonlStringer from 'stream-json/jsonl/stringer.js'; import jsonlParser from 'stream-json/jsonl/parser.js'; import chain from 'stream-chain'; import fs from 'node:fs'; const pipeline = chain([fs.createReadStream('sample.jsonl'), jsonlParser.asStream(), data => data.value, jsonlStringer()]); The code above roundtrips data from sample.jsonl."
     },
     {
-      "id": 418,
+      "id": 424,
       "page": "jsonl-Stringer",
       "title": "Introduction",
       "heading": "Web Streams",
@@ -3359,7 +3407,7 @@
       "text": "jsonlStringer ships in two substrate-specific entries: Node — stream-json/jsonl/stringer.js. jsonlStringer() is itself a Transform stream (as before). jsonlStringer.asWebStream(options) returns a Web TransformStream (delegates to stream-chain/jsonl/stringerWebStream). Web — stream-json/web/jsonl/stringer.js. The factory itself returns a Web TransformStream . Pulls in no Node-stream imports. The Web variant supports additional options: separator (default '\\n'), prefix, suffix, space, emptyValue, plus strategy / writableStrategy / readableStrategy for QueuingStrategy configuration. // Web import jsonlStringer from 'stream-json/web/jsonl/stringer.js'; const ts = jsonlStringer(); objectSource.pipeTo(ts.writable); let result = ''; for await (const chunk of ts.readable) result += chunk; console.log(result); Or paired with the Web JSONL parser via chain: import {chain} from 'stream-chain/web'; import jsonlParser from 'stream-json/web/jsonl/parser.js'; import jsonlStringer from 'stream-json/web/jsonl/stringer.js'; const pipeline = chain([source, jsonlParser(), ({value}) => value, jsonlStringer()]); for await (const chunk of pipeline.readable) console.log(chunk);"
     },
     {
-      "id": 419,
+      "id": 425,
       "page": "parseFile",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3367,7 +3415,7 @@
       "text": "Signature: file path → tokens — Node-only input edge (Since 3.3.0) parseFile() is a Node-only, file-based input-edge stage for stream-json pipelines. Drop it at the head of a gen([…]) chain and drive the pipeline by passing the file path as the input value — parseFile opens the file, reads it block-by-block via fs/promises.open, decodes UTF‑8 with StringDecoder, and emits the standard {name, value} token stream downstream."
     },
     {
-      "id": 420,
+      "id": 426,
       "page": "parseFile",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3375,7 +3423,7 @@
       "text": "import {gen} from 'stream-chain/core'; import {parseFile} from 'stream-json/file/parser.js'; import {pick} from 'stream-json/filters/pick.js'; import {streamArray} from 'stream-json/streamers/stream-array.js'; import {pipe} from 'stream-chain/utils/pipe.js'; import {drain} from 'stream-chain/utils/drain.js'; const c = pipe(parseFile(), pick({filter: 'items'}), streamArray(), ({value}) => console.log(value)); await drain(c('data.json')); JSONC variant (handles comments and trailing commas): import {parseFile} from 'stream-json/file/jsonc/parser.js';"
     },
     {
-      "id": 421,
+      "id": 427,
       "page": "parseFile",
       "title": "Introduction",
       "heading": "How it works",
@@ -3383,7 +3431,7 @@
       "text": "parseFile(options) returns gen(asyncBlockReader(options), jsonParser(options)) — an fList that drops transparently into any gen([…]) / chain([…]). The asyncBlockReader is an async generator function: when called with a path, it opens a FileHandle, reads readBlockSize-sized blocks, decodes each through StringDecoder('utf8'), and yields the decoded strings. exec.next iterates the generator (one await per block, not per token); each yielded chunk feeds the existing jsonParser flushable, whose many(tokens) output is expanded synchronously through downstream stages."
     },
     {
-      "id": 422,
+      "id": 428,
       "page": "parseFile",
       "title": "Introduction",
       "heading": "parseFile(options?)",
@@ -3391,7 +3439,7 @@
       "text": "Combined parser and read-block options. readBlockSize — read-block size in bytes. Default 65536 (64 KB). A memory/syscall knob — throughput-neutral in our benchmarks. All parser() options pass through: packKeys, packStrings, packNumbers, streamKeys, streamStrings, streamNumbers, packValues, streamValues, jsonStreaming, maxDepth, maxPackedLength, ignoreBOM. See the Parser wiki for details. Also exported as parser (matching the file name file/parser.js), so import {parser} from 'stream-json/file/parser.js' works too."
     },
     {
-      "id": 423,
+      "id": 429,
       "page": "parseFile",
       "title": "Introduction",
       "heading": "Why a starter, not a chain stage that streams chunks",
@@ -3399,7 +3447,7 @@
       "text": "A functional pipeline (gen(...)) doesn't auto-start — it's driven by an external loop or, equivalently, by passing an async generator as the input value: exec.next duck-types anything with .next and iterates it. parseFile() packages exactly that — an async block-yielding generator paired with the parser — into one composable factory. It mirrors how chain([createReadStream(path), parser()]) works on the Node-Duplex substrate, but stays in the pure-functional core: no Duplex boundaries in the middle of the pipe."
     },
     {
-      "id": 424,
+      "id": 430,
       "page": "parseFile",
       "title": "Introduction",
       "heading": "Driving with pipe and drain",
@@ -3407,7 +3455,7 @@
       "text": "gen returns an async generator function shaped (value) → AsyncGenerator ; to run it on a value you have to drive AND flush: pipe(...stages) returns a single-shot driver that constructs a fresh gen, calls it with the value, then sends none through to flush all flushable stages (notably stringerToFile's writer, which writes its buffered tail only on flush). drain(asyncGen) consumes the resulting async generator and returns the last yielded value (or undefined if nothing was yielded). Perfect for sink-terminated pipelines. import {pipe} from 'stream-chain/utils/pipe.js'; import {drain} from 'stream-chain/utils/drain.js'; await drain(pipe(parseFile() / … /)('input.json')); If you want to keep using the Node-stream substrate, the idiomatic chain([createReadStream(path), parser()]) still works — parseFile is an addition for the pure-functional path, not a replacement."
     },
     {
-      "id": 425,
+      "id": 431,
       "page": "parseFile",
       "title": "Introduction",
       "heading": "Performance",
@@ -3415,7 +3463,7 @@
       "text": "On the recorded fixture (Intel i3‑10110U, Node 26, 100 KB JSON): Realistic parse-with-work (bench/parse-count.js, counter stage inside the pipeline): pipe(parseFile(), counter) ≈ 9.4 ms vs idiomatic chain([createReadStream, parser()]) + on('data', counter) ≈ 15.8 ms — the new code is 68% faster. The chain-base pays a per-token Node Duplex boundary on the external on('data'); the merged path keeps the sink inside the executor. chain([parseFile(), counter]) (chain executor wrapping the same stages) is within noise of the gen-driven form — the executor choice barely matters once the sink lives inside the pipeline. Round-trip (parse → … → write) (bench/file-roundtrip.js): pipe(parseFile(), …, stringerToFile()) is roughly 1.6× faster than the idiomatic chain([createReadStream, parser(), …, stringer()]).pipe(createWriteStream), because the merged write side avoids the extra Node Duplex boundary between the stringer and the file. Stress-test (unrealistic) — pipe(parseFile())(path) drained per-token by a for-await with no in-pipeline sink puts the gen async-bridge on the hot path and runs 3.7× slower than chain-base. Real pipelines don't have this shape (you always have downstream work on tokens), so the case is documented but not on the recommended path."
     },
     {
-      "id": 426,
+      "id": 432,
       "page": "parseFile",
       "title": "Introduction",
       "heading": "Related",
@@ -3423,7 +3471,7 @@
       "text": "stringerToFile — symmetric output-edge sink. verifyFile — file validator with the same starter shape. Parser — the underlying token-producing flushable."
     },
     {
-      "id": 427,
+      "id": 433,
       "page": "stringerToFile",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3431,7 +3479,7 @@
       "text": "Signature: tokens → file — Node-only output edge (Since 3.3.0) stringerToFile() is a Node-only, file-based output-edge sink stage for stream-json pipelines. Drop it at the tail of a gen([…]) chain and the pipeline writes its token stream straight to disk via fs/promises. The merged write path avoids the Node Duplex boundary that the idiomatic chain([…, stringer()]).pipe(createWriteStream) pays."
     },
     {
-      "id": 428,
+      "id": 434,
       "page": "stringerToFile",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3439,7 +3487,7 @@
       "text": "import {parseFile} from 'stream-json/file/parser.js'; import {stringerToFile} from 'stream-json/file/stringer.js'; import {pipe} from 'stream-chain/utils/pipe.js'; import {drain} from 'stream-chain/utils/drain.js'; // file → tokens → file (verbatim) await drain(pipe(parseFile(), stringerToFile('out.json'))('in.json')); JSONC variant (round-trips comments and trailing commas): import {stringerToFile} from 'stream-json/file/jsonc/stringer.js';"
     },
     {
-      "id": 429,
+      "id": 435,
       "page": "stringerToFile",
       "title": "Introduction",
       "heading": "How it works",
@@ -3447,7 +3495,7 @@
       "text": "stringerToFile(path, options) returns gen(stringer(options), asyncBlockWriter(path, options)) — an fList that drops as the last stage in a gen([…]) chain. The asyncBlockWriter is a flushable: it accumulates the stringer's per-token string output into an in-memory buffer and writes whole writeBlockSize-sized blocks to a FileHandle via fh.write. The handle is closed on the writer's final() — which is signaled by passing none through the pipe — or, when the pipeline ends without a flush, by the writer's close(). pipe(...) from stream-chain/utils/pipe.js does the flush after the data pass so the file terminates cleanly without ceremony."
     },
     {
-      "id": 430,
+      "id": 436,
       "page": "stringerToFile",
       "title": "Introduction",
       "heading": "stringerToFile(path, options?)",
@@ -3455,7 +3503,7 @@
       "text": "path — the output file. Created if missing, truncated if it exists. Returns an fList usable as a chain stage. Options (combined stringer + write-block): writeBlockSize — write-block size in bytes. Default 1048576 (1 MB). A memory/syscall knob. All stringer() options pass through: useValues, useKeyValues, useStringValues, useNumberValues, makeArray. Also exported as stringer (matching the file name file/stringer.js), so import {stringer} from 'stream-json/file/stringer.js' works too."
     },
     {
-      "id": 431,
+      "id": 437,
       "page": "stringerToFile",
       "title": "Introduction",
       "heading": "Driving the chain — pipe is required for flush",
@@ -3463,7 +3511,7 @@
       "text": "gen doesn't flush on its own. Sink stages like stringerToFile's writer need a none signal to write their remaining buffer and close the file. pipe(...) is the one-shot driver that does the data pass AND the flush; drain(...) consumes the resulting async generator and resolves to undefined (the writer yields nothing). const c = pipe(parseFile(), pick({filter: 'items'}), streamArray(), stringerToFile('out.json')); await drain(c('in.json'));"
     },
     {
-      "id": 432,
+      "id": 438,
       "page": "stringerToFile",
       "title": "Introduction",
       "heading": "When the pipeline ends without a flush",
@@ -3471,7 +3519,7 @@
       "text": "If the pipeline ends without the flush (another stage throws, an early break), the pipeline closes the file without writing the buffered tail. A stop before the sink is a clean end: the sink is flushed, so the output it buffered reaches the file. The returned function also has a close() method that does the same; it does nothing after a clean flush, and every call to the sink after it throws. Call it yourself when you drive the sink some other way, or when something outside the pipeline can fail while it is suspended: const sink = stringerToFile('out.json'); try { await drain(pipe(parseFile(), sink)('in.json')); } finally { await sink.close(); } For how a gen() pipeline ends, see Ending a pipeline in the stream-chain wiki."
     },
     {
-      "id": 433,
+      "id": 439,
       "page": "stringerToFile",
       "title": "Introduction",
       "heading": "Performance",
@@ -3479,7 +3527,7 @@
       "text": "See bench/file-roundtrip.js. The merged round-trip (pipe(parseFile(), stringerToFile())) is roughly 1.6× faster than the idiomatic chain([createReadStream, parser(), stringer()]).pipe(createWriteStream) (≈30 ms vs ≈50 ms median for a 100 KB fixture on Intel i3‑10110U, Node 26). The win comes from avoiding the Node Duplex boundary between the stringer and the file write side."
     },
     {
-      "id": 434,
+      "id": 440,
       "page": "stringerToFile",
       "title": "Introduction",
       "heading": "Related",
@@ -3487,7 +3535,7 @@
       "text": "parseFile — symmetric input-edge source. Stringer — the underlying token-to-text flushable."
     },
     {
-      "id": 435,
+      "id": 441,
       "page": "verifyFile",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3495,7 +3543,7 @@
       "text": "Signature: file path → Promise — rejects with a positional error on invalid input (Since 3.3.0) verifyFile() is a Node-only, file-based JSON validator. It's a standalone async function (not a chain stage): it returns a Promise that resolves on valid input and rejects with a {message, line, pos, offset} error on invalid input."
     },
     {
-      "id": 436,
+      "id": 442,
       "page": "verifyFile",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3503,7 +3551,7 @@
       "text": "import {verifyFile} from 'stream-json/file/verifier.js'; try { await verifyFile('candidate.json'); console.log('valid'); } catch (e) { console.log('invalid at line', e.line, 'pos', e.pos, 'offset', e.offset, ':', e.message); } JSONC variant (accepts comments and trailing commas): import {verifyFile} from 'stream-json/file/jsonc/verifier.js';"
     },
     {
-      "id": 437,
+      "id": 443,
       "page": "verifyFile",
       "title": "Introduction",
       "heading": "How it works",
@@ -3511,7 +3559,7 @@
       "text": "Internally verifyFile constructs a one-shot pipeline pipe(asyncBlockReader(options), jsonVerifier(options))(path) and drains it. The verifier validates structure only — no tokens are emitted; line, pos, and offset stay exact for error reporting. On valid input the drained pipeline resolves with undefined; on invalid input the verifier throws and the throw propagates out of the for-await."
     },
     {
-      "id": 438,
+      "id": 444,
       "page": "verifyFile",
       "title": "Introduction",
       "heading": "verifyFile(path, options?)",
@@ -3519,7 +3567,7 @@
       "text": "path — the file to validate. Returns Promise . Options: readBlockSize — read-block size in bytes. Default 65536 (64 KB). jsonStreaming — accept JSON Streaming (concatenated/line-delimited JSON). Default false. Same semantics as Verifier. maxDepth — the maximum nesting depth of objects and arrays; a deeper container rejects with a RangeError. Default 1024. Same semantics as Verifier. ignoreBOM — keep a byte-order mark (U+FEFF) that starts the file, which the verifier then reports as an error. Default false: the BOM is dropped. Same semantics as Verifier."
     },
     {
-      "id": 439,
+      "id": 445,
       "page": "verifyFile",
       "title": "Introduction",
       "heading": "Error shape",
@@ -3527,7 +3575,7 @@
       "text": "The rejection mirrors Verifier's error: { message: 'unexpected character', line: 1, // 1-based line pos: 6, // 1-based column within the line offset: 5 // 0-based character offset } Standard Node errors (e.g. ENOENT) also propagate as-is."
     },
     {
-      "id": 440,
+      "id": 446,
       "page": "verifyFile",
       "title": "Introduction",
       "heading": "Performance",
@@ -3535,7 +3583,7 @@
       "text": "verifyFile is at parity with the idiomatic chain([createReadStream(path), verifier.asStream()]) path in our benchmarks (3.6ms median for a 100 KB fixture on Intel i3‑10110U, Node 26). The value is ergonomic — one import, one call — not raw throughput."
     },
     {
-      "id": 441,
+      "id": 447,
       "page": "verifyFile",
       "title": "Introduction",
       "heading": "Related",
@@ -3543,7 +3591,7 @@
       "text": "Verifier — the underlying token-validating flushable. parseFile — file-based parser; same starter shape."
     },
     {
-      "id": 442,
+      "id": 448,
       "page": "withParser()",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3551,7 +3599,7 @@
       "text": "Signature: combinator — builds text → X from a tokens → X component by prepending a parser withParser() is a helper, which creates a stream instance using a factory function, a Parser instance, and pipes its output into the created stream. This utility is exposed as a static method on most streams provided by stream-json."
     },
     {
-      "id": 443,
+      "id": 449,
       "page": "withParser()",
       "title": "Introduction",
       "heading": "Introduction",
@@ -3559,7 +3607,7 @@
       "text": "import withParser from 'stream-json/utils/with-parser.js'; import {pick} from 'stream-json/filters/pick.js'; import fs from 'node:fs'; const pipeline = fs.createReadStream('sample.json').pipe(withParser.asStream(pick, {filter: 'data'})); pipeline.on('data', data => console.log(data));"
     },
     {
-      "id": 444,
+      "id": 450,
       "page": "withParser()",
       "title": "Introduction",
       "heading": "API",
@@ -3567,7 +3615,7 @@
       "text": "withParser() takes two arguments: fn is a factory function, which takes an options object and returns a stream in object mode. options — combined Parser and component options. Passed to both the parser and fn(). The component-level withParser(), withParserAsStream(), and withParserAsWebStream() methods prepend packKeys: true to this bag, so the parser packs keys even under packValues: false — filters and streamers need them. The bare utility adds nothing. Returns a flushable function (or a Duplex stream via withParser.asStream()) wrapping a parser() + fn() pipeline via stream-chain. The stream variant sets text-mode writable and object-mode readable. The implementation: import {asStream as makeStream, gen} from 'stream-chain'; import parser from '../parser.js'; const withParser = (fn, options) => gen(parser(options), fn(options)); const asStream = (fn, options) => makeStream(withParser(fn, options), {writableObjectMode: false, readableObjectMode: true}); withParser() returns a generator function for use in chain(). withParser.asStream() wraps it as a Duplex stream. withParser.asWebStream() wraps it as a Web {readable, writable} pair."
     },
     {
-      "id": 445,
+      "id": 451,
       "page": "withParser()",
       "title": "Introduction",
       "heading": "Web Streams",
