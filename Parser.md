@@ -169,6 +169,12 @@ All items follow in the correct order. If something is going wrong, a parser wil
 
 In short, the item sequence is always correctly formed. No need to do unnecessary checks.
 
+### Malformed input
+
+When the parser finds an error, it discards the tokens that it made from the same input chunk, so the items that end in that chunk aren't delivered, even if they are complete. How many items you receive before the error depends on where the input was cut into chunks. The [JSONC parser](jsonc-Parser) works the same way.
+
+Treat the output of a failed parse as incomplete. For a pattern that also reports where the error is, see [Recipe: verifying while parsing](./Recipe:-verifying-while-parsing).
+
 ### Packing options
 
 `Parser` packs keys, strings, and numbers separately. A frequent case when it is known that key and number values can fit in memory, but strings cannot.

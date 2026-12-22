@@ -92,7 +92,7 @@ Now an object can be discarded before being fully assembled. It can save some CP
 
 [Stefan です](https://github.com/stefandesu) needed to make a dynamic decision on what kind of container is used for streaming: an array or a dictionary object (see [Issue #81](https://github.com/uhop/stream-json/issues/81)). Arrays should be streamed element by element, while dictionary objects should be passed as a whole. `stream-json` provides two separate streamers: [StreamArray](./StreamArray) and [StreamObject](./StreamObject), but they do not provide the exact functionality and the user should choose them statically. He ended up writing his own custom streamer (see [the comment](https://github.com/uhop/stream-json/issues/81#issuecomment-704081921)) included here for convenience (slightly reworked to add exports).
 
-> **Note:** This example uses the v1 class-based API. In v2, `streamBase` is a function factory — see the source code for how the built-in streamers use it.
+> **Note:** This example uses the v1 class-based API. In v2, `streamBase` is a function factory — for a working example, see [Recipe: custom streamer](./Recipe:-custom-streamer).
 
 ```js
 import streamBase from 'stream-json/streamers/stream-base.js';

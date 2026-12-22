@@ -21,7 +21,7 @@ fs.createReadStream('sample.json').pipe(stream);
 
 [Parser](Parser) itself reports errors without positions: tracking line/position costs real throughput on huge files, and an exact position rarely helps when the file is too large to edit by hand. `Verifier` is the opt-in diagnostic that pays that cost only when needed.
 
-Typical use is a second pass: when [Parser](Parser) fails on malformed input, re-run the same source through `Verifier` for the exact location. To verify _while_ processing, fork the source into a parallel branch (e.g. with [stream-fork](https://www.npmjs.com/package/stream-fork)) — `Verifier` is a sink: it consumes text and emits nothing.
+Typical use is a second pass: when [Parser](Parser) fails on malformed input, re-run the same source through `Verifier` for the exact location. To verify _while_ processing, fork the source into a parallel branch (e.g. with [stream-fork](https://www.npmjs.com/package/stream-fork)) — `Verifier` is a sink: it consumes text and emits nothing. For the code, see [Recipe: verifying while parsing](./Recipe:-verifying-while-parsing).
 
 # API
 

@@ -89,7 +89,7 @@ for await (const {key, value} of pipeline) {
 }
 ```
 
-See [Recipe: streaming basics](Recipe:-streaming-basics) for more shapes (objects, JSONL) and tips.
+See [Recipe: streaming basics](./Recipe:-streaming-basics) for more shapes (objects, JSONL) and tips.
 
 # How can I improve performance?
 
