@@ -25,7 +25,7 @@ Typical use is a second pass: when [Parser](Parser) fails on malformed input, re
 
 # API
 
-The module returns a factory function. `verifier.asStream()` returns a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream. `verifier()` returns a composable function for use in `chain()`. It uses the same `charCodeAt` structural classification and whole-lexeme fast paths as the [Parser](Parser), with byte-exact `offset`/`line`/`pos` tracking. The named export `jsonVerifier` is the **raw inner validator** (no `fixUtf8Stream()` front); the default/`verifier` is `gen(fixUtf8Stream(), jsonVerifier())`.
+The module returns a factory function. `verifier.asStream()` returns a [Writable](https://nodejs.org/api/stream.html#stream_writable_streams) stream. `verifier()` returns a composable function for use in `chain()`. It uses the same `charCodeAt` structural classification and whole-lexeme fast paths as the [Parser](Parser), with exact `offset`/`line`/`pos` tracking. The named export `jsonVerifier` is the **raw inner validator** (no `fixUtf8Stream()` front); the default/`verifier` is `gen(fixUtf8Stream(), jsonVerifier())`.
 
 ## `constructor(options)`
 

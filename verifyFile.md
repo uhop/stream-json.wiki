@@ -23,7 +23,7 @@ import {verifyFile} from 'stream-json/file/jsonc/verifier.js';
 
 # How it works
 
-Internally `verifyFile` constructs a one-shot pipeline `pipe(asyncBlockReader(options), jsonVerifier(options))(path)` and drains it. The verifier validates structure only — no tokens are emitted; line/pos/offset tracking stays byte-exact for error reporting. On valid input the drained pipeline resolves with `undefined`; on invalid input the verifier throws and the throw propagates out of the for-await.
+Internally `verifyFile` constructs a one-shot pipeline `pipe(asyncBlockReader(options), jsonVerifier(options))(path)` and drains it. The verifier validates structure only — no tokens are emitted; line, pos, and offset stay exact for error reporting. On valid input the drained pipeline resolves with `undefined`; on invalid input the verifier throws and the throw propagates out of the for-await.
 
 # `verifyFile(path, options?)`
 
@@ -46,7 +46,7 @@ The rejection mirrors [Verifier](Verifier)'s error:
   message: 'unexpected character',
   line: 1,        // 1-based line
   pos: 6,         // 1-based column within the line
-  offset: 5       // 0-based byte offset
+  offset: 5       // 0-based character offset
 }
 ```
 

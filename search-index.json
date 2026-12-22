@@ -2772,7 +2772,7 @@
       "title": "Introduction",
       "heading": "API",
       "anchor": "api",
-      "text": "The module returns a factory function. verifier.asStream() returns a Writable stream. verifier() returns a composable function for use in chain(). It uses the same charCodeAt structural classification and whole-lexeme fast paths as the Parser, with byte-exact offset/line/pos tracking. The named export jsonVerifier is the raw inner validator (no fixUtf8Stream() front); the default/verifier is gen(fixUtf8Stream(), jsonVerifier())."
+      "text": "The module returns a factory function. verifier.asStream() returns a Writable stream. verifier() returns a composable function for use in chain(). It uses the same charCodeAt structural classification and whole-lexeme fast paths as the Parser, with exact offset/line/pos tracking. The named export jsonVerifier is the raw inner validator (no fixUtf8Stream() front); the default/verifier is gen(fixUtf8Stream(), jsonVerifier())."
     },
     {
       "id": 346,
@@ -3404,7 +3404,7 @@
       "title": "Introduction",
       "heading": "How it works",
       "anchor": "how-it-works",
-      "text": "Internally verifyFile constructs a one-shot pipeline pipe(asyncBlockReader(options), jsonVerifier(options))(path) and drains it. The verifier validates structure only — no tokens are emitted; line/pos/offset tracking stays byte-exact for error reporting. On valid input the drained pipeline resolves with undefined; on invalid input the verifier throws and the throw propagates out of the for-await."
+      "text": "Internally verifyFile constructs a one-shot pipeline pipe(asyncBlockReader(options), jsonVerifier(options))(path) and drains it. The verifier validates structure only — no tokens are emitted; line, pos, and offset stay exact for error reporting. On valid input the drained pipeline resolves with undefined; on invalid input the verifier throws and the throw propagates out of the for-await."
     },
     {
       "id": 425,
@@ -3420,7 +3420,7 @@
       "title": "Introduction",
       "heading": "Error shape",
       "anchor": "error-shape",
-      "text": "The rejection mirrors Verifier's error: { message: 'unexpected character', line: 1, // 1-based line pos: 6, // 1-based column within the line offset: 5 // 0-based byte offset } Standard Node errors (e.g. ENOENT) also propagate as-is."
+      "text": "The rejection mirrors Verifier's error: { message: 'unexpected character', line: 1, // 1-based line pos: 6, // 1-based column within the line offset: 5 // 0-based character offset } Standard Node errors (e.g. ENOENT) also propagate as-is."
     },
     {
       "id": 427,
