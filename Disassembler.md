@@ -21,6 +21,14 @@ _(Since 1.5.0)_ `Disassembler` supports logic defined by [JSON.stringify()](http
 
 `bigint` values become number tokens carrying all their digits. JSON puts no bound on a number's magnitude or precision, so where `JSON.stringify()` throws on a `bigint`, `Disassembler` emits a valid number. On the way back, [Parser](Parser) keeps numbers as text and [Assembler](Assembler)'s `numberAsString` option preserves them past the `Number` range.
 
+Boxed primitives, such as `new Number(1)`, stay objects. Where `JSON.stringify()` unwraps them, `Disassembler` turns `{a: new Number(1)}` into `{"a": {}}`. `JSON.parse()` and this library's assemblers don't create boxed values, and a check on every value slows down pipelines that don't need it. If your data has them, unwrap them with a `replacer`:
+
+```js
+disassembler({
+  replacer: (key, value) => (value instanceof Number || value instanceof String || value instanceof Boolean ? value.valueOf() : value)
+});
+```
+
 # API
 
 `disassembler()` returns a function for use in a `chain()` pipeline. `disassembler.asStream()` wraps it as a `Duplex` stream. It operates in [object mode](http://nodejs.org/api/stream.html#stream_object_mode) and is modeled on [Parser](Parser).
