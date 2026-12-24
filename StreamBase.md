@@ -21,6 +21,7 @@ All streamer factories accept an options object with the following properties:
     - Truthy. This response means that we should include this object in an output stream. The object will be assembled from an input stream without further checks.
     - `false`. This response means that we should not output this object. A partially assembled object will be discarded, and the rest of the object will be ignored without further checks.
     - Anything else (usually `undefined`) signifies that the filter has not enough information to make a decision, the next token should be processed, and the filter will be called again on the same object.
+  - _(since 3.10.0)_ In `streamObject`, the filter is called on a property's key first, with the name in `asm.key`. An answer on a key covers the whole property. See [StreamObject](StreamObject) for an example.
   - If not specified (the default), all objects are going to be included in an output stream.
 - `includeUndecided` is a flag. It controls how to handle objects, which were not decided one way or another.
   - If it is truthy, an undecided object (already fully assembled) will be included in the output.

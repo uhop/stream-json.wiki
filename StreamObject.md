@@ -31,6 +31,17 @@ const pipeline = fs.createReadStream('sample.json').pipe(streamObject.withParser
 pipeline.on('data', data => console.log(data));
 ```
 
+_(Since 3.10.0)_ To skip a property by its name, return `false` for its key from `objectFilter`. The value is skipped without being assembled:
+
+```js
+streamObject({
+  objectFilter: asm => (asm.depth === 1 && asm.key === 'secret' ? false : undefined),
+  includeUndecided: true
+});
+```
+
+The `asm.depth` check limits the filter to top-level properties. Return `undefined`, not `false`, while the filter waits for the value.
+
 # API
 
 Being based on [StreamBase](StreamBase), `StreamObject` has no special API.

@@ -66,4 +66,4 @@ The `push()` function also runs when an array opens, which is why the example ch
 
 This streamer skips top-level properties that aren't arrays, but the assembler still holds their values in memory. If they are large, remove them with [Ignore](Ignore) before the streamer.
 
-Your streamer accepts the same options as the provided ones, `objectFilter` and `includeUndecided` included.
+Your streamer accepts the same options as the provided ones, `objectFilter` and `includeUndecided` included. _(Since 3.10.0)_ An answer that `objectFilter` gives on a key covers the whole value, even when the key is above `level`. Here, `false` on the key `attr1` skips its array, and `true` accepts all its items without further checks.
